@@ -53,30 +53,30 @@ function nzMobile(raw: string) {
 }
 
 const verificationSchema = z.object({
-  fullName: z.string().trim().min(5, "Informe o nome completo."),
+  fullName: z.string().trim().min(5, "Enter your full legal name."),
   idType: z.enum(["DRIVER_LICENCE", "PASSPORT"], { message: "Escolha o tipo de documento." }),
-  document: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6,9}$/, "Número do documento inválido."),
-  nzbn: z.string().optional().transform((v) => (v ? onlyDigits(v) : null)).refine((v) => v === null || validNzbn(v), "NZBN inválido (13 dígitos)."),
-  phone: z.string().transform((v) => nzMobile(v) ?? "").refine((v) => v !== "", "Celular da NZ inválido (ex.: 021 123 4567)."),
+  document: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6,9}$/, "Invalid licence or passport number."),
+  nzbn: z.string().optional().transform((v) => (v ? onlyDigits(v) : null)).refine((v) => v === null || validNzbn(v), "Invalid NZBN (13 digits)."),
+  phone: z.string().transform((v) => nzMobile(v) ?? "").refine((v) => v !== "", "Invalid NZ mobile number (e.g. 021 123 4567)."),
   birthDate: z.coerce.date().refine((d) => {
     const age = (Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000);
     return age >= 18 && age < 120;
-  }, "É preciso ter 18 anos ou mais."),
-  address: z.string().trim().min(10, "Informe o endereço completo.").refine((a) => /\b\d{4}\b/.test(a), "Inclua o postcode (4 dígitos)."),
-  docFrontUrl: z.string().url("Envie a frente do documento."),
-  docBackUrl: z.string().url("Envie o verso do documento."),
-  selfieUrl: z.string().url("Envie a selfie com o documento."),
-  storeName: z.string().trim().min(2, "Dê um nome para a sua loja."),
+  }, "You must be 18 or older."),
+  address: z.string().trim().min(10, "Enter your full address.").refine((a) => /\b\d{4}\b/.test(a), "Include your 4-digit postcode."),
+  docFrontUrl: z.string().url("Upload the front of your ID."),
+  docBackUrl: z.string().url("Upload the back of your ID."),
+  selfieUrl: z.string().url("Upload a selfie holding your ID."),
+  storeName: z.string().trim().min(2, "Give your store a name."),
   segment: z.string().optional(),
 });
 
 export async function submitVerification(_: FormState, form: FormData): Promise<FormState> {
   const userId = await requireUser("/seller/verify");
   const parsed = verificationSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Confira os dados." };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
   const { storeName, segment, ...v } = parsed.data;
   const taken = await db.sellerVerification.findFirst({ where: { idType: v.idType, document: v.document, userId: { not: userId }, status: { not: "REJECTED" } } });
-  if (taken) return { error: "Este documento já está ligado a outra conta." };
+  if (taken) return { error: "This ID is already linked to another account." };
 
   const autoApprove = process.env.AUTO_APPROVE_SELLERS === "true";
   await db.sellerVerification.upsert({
@@ -108,7 +108,7 @@ const storeSchema = z.object({
   description: z.string().trim().max(1000).optional(),
   logoUrl: z.string().url().optional().or(z.literal("")).transform((v) => v || null),
   segment: z.string().optional().transform((v) => v || null),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Cor inválida."),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Invalid colour."),
   darkText: z.string().optional().transform((v) => v === "on"),
   website: handle, instagram: handle, facebook: handle, whatsapp: handle, tiktok: handle, youtube: handle, linkedin: handle,
 });
@@ -119,11 +119,11 @@ export async function updateStore(_: FormState, form: FormData): Promise<FormSta
   // A cor vem da paleta (palette) ou do seletor livre com a cor do logo (customColor).
   raw.color = raw.palette && raw.palette !== "custom" ? raw.palette : raw.customColor;
   const parsed = storeSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Confira os dados." };
-  if (raw.palette && raw.palette !== "custom" && !STORE_PALETTE.includes(raw.palette as never)) return { error: "Cor inválida." };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
+  if (raw.palette && raw.palette !== "custom" && !STORE_PALETTE.includes(raw.palette as never)) return { error: "Invalid colour." };
   const store = await db.store.update({ where: { userId }, data: { ...parsed.data, description: parsed.data.description ?? null } });
   revalidatePath(`/store/${store.slug}`);
-  return { ok: "Loja atualizada." };
+  return { ok: "Store updated." };
 }
 
 // ---------- Anúncios ----------
@@ -131,8 +131,8 @@ export async function updateStore(_: FormState, form: FormData): Promise<FormSta
 const adSchema = z.object({
   kind: z.enum(["PRODUCT", "SERVICE"]),
   title: z.string().min(5).max(120),
-  description: z.string().min(30, "A descrição precisa de pelo menos 30 caracteres.").max(5000),
-  price: z.string().regex(/^\d+([.,]\d{1,2})?$/, "Preço inválido."),
+  description: z.string().min(30, "The description needs at least 30 characters.").max(5000),
+  price: z.string().transform((v) => v.replace(/[\s,$]/g, "")).pipe(z.string().regex(/^\d+(\.\d{1,2})?$/, "Invalid price (e.g. 1400.00).")),
   condition: z.enum(["NEW", "USED"]),
   city: z.string().min(2),
   categoryId: z.string().min(1),
@@ -144,16 +144,16 @@ export async function createAd(_: FormState, form: FormData): Promise<FormState>
   const v = await db.sellerVerification.findUnique({ where: { userId } });
   if (v?.status !== "APPROVED") redirect("/seller/verify");
   const data = adSchema.safeParse(Object.fromEntries(form));
-  if (!data.success) return { error: data.error.issues[0]?.message ?? "Confira os campos do anúncio." };
+  if (!data.success) return { error: data.error.issues[0]?.message ?? "Please check the listing details." };
   // TODO: trocar por upload real (ex.: Supabase Storage). Por enquanto, uma URL de foto por linha.
   const images = data.data.images.split("\n").map((s) => s.trim()).filter((s) => /^https?:\/\//.test(s));
-  if (images.length < MIN_PHOTOS) return { error: `Adicione pelo menos ${MIN_PHOTOS} fotos (você enviou ${images.length}).` };
+  if (images.length < MIN_PHOTOS) return { error: `Add at least ${MIN_PHOTOS} photos (you added ${images.length}).` };
   const ad = await db.ad.create({
     data: {
       kind: data.data.kind,
       title: data.data.title,
       description: data.data.description,
-      priceCents: Math.round(Number(data.data.price.replace(",", ".")) * 100),
+      priceCents: Math.round(Number(data.data.price) * 100),
       condition: data.data.condition,
       city: data.data.city,
       categoryId: data.data.categoryId,
@@ -188,16 +188,16 @@ export async function createDeal(_: FormState, form: FormData): Promise<FormStat
     where: { id: conversationId },
     include: { ad: true, messages: { orderBy: { createdAt: "asc" } } },
   });
-  if (!conv || (conv.buyerId !== userId && conv.sellerId !== userId)) return { error: "Conversa não encontrada." };
-  const price = String(form.get("amount") ?? "").replace(/\./g, "").replace(",", ".");
+  if (!conv || (conv.buyerId !== userId && conv.sellerId !== userId)) return { error: "Conversation not found." };
+  const price = String(form.get("amount") ?? "").replace(/[\s,$]/g, "");
   const amountCents = Math.round(Number(price) * 100);
-  if (!Number.isFinite(amountCents) || amountCents <= 0) return { error: "Informe o valor combinado." };
+  if (!Number.isFinite(amountCents) || amountCents <= 0) return { error: "Enter the agreed amount." };
 
   // Evidência mínima de negociação: as duas partes precisam ter conversado pela plataforma.
   const fromBuyer = conv.messages.filter((m) => m.senderId === conv.buyerId).length;
   const fromSeller = conv.messages.filter((m) => m.senderId === conv.sellerId).length;
   if (fromBuyer < 1 || fromSeller < 1 || conv.messages.length < 3)
-    return { error: "Para gerar o recibo, comprador e vendedor precisam ter conversado aqui no chat." };
+    return { error: "To create a receipt, the buyer and seller must have chatted here first." };
 
   const open = await db.deal.findFirst({ where: { conversationId, OR: [{ buyerConfirmedAt: null }, { sellerConfirmedAt: null }] } });
   if (open) redirect(`/receipt/${open.code}`);
@@ -234,10 +234,10 @@ export async function submitReview(_: FormState, form: FormData): Promise<FormSt
   const code = String(form.get("code"));
   const userId = await requireUser(`/receipt/${code}`);
   const deal = await db.deal.findUnique({ where: { code } });
-  if (!deal || !deal.buyerConfirmedAt || !deal.sellerConfirmedAt) return { error: "Só é possível avaliar depois que os dois confirmarem o negócio." };
-  if (userId !== deal.buyerId && userId !== deal.sellerId) return { error: "Você não participou deste negócio." };
+  if (!deal || !deal.buyerConfirmedAt || !deal.sellerConfirmedAt) return { error: "You can review once both sides have confirmed the deal." };
+  if (userId !== deal.buyerId && userId !== deal.sellerId) return { error: "You weren't part of this deal." };
   const rating = Number(form.get("rating"));
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: "Escolha de 1 a 5 estrelas." };
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: "Choose 1 to 5 stars." };
   const comment = String(form.get("comment") ?? "").trim().slice(0, 1000) || null;
   const targetId = userId === deal.buyerId ? deal.sellerId : deal.buyerId;
   await db.review.upsert({
@@ -246,5 +246,5 @@ export async function submitReview(_: FormState, form: FormData): Promise<FormSt
     create: { dealId: deal.id, adId: deal.adId, authorId: userId, targetId, rating, comment },
   });
   revalidatePath(`/receipt/${code}`);
-  return { ok: "Obrigado pela avaliação!" };
+  return { ok: "Thanks for your review!" };
 }

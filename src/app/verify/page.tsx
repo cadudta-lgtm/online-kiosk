@@ -5,11 +5,11 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
   if (code) redirect(`/receipt/${encodeURIComponent(code.trim().toUpperCase())}`);
   return (
     <div className="narrow">
-      <h1>Verificar recibo</h1>
-      <p className="muted">Digite o código antifraude (ex.: KSK-7Q4M-28XD) para conferir se um recibo é verdadeiro.</p>
+      <h1>Verify a receipt</h1>
+      <p className="muted">Enter the anti-fraud code (e.g. KSK-7Q4M-28XD) to check whether a receipt is genuine.</p>
       <form className="box form">
-        <label>Código<input name="code" required placeholder="KSK-XXXX-XXXX" /></label>
-        <button className="btn-accent">Verificar</button>
+        <label>Code<input name="code" required placeholder="KSK-XXXX-XXXX" /></label>
+        <button className="btn-accent">Verify</button>
       </form>
     </div>
   );

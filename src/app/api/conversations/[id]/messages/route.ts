@@ -38,7 +38,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const conv = await loadConversation(id, userId);
   if (!conv) return NextResponse.json({ error: "not found" }, { status: 404 });
   const body = z.object({ body: z.string().trim().min(1).max(2000) }).safeParse(await req.json());
-  if (!body.success) return NextResponse.json({ error: "mensagem inválida" }, { status: 400 });
+  if (!body.success) return NextResponse.json({ error: "invalid message" }, { status: 400 });
   const [message] = await db.$transaction([
     db.message.create({ data: { conversationId: id, senderId: userId, body: body.data.body } }),
     db.conversation.update({ where: { id }, data: { updatedAt: new Date() } }),

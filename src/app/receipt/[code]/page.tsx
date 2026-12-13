@@ -22,48 +22,48 @@ export default async function ReceiptPage({ params }: { params: Promise<{ code: 
   const isParty = me === deal.buyerId || me === deal.sellerId;
   const confirmed = dealStatus(deal) === "CONFIRMED";
   const myReview = deal.reviews.find((r) => r.authorId === me);
-  const fmt = (d: Date | null) => (d ? `✓ Confirmado em ${d.toLocaleString("pt-BR")}` : "Aguardando confirmação");
+  const fmt = (d: Date | null) => (d ? `✓ Confirmed on ${d.toLocaleString("en-NZ", { timeZone: "Pacific/Auckland" })}` : "Awaiting confirmation");
   const iNeedToConfirm = (me === deal.buyerId && !deal.buyerConfirmedAt) || (me === deal.sellerId && !deal.sellerConfirmedAt);
 
   return (
     <div className="narrow">
       <div className="box receipt">
         <div className="row-between">
-          <h1>Recibo de compra e venda</h1>
+          <h1>Sale receipt</h1>
           <span className="code">{deal.code}</span>
         </div>
         <p className={confirmed ? "ok-text" : "muted"}>
-          {confirmed ? "Recibo válido: negócio confirmado pelo comprador e pelo vendedor." : "Recibo válido, ainda aguardando confirmação das duas partes."}
+          {confirmed ? "Valid receipt: deal confirmed by both buyer and seller." : "Valid receipt, still awaiting confirmation from both sides."}
         </p>
         <dl className="receipt-grid">
           <dt>Item</dt><dd><Link href={`/listing/${deal.adId}`}>{deal.ad.title}</Link></dd>
-          <dt>Valor combinado</dt><dd>{formatPrice(deal.amountCents)}</dd>
-          <dt>Vendedor</dt><dd>{deal.seller.store?.name ?? (isParty ? deal.seller.name : deal.seller.name.split(" ")[0])}</dd>
-          <dt>Comprador</dt><dd>{isParty ? deal.buyer.name : `${deal.buyer.name.split(" ")[0]} (identidade protegida)`}</dd>
-          <dt>Gerado em</dt><dd>{deal.createdAt.toLocaleString("pt-BR")}</dd>
-          <dt>Prova</dt><dd>{deal.messageCount} mensagens no chat do Kiosk · impressão digital {deal.evidenceHash.slice(0, 16)}…</dd>
-          <dt>Comprador</dt><dd>{fmt(deal.buyerConfirmedAt)}</dd>
-          <dt>Vendedor</dt><dd>{fmt(deal.sellerConfirmedAt)}</dd>
+          <dt>Agreed amount</dt><dd>{formatPrice(deal.amountCents)}</dd>
+          <dt>Seller</dt><dd>{deal.seller.store?.name ?? (isParty ? deal.seller.name : deal.seller.name.split(" ")[0])}</dd>
+          <dt>Buyer</dt><dd>{isParty ? deal.buyer.name : `${deal.buyer.name.split(" ")[0]} (identity protected)`}</dd>
+          <dt>Created</dt><dd>{deal.createdAt.toLocaleString("en-NZ", { timeZone: "Pacific/Auckland" })}</dd>
+          <dt>Evidence</dt><dd>{deal.messageCount} messages in Kiosk chat · fingerprint {deal.evidenceHash.slice(0, 16)}…</dd>
+          <dt>Buyer confirmation</dt><dd>{fmt(deal.buyerConfirmedAt)}</dd>
+          <dt>Seller confirmation</dt><dd>{fmt(deal.sellerConfirmedAt)}</dd>
         </dl>
         {iNeedToConfirm && (
           <form action={confirmDeal.bind(null, deal.code)}>
-            <button className="btn-accent wide">{me === deal.buyerId ? "Confirmo que comprei" : "Confirmo que vendi / prestei o serviço"}</button>
+            <button className="btn-accent wide">{me === deal.buyerId ? "I confirm I bought this" : "I confirm I sold this / provided the service"}</button>
           </form>
         )}
-        <small className="muted">O Kiosk registra o acordo entre as partes, mas não processa pagamentos nem garante a entrega.</small>
+        <small className="muted">Kiosk records the agreement between the parties but does not process payments or guarantee delivery.</small>
       </div>
 
       {isParty && confirmed && (
-        <ActionForm action={submitReview} submit={myReview ? "Atualizar avaliação" : "Enviar avaliação"}>
-          <strong>Avalie {me === deal.buyerId ? "o vendedor" : "o comprador"}</strong>
+        <ActionForm action={submitReview} submit={myReview ? "Update review" : "Submit review"}>
+          <strong>Review the {me === deal.buyerId ? "seller" : "buyer"}</strong>
           <input type="hidden" name="code" value={deal.code} />
           <fieldset className="inline-group">
-            <legend>Nota</legend>
+            <legend>Rating</legend>
             {[5, 4, 3, 2, 1].map((n) => (
               <label key={n} className="inline"><input type="radio" name="rating" value={n} defaultChecked={(myReview?.rating ?? 5) === n} /> {"★".repeat(n)}</label>
             ))}
           </fieldset>
-          <label>Comentário<textarea name="comment" rows={3} defaultValue={myReview?.comment ?? ""} /></label>
+          <label>Comment<textarea name="comment" rows={3} defaultValue={myReview?.comment ?? ""} /></label>
         </ActionForm>
       )}
     </div>

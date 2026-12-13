@@ -14,22 +14,22 @@ async function main() {
   const cat = async (slug: string) => (await db.category.findUniqueOrThrow({ where: { slug } })).id;
 
   const seller = await db.user.upsert({
-    where: { email: "vendedor@exemplo.com" },
+    where: { email: "seller@example.com" },
     update: {},
-    create: { name: "Ana Souza", email: "vendedor@exemplo.com", city: "São Paulo, SP" },
+    create: { name: "Aroha Walker", email: "seller@example.com", city: "Auckland" },
   });
   const buyer = await db.user.upsert({
-    where: { email: "comprador@exemplo.com" },
+    where: { email: "buyer@example.com" },
     update: {},
-    create: { name: "Bruno Lima", email: "comprador@exemplo.com", city: "São Paulo, SP" },
+    create: { name: "Ben Taylor", email: "buyer@example.com", city: "Auckland" },
   });
   await db.sellerVerification.upsert({
     where: { userId: seller.id },
     update: {},
     create: {
-      userId: seller.id, fullName: "Ana Souza", idType: "DRIVER_LICENCE", document: "AB123456", phone: "+64210000000",
-      birthDate: new Date("1990-05-10"), address: "Endereço de exemplo, São Paulo, SP",
-      docFrontUrl: "https://example.com/doc-frente.jpg", docBackUrl: "https://example.com/doc-verso.jpg",
+      userId: seller.id, fullName: "Aroha Walker", idType: "DRIVER_LICENCE", document: "AB123456", phone: "+64210000000",
+      birthDate: new Date("1990-05-10"), address: "12 Example Street, Ponsonby, Auckland 1011",
+      docFrontUrl: "https://example.com/doc-front.jpg", docBackUrl: "https://example.com/doc-back.jpg",
       selfieUrl: "https://example.com/selfie.jpg", status: "APPROVED", reviewedAt: new Date(),
     },
   });
@@ -37,34 +37,34 @@ async function main() {
     where: { userId: seller.id },
     update: {},
     create: {
-      userId: seller.id, slug: "studio-lumen", name: "Studio Lumen Fotografia", segment: "services", color: "#6B3FA0",
-      description: "Fotografia de eventos, ensaios e produtos. Orçamento pelo chat.",
-      website: "https://example.com", instagram: "https://instagram.com/", whatsapp: "https://wa.me/5511900000000",
+      userId: seller.id, slug: "studio-lumen", name: "Studio Lumen Photography", segment: "services", color: "#6B3FA0",
+      description: "Event, portrait and product photography. Ask for a quote in chat.",
+      website: "https://example.com", instagram: "https://instagram.com/", whatsapp: "https://wa.me/64210000000",
     },
   });
 
   if ((await db.ad.count()) === 0) {
     const service = await db.ad.create({
       data: {
-        kind: "SERVICE", title: "Ensaio fotográfico individual ou casal", priceCents: 65000, condition: "NEW",
-        description: "Ensaio de 1h30 em estúdio ou ao ar livre, com 40 fotos editadas entregues em até 7 dias.",
-        city: "São Paulo, SP", images: photos("ensaio"), sellerId: seller.id, categoryId: await cat("services"),
+        kind: "SERVICE", title: "Portrait or couple photo shoot", priceCents: 65000, condition: "NEW",
+        description: "90-minute shoot in studio or outdoors, with 40 edited photos delivered within 7 days.",
+        city: "Auckland", images: photos("ensaio"), sellerId: seller.id, categoryId: await cat("services"),
       },
     });
     await db.ad.create({
       data: {
-        kind: "PRODUCT", title: "Smartphone 128 GB, seminovo, com caixa", priceCents: 145000,
-        description: "Aparelho com 1 ano de uso, sempre com capa e película. Acompanha caixa, cabo e nota fiscal.",
-        city: "São Paulo, SP", images: photos("phone"), sellerId: seller.id, categoryId: await cat("electronics"),
+        kind: "PRODUCT", title: "Smartphone 128 GB, like new, boxed", priceCents: 145000,
+        description: "One year old, always kept in a case with a screen protector. Comes with box, cable and receipt.",
+        city: "Auckland", images: photos("phone"), sellerId: seller.id, categoryId: await cat("electronics"),
       },
     });
 
     // Conversa + recibo confirmado + avaliação 5 estrelas (para o ranking da página inicial).
     const conv = await db.conversation.create({ data: { adId: service.id, buyerId: buyer.id, sellerId: seller.id } });
     const texts: [string, string][] = [
-      [buyer.id, "Oi! Tem data livre no sábado?"],
-      [seller.id, "Tenho às 10h. Fica R$ 650."],
-      [buyer.id, "Fechado, pode reservar."],
+      [buyer.id, "Hi! Are you free on Saturday?"],
+      [seller.id, "I can do 10am. It's NZ$650."],
+      [buyer.id, "Deal, please book me in."],
     ];
     for (const [senderId, body] of texts) await db.message.create({ data: { conversationId: conv.id, senderId, body } });
     const msgs = await db.message.findMany({ where: { conversationId: conv.id }, orderBy: { createdAt: "asc" } });
@@ -76,7 +76,7 @@ async function main() {
       },
     });
     await db.review.create({
-      data: { dealId: deal.id, adId: service.id, authorId: buyer.id, targetId: seller.id, rating: 5, comment: "Fotos lindas e entrega antes do prazo!" },
+      data: { dealId: deal.id, adId: service.id, authorId: buyer.id, targetId: seller.id, rating: 5, comment: "Beautiful photos, delivered early!" },
     });
   }
 }

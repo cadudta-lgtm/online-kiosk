@@ -30,11 +30,11 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
     <div className="narrow">
       <div className="box">
         <strong>{other}</strong>
-        <p className="muted">Sobre: <Link href={`/listing/${conv.adId}`}>{conv.ad.title}</Link> · {formatPrice(conv.ad.priceCents)}</p>
+        <p className="muted">About: <Link href={`/listing/${conv.adId}`}>{conv.ad.title}</Link> · {formatPrice(conv.ad.priceCents)}</p>
       </div>
       {conv.deals.map((d) => (
         <Link key={d.id} href={`/receipt/${d.code}`} className="box deal-line">
-          Recibo <strong>{d.code}</strong> · {formatPrice(d.amountCents)} · {dealStatus(d) === "CONFIRMED" ? "✓ confirmado pelos dois" : "aguardando confirmação"}
+          Receipt <strong>{d.code}</strong> · {formatPrice(d.amountCents)} · {dealStatus(d) === "CONFIRMED" ? "✓ confirmed by both" : "awaiting confirmation"}
         </Link>
       ))}
       <ChatBox
@@ -44,11 +44,11 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       />
       {!openDeal && (
         <details className="box">
-          <summary><strong>Fecharam negócio? Gerar recibo de compra e venda</strong></summary>
-          <p className="muted">O recibo usa o histórico desta conversa como prova e recebe um código antifraude. Comprador e vendedor confirmam, e o negócio passa a contar nas avaliações e no ranking.</p>
-          <ActionForm action={createDeal} submit="Gerar recibo" className="form" pendingLabel="Gerando…">
+          <summary><strong>Closed the deal? Create a sale receipt</strong></summary>
+          <p className="muted">The receipt uses this conversation as evidence and gets an anti-fraud code. Once the buyer and seller both confirm, the deal counts towards reviews and rankings.</p>
+          <ActionForm action={createDeal} submit="Create receipt" className="form" pendingLabel="Creating…">
             <input type="hidden" name="conversationId" value={conv.id} />
-            <label>Valor combinado (NZ$)<input name="amount" required inputMode="decimal" defaultValue={(conv.ad.priceCents / 100).toFixed(2)} /></label>
+            <label>Agreed amount (NZ$)<input name="amount" required inputMode="decimal" defaultValue={(conv.ad.priceCents / 100).toFixed(2)} /></label>
           </ActionForm>
         </details>
       )}

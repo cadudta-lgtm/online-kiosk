@@ -15,18 +15,18 @@ export default async function InboxPage() {
   });
   return (
     <div className="narrow">
-      <h1>Mensagens</h1>
-      {convs.length === 0 && <p className="muted">Você ainda não tem conversas.</p>}
+      <h1>Messages</h1>
+      {convs.length === 0 && <p className="muted">You don't have any conversations yet.</p>}
       <ul className="inbox">
         {convs.map((c) => {
           const other = c.buyerId === me ? c.seller : c.buyer;
-          const role = c.buyerId === me ? "vendedor" : "comprador";
+          const role = c.buyerId === me ? "seller" : "buyer";
           return (
             <li key={c.id}>
               <Link href={`/messages/${c.id}`} className="box">
                 <strong>{other.name} <small className="muted">({role})</small></strong>
                 <span>{c.ad.title}</span>
-                <small className="muted">{c.messages[0]?.body ?? "Nenhuma mensagem ainda"}</small>
+                <small className="muted">{c.messages[0]?.body ?? "No messages yet"}</small>
               </Link>
             </li>
           );

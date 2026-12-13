@@ -32,7 +32,7 @@ Site de classificados: vendedores e prestadores de serviço publicam anúncios e
 npm install
 cp .env.example .env      # preencha banco, AUTH_SECRET e as chaves do Google
 npm run db:setup          # cria/atualiza as tabelas e as categorias (também roda sozinho no build)
-npm run db:seed           # opcional: loja e negócio de exemplo
+npm run db:seed           # optional: demo store and deal
 npm run dev               # http://localhost:3000
 ```
 
