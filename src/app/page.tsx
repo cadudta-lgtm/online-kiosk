@@ -1,101 +1,133 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { FEATURED } from "@/lib/categories";
+import { FEATURED, CATEGORIES } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
-import { AdGrid, withStore } from "@/components/AdCard";
+import { AdCard, AdGrid, withStore } from "@/components/AdCard";
 import { topSellers } from "@/lib/ranking";
-import { CATEGORIES } from "@/lib/categories";
-import { Stars, VerifiedBadge } from "@/components/Stars";
+import { SPONSORED } from "@/lib/sponsored";
 
 export const dynamic = "force-dynamic";
 
 const SEGMENTS = ["services", "electronics", "home", "sports", "women"];
+const TILE_COLOURS = ["#E2492F", "#F2B441", "#1F5B3F", "#E8D9C0", "#2B2620", "#C9806A", "#7FA38A", "#F0C9B5"];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ seg?: string }> }) {
   const { seg } = await searchParams;
   const segment = SEGMENTS.includes(seg ?? "") ? seg : undefined;
-  const [ads, featured, tops] = await Promise.all([
-    db.ad.findMany({ where: { status: "ACTIVE" }, include: withStore, orderBy: { createdAt: "desc" }, take: 24 }),
+  const [ads, featured, tops, adCount, sellerCount] = await Promise.all([
+    db.ad.findMany({ where: { status: "ACTIVE" }, include: withStore, orderBy: { createdAt: "desc" }, take: 36 }),
     Promise.all(
       FEATURED.map(async (f) => ({
         ...f,
-        ads: await db.ad.findMany({
-          where: { status: "ACTIVE", category: { slug: f.slug } },
-          orderBy: { createdAt: "desc" },
-          take: 3,
-        }),
+        ads: await db.ad.findMany({ where: { status: "ACTIVE", category: { slug: f.slug } }, orderBy: { createdAt: "desc" }, take: 3 }),
       })),
     ),
     topSellers(segment),
+    db.ad.count({ where: { status: "ACTIVE" } }),
+    db.sellerVerification.count({ where: { status: "APPROVED" } }),
   ]);
-  const heroImgs = ads.flatMap((a) => a.images.slice(0, 1)).slice(0, 3);
+
+  // Mosaico vivo: fotos reais dos anúncios; completa com blocos de cor se houver poucas.
+  const photos = ads.flatMap((a) => a.images.slice(0, 2));
+  const tiles = Array.from({ length: 15 }, (_, i) => photos[i] ?? null);
+  const columns = [0, 1, 2].map((c) => tiles.filter((_, i) => i % 3 === c));
+  const deals = ads.slice(0, 12);
+  const [first, second, third] = tops;
+  const podium = [second, first, third].filter(Boolean);
+  const rest = tops.slice(3);
 
   return (
     <>
-      <section className="hero-banner">
+      {/* 1. Abertura: promessa + mosaico vivo de anúncios reais */}
+      <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow"><span className="pulse" aria-hidden="true" />Aotearoa's trusted local marketplace</span>
-          <h1>Where the best <em>deals</em> meet.</h1>
-          <p className="hero-sub">Buy and sell directly with verified local sellers. Agree on the details in chat, then lock it in with an anti-fraud receipt.</p>
-          <div className="hero-ctas">
-            <Link href="/search" className="btn-accent btn-lg">Start browsing</Link>
-            <Link href="/sell" className="btn-ghost btn-lg">Sell something</Link>
-          </div>
-          <ul className="hero-points">
-            <li><Check />ID-verified sellers</li>
-            <li><Check />Receipts confirmed by both sides</li>
-            <li><Check />No fees to chat</li>
-          </ul>
+          <span className="kicker kicker-light">New Zealand&apos;s local market</span>
+          <h1>Where the best deals <span className="hl">meet.</span></h1>
+          <p className="hero-sub">Everything from your neighbourhood in one place: things, services and small local shops. Chat with verified sellers and close the deal with a receipt both sides confirm.</p>
+          <form action="/search" className="hero-search" role="search">
+            <input name="q" placeholder="What are you looking for?" aria-label="Search listings" />
+            <button className="btn-accent">Find it near you</button>
+          </form>
+          <dl className="hero-stats">
+            <div><dt>Live listings</dt><dd data-count={adCount}>{adCount}</dd></div>
+            <div><dt>Verified sellers</dt><dd data-count={sellerCount}>{sellerCount}</dd></div>
+            <div><dt>Fees to chat</dt><dd>$0</dd></div>
+          </dl>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="tile t1">{heroImgs[0] && <img src={heroImgs[0]} alt="" />}</div>
-          <div className="tile t2">{heroImgs[1] && <img src={heroImgs[1]} alt="" />}</div>
-          <div className="tile t3">{heroImgs[2] && <img src={heroImgs[2]} alt="" />}</div>
-          <div className="float-card receipt-chip">
-            <small>Sale receipt</small>
-            <strong>KSK-7Q4M-28XD</strong>
-            <span className="chip-ok"><Check />Confirmed by buyer &amp; seller</span>
-          </div>
-          <div className="float-card seller-chip">
-            <span className="avatar">SL</span>
-            <span><strong>Studio Lumen</strong><small>★ 5.0 · Verified seller</small></span>
-          </div>
-        </div>
-      </section>
-
-      <section className="trust-strip" aria-label="Why Kiosk">
-        <div><Shield /><span><strong>Verified sellers</strong><small>NZ driver licence or passport, plus selfie check</small></span></div>
-        <div><Receipt /><span><strong>Anti-fraud receipts</strong><small>Every closed deal gets a unique, checkable code</small></span></div>
-        <div><Chat /><span><strong>Chat in one place</strong><small>Your conversation history is your evidence</small></span></div>
-      </section>
-
-      <section className="featured">
-        {featured.map((f) => (
-          <div key={f.slug} className="feature-card" style={{ background: f.bg }}>
-            <div className="feature-head">
-              <span>{f.subtitle}</span>
-              <Link href={`/category/${f.slug}`} className="see-more">See more <span aria-hidden="true">→</span></Link>
-            </div>
-            <h2>{f.title}</h2>
-            <div className="feature-items">
-              {f.ads.length === 0 && <p className="muted">Be the first to list here.</p>}
-              {f.ads.map((ad, i) => (
-                <Link key={ad.id} href={`/listing/${ad.id}`} style={{ height: [150, 190, 160][i] }}>
-                  {ad.images[0] && <img src={ad.images[0]} alt="" />}
-                  <span>{ad.title}</span>
-                  <strong>{formatPrice(ad.priceCents)}</strong>
-                </Link>
+        <div className="mosaic" aria-hidden="true">
+          {columns.map((col, c) => (
+            <div key={c} className={`mosaic-col m${c}`}>
+              {[...col, ...col].map((src, i) => (
+                <div key={i} className="mosaic-tile" style={{ background: TILE_COLOURS[(i + c * 3) % TILE_COLOURS.length] }}>
+                  {src && <img src={src} alt="" loading="lazy" />}
+                </div>
               ))}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
 
-      <section className="tops">
-        <div className="row-between">
+      {/* 2. Ofertas do dia */}
+      <section className="block">
+        <div className="section-head">
           <div>
-            <h2>Top rated sellers</h2>
-            <p className="muted">Verified sellers with top ratings from customers with confirmed deals.</p>
+            <span className="kicker">Fresh today</span>
+            <h2>Today&apos;s deals</h2>
+          </div>
+          <Link href="/search" className="see-more">See everything <span aria-hidden="true">→</span></Link>
+        </div>
+        {deals.length === 0 ? <p className="muted">No listings yet. <Link href="/sell">Be the first to sell.</Link></p> : (
+          <div className="rail" tabIndex={0} aria-label="Today's deals">
+            {deals.map((ad) => <AdCard key={ad.id} ad={ad} />)}
+          </div>
+        )}
+      </section>
+
+      {/* 3. Categorias em destaque (bento assimétrico) */}
+      <section className="bento block">
+        {featured.map((f, i) => (
+          <Link key={f.slug} href={`/category/${f.slug}`} className={`stall stall-${i}`} style={{ background: f.bg }}>
+            <span className="stall-sub">{f.subtitle}</span>
+            <h2>{f.title}</h2>
+            <span className="stall-cta">Shop {f.title.toLowerCase()} <span aria-hidden="true">→</span></span>
+            <div className="stall-items">
+              {f.ads.map((ad) => (
+                <span key={ad.id} className="stall-item">
+                  {ad.images[0] && <img src={ad.images[0]} alt="" loading="lazy" />}
+                  <b>{formatPrice(ad.priceCents)}</b>
+                </span>
+              ))}
+            </div>
+          </Link>
+        ))}
+        <div className="stall stall-cats">
+          <span className="stall-sub">Browse the market</span>
+          <div className="cat-chips">
+            {CATEGORIES.slice(0, 12).map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Banner patrocinado */}
+      <section className="sponsored block" aria-label="Sponsored">
+        <span className="sponsored-label">{SPONSORED.sponsor ? `Sponsored by ${SPONSORED.sponsor}` : SPONSORED.eyebrow}</span>
+        <div className="sponsored-copy">
+          <h2>{SPONSORED.title}</h2>
+          <p>{SPONSORED.text}</p>
+          <Link href={SPONSORED.href} className="btn-paper">{SPONSORED.cta}</Link>
+        </div>
+        <div className="sponsored-art" aria-hidden="true">
+          {SPONSORED.image ? <img src={SPONSORED.image} alt="" /> : <span className="sponsored-mark">Your<br />brand<br />here.</span>}
+        </div>
+      </section>
+
+      {/* 5. Pódio dos mais bem avaliados */}
+      <section className="block tops">
+        <div className="section-head">
+          <div>
+            <span className="kicker">Five-star sellers</span>
+            <h2>The podium</h2>
+            <p className="muted">Verified sellers rated by customers with confirmed deals.</p>
           </div>
           <nav className="pills" aria-label="Segment">
             <Link href="/" aria-current={!segment ? "true" : undefined}>All</Link>
@@ -104,37 +136,92 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             ))}
           </nav>
         </div>
-        {tops.length === 0 && <p className="muted">No top-rated sellers in this segment yet.</p>}
-        <div className="top-grid">
-          {tops.map(({ store, m }) => (
-            <Link key={store.id} href={`/store/${store.slug}`} className="top-card">
-              <div className="top-head">
-                <span className="top-logo" style={{ background: store.color }}>{store.logoUrl ? <img src={store.logoUrl} alt="" /> : store.name.slice(0, 2).toUpperCase()}</span>
-                <span><strong>{store.name}</strong><small className="muted">{CATEGORIES.find((c) => c.slug === store.segment)?.name ?? "Store"}</small></span>
-              </div>
-              <Stars avg={m.avg} count={m.reviews} />
-              <div className="top-metrics">
-                <span><strong>{m.deals}</strong><small>deals</small></span>
-                <span><strong>{m.reviews}</strong><small>reviews</small></span>
-                <span><strong>{m.recommend}%</strong><small>recommend</small></span>
-              </div>
-              <VerifiedBadge />
-            </Link>
-          ))}
+        {tops.length === 0 ? <p className="muted">No five-star sellers in this segment yet. <Link href="/seller/verify">Could it be you?</Link></p> : (
+          <div className="podium" data-reveal>
+            {podium.map((t) => {
+              const place = t === first ? 1 : t === second ? 2 : 3;
+              const { store, m } = t!;
+              return (
+                <Link key={store.id} href={`/store/${store.slug}`} className={`top-card place-${place}`}>
+                  <span className="place">{place}</span>
+                  <span className="top-logo" style={{ background: store.color }}>{store.logoUrl ? <img src={store.logoUrl} alt="" /> : store.name.slice(0, 2).toUpperCase()}</span>
+                  <strong>{store.name}</strong>
+                  <small className="muted">{CATEGORIES.find((c) => c.slug === store.segment)?.name ?? "Store"}</small>
+                  <span className="rating"><span className="stars" aria-hidden="true">★</span><b data-count={m.avg} data-decimals="1">{m.avg.toFixed(1)}</b></span>
+                  <div className="top-metrics">
+                    <span><strong data-count={m.deals}>{m.deals}</strong><small>deals</small></span>
+                    <span><strong data-count={m.reviews}>{m.reviews}</strong><small>reviews</small></span>
+                    <span><strong data-count={m.recommend} data-suffix="%">{m.recommend}%</strong><small>recommend</small></span>
+                  </div>
+                  <span className="verified">✓ Verified seller</span>
+                  <span className="step" aria-hidden="true" />
+                </Link>
+              );
+            })}
+          </div>
+        )}
+        {rest.length > 0 && (
+          <ol className="runners" start={4}>
+            {rest.map(({ store, m }) => (
+              <li key={store.id}><Link href={`/store/${store.slug}`}><strong>{store.name}</strong><span>★ {m.avg.toFixed(1)} · {m.deals} deals</span></Link></li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      {/* 6. Como funciona + recibo antifraude */}
+      <section className="how block" data-reveal>
+        <div className="how-steps">
+          <span className="kicker">How Kiosk works</span>
+          <h2>Find it. Chat. Lock it in.</h2>
+          <ol>
+            <li><b>Find it near you.</b> Search thousands of things and local services from people around you.</li>
+            <li><b>Chat in one place.</b> Ask questions, agree on price and pickup. Your chat is your evidence.</li>
+            <li><b>Lock it in.</b> Create a receipt with an anti-fraud code. When both sides confirm, it counts towards the seller&apos;s rating.</li>
+          </ol>
+          <div className="cta-row">
+            <Link href="/verify" className="btn-line">Check a receipt</Link>
+            <Link href="/seller/verify" className="btn-text">How sellers get verified →</Link>
+          </div>
+        </div>
+        <div className="mini-receipt" aria-hidden="true">
+          <span className="mini-head">Sale receipt</span>
+          <span className="mini-code">KSK-7Q4M-28XD</span>
+          <dl>
+            <dt>Item</dt><dd>Portrait photo shoot</dd>
+            <dt>Agreed</dt><dd>$650.00</dd>
+            <dt>Evidence</dt><dd>14 chat messages</dd>
+            <dt>Buyer</dt><dd>✓ confirmed</dd>
+            <dt>Seller</dt><dd>✓ confirmed</dd>
+          </dl>
+          <span className="stamp"><span className="stamp-k">K</span><span>Confirmed</span><small>by buyer &amp; seller</small></span>
         </div>
       </section>
 
-      <div className="section-head">
-        <h2>Fresh listings</h2>
-        <Link href="/search" className="see-more">View all <span aria-hidden="true">→</span></Link>
-      </div>
-      <AdGrid ads={ads} />
+      {/* 7. Grade grande */}
+      <section className="block">
+        <div className="section-head">
+          <div>
+            <span className="kicker">Just listed</span>
+            <h2>More from the market</h2>
+          </div>
+          <Link href="/search" className="see-more">View all <span aria-hidden="true">→</span></Link>
+        </div>
+        <AdGrid ads={ads.slice(12).length ? ads.slice(12) : ads} />
+      </section>
+
+      {/* 8. Fechamento: vender */}
+      <section className="closing block">
+        <div>
+          <span className="kicker kicker-light">Got stuff? Got skills?</span>
+          <h2>Sell it this weekend.</h2>
+          <p>Listing is free. Get verified once, open your own store page in your colours, and let buyers come to you.</p>
+        </div>
+        <div className="cta-row">
+          <Link href="/sell" className="btn-accent btn-lg">Start selling</Link>
+          <Link href="/seller/verify" className="btn-ghost btn-lg">Open a store</Link>
+        </div>
+      </section>
     </>
   );
 }
-
-const svg = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
-function Check() { return <svg {...svg} width={16} height={16} strokeWidth={2.4}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>; }
-function Shield() { return <svg {...svg}><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg>; }
-function Receipt() { return <svg {...svg}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>; }
-function Chat() { return <svg {...svg}><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h8M8 13h5" /></svg>; }

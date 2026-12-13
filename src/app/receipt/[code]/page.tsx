@@ -28,6 +28,13 @@ export default async function ReceiptPage({ params }: { params: Promise<{ code: 
   return (
     <div className="narrow">
       <div className="box receipt">
+        {confirmed && (
+          <span className="stamp" aria-hidden="true">
+            <span className="stamp-k">K</span>
+            <span>Confirmed</span>
+            <small>by buyer &amp; seller</small>
+          </span>
+        )}
         <div className="row-between">
           <h1>Sale receipt</h1>
           <span className="code">{deal.code}</span>

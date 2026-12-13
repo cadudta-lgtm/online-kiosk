@@ -70,8 +70,11 @@ export default async function StorePage({ params, searchParams }: { params: Prom
       <div className="grid">
         {list.map((ad) => (
           <Link key={ad.id} href={`/listing/${ad.id}`} className="card">
-            <div className="card-img">{ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}</div>
-            <div className="card-body"><span>{ad.title}</span><strong className="store-price">{formatPrice(ad.priceCents)}</strong><small>{ad.images.length} photos</small></div>
+            <div className="card-img">
+              {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}
+              <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{formatPrice(ad.priceCents)}</span>
+            </div>
+            <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{ad.images.length} photos</small></div>
           </Link>
         ))}
         {list.length === 0 && <p className="muted">Nothing here yet.</p>}
