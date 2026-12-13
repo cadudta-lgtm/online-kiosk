@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && npm run db:setup && next build",
     "start": "next start",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:setup": "prisma db push --skip-generate && tsx prisma/setup.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
@@ -15,14 +16,14 @@
     "next-auth": "5.0.0-beta.32",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "tsx": "^4.19.0",
+    "prisma": "6.19.3"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "prisma": "6.19.3",
-    "tsx": "^4.19.0",
     "typescript": "^5.6.0"
   }
 }
