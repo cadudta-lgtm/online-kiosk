@@ -28,20 +28,45 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
     ),
     topSellers(segment),
   ]);
+  const heroImgs = ads.flatMap((a) => a.images.slice(0, 1)).slice(0, 3);
 
   return (
     <>
-      <section className="banner">
-        <div className="banner-text">
-          <div className="banner-brand"><span className="logo">kiosk<span>.</span></span><span className="slogan">Where the best deals meet</span></div>
-          <h1>Today's finds</h1>
-          <p className="banner-sub">Deal directly with sellers, right in the chat</p>
-          <p className="banner-note">Kiosk connects buyers and sellers. Price, payment and delivery are agreed between you in the chat.</p>
+      <section className="hero-banner">
+        <div className="hero-copy">
+          <span className="eyebrow"><span className="pulse" aria-hidden="true" />Aotearoa's trusted local marketplace</span>
+          <h1>Where the best <em>deals</em> meet.</h1>
+          <p className="hero-sub">Buy and sell directly with verified local sellers. Agree on the details in chat, then lock it in with an anti-fraud receipt.</p>
+          <div className="hero-ctas">
+            <Link href="/search" className="btn-accent btn-lg">Start browsing</Link>
+            <Link href="/sell" className="btn-ghost btn-lg">Sell something</Link>
+          </div>
+          <ul className="hero-points">
+            <li><Check />ID-verified sellers</li>
+            <li><Check />Receipts confirmed by both sides</li>
+            <li><Check />No fees to chat</li>
+          </ul>
         </div>
-        <div className="banner-art" aria-hidden="true">
-          {["#f2a93b", "#dce8ea", "#164c5a", "#e9e2d3", "#7cc6a4", "#efe0da"].map((c) => <div key={c} style={{ background: c }} />)}
+        <div className="hero-art" aria-hidden="true">
+          <div className="tile t1">{heroImgs[0] && <img src={heroImgs[0]} alt="" />}</div>
+          <div className="tile t2">{heroImgs[1] && <img src={heroImgs[1]} alt="" />}</div>
+          <div className="tile t3">{heroImgs[2] && <img src={heroImgs[2]} alt="" />}</div>
+          <div className="float-card receipt-chip">
+            <small>Sale receipt</small>
+            <strong>KSK-7Q4M-28XD</strong>
+            <span className="chip-ok"><Check />Confirmed by buyer &amp; seller</span>
+          </div>
+          <div className="float-card seller-chip">
+            <span className="avatar">SL</span>
+            <span><strong>Studio Lumen</strong><small>★ 5.0 · Verified seller</small></span>
+          </div>
         </div>
-        <Link href="/search" className="btn-sell banner-cta">Learn more</Link>
+      </section>
+
+      <section className="trust-strip" aria-label="Why Kiosk">
+        <div><Shield /><span><strong>Verified sellers</strong><small>NZ driver licence or passport, plus selfie check</small></span></div>
+        <div><Receipt /><span><strong>Anti-fraud receipts</strong><small>Every closed deal gets a unique, checkable code</small></span></div>
+        <div><Chat /><span><strong>Chat in one place</strong><small>Your conversation history is your evidence</small></span></div>
       </section>
 
       <section className="featured">
@@ -49,7 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           <div key={f.slug} className="feature-card" style={{ background: f.bg }}>
             <div className="feature-head">
               <span>{f.subtitle}</span>
-              <Link href={`/category/${f.slug}`}>See more →</Link>
+              <Link href={`/category/${f.slug}`} className="see-more">See more <span aria-hidden="true">→</span></Link>
             </div>
             <h2>{f.title}</h2>
             <div className="feature-items">
@@ -69,7 +94,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       <section className="tops">
         <div className="row-between">
           <div>
-            <h2>Top rated</h2>
+            <h2>Top rated sellers</h2>
             <p className="muted">Verified sellers with top ratings from customers with confirmed deals.</p>
           </div>
           <nav className="pills" aria-label="Segment">
@@ -89,7 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
               </div>
               <Stars avg={m.avg} count={m.reviews} />
               <div className="top-metrics">
-                <span><strong>{m.deals}</strong><small>confirmed deals</small></span>
+                <span><strong>{m.deals}</strong><small>deals</small></span>
                 <span><strong>{m.reviews}</strong><small>reviews</small></span>
                 <span><strong>{m.recommend}%</strong><small>recommend</small></span>
               </div>
@@ -99,8 +124,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         </div>
       </section>
 
-      <h2>Recent listings</h2>
+      <div className="section-head">
+        <h2>Fresh listings</h2>
+        <Link href="/search" className="see-more">View all <span aria-hidden="true">→</span></Link>
+      </div>
       <AdGrid ads={ads} />
     </>
   );
 }
+
+const svg = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+function Check() { return <svg {...svg} width={16} height={16} strokeWidth={2.4}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>; }
+function Shield() { return <svg {...svg}><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg>; }
+function Receipt() { return <svg {...svg}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>; }
+function Chat() { return <svg {...svg}><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h8M8 13h5" /></svg>; }

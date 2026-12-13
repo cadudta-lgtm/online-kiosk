@@ -12,9 +12,9 @@ export async function Header() {
       <div className="topbar">
         <Link href="/" className="logo">kiosk<span>.</span></Link>
         <form action="/search" className="search" role="search">
-          <input name="q" placeholder="Search for anything" aria-label="Search" />
+          <input name="q" placeholder="Search for anything in New Zealand" aria-label="Search" />
           <button aria-label="Search">
-            <svg {...icon} stroke="#1c1b1a" strokeWidth={2} aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            <svg {...icon} width={20} height={20} strokeWidth={2.2} aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
           </button>
         </form>
         <nav className="nav">

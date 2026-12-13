@@ -20,9 +20,12 @@ export function AdCard({ ad }: { ad: CardAd }) {
         {ad.kind === "SERVICE" && <span className="tag">Service</span>}
       </div>
       <div className="card-body">
-        <span>{ad.title}</span>
-        <strong>{formatPrice(ad.priceCents)}</strong>
-        <small>{ad.city}</small>
+        <strong className="card-price">{formatPrice(ad.priceCents)}</strong>
+        <span className="card-title">{ad.title}</span>
+        <small className="card-city">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          {ad.city}
+        </small>
       </div>
     </Link>
   );
