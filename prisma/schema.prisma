@@ -1,0 +1,217 @@
+// Modelo de dados do Kiosk.
+// A plataforma só conecta pessoas: não há carrinho nem pagamentos.
+// Negócios fechados são registrados pelo recibo (Deal), confirmado pelos dois lados.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  image     String?
+  city      String?
+  createdAt DateTime @default(now())
+
+  store        Store?
+  verification SellerVerification?
+  ads          Ad[]
+  favorites    Favorite[]
+  buying       Conversation[] @relation("Buyer")
+  selling      Conversation[] @relation("Seller")
+  messages     Message[]
+  dealsAsBuyer  Deal[] @relation("DealBuyer")
+  dealsAsSeller Deal[] @relation("DealSeller")
+  reviewsGiven    Review[] @relation("ReviewAuthor")
+  reviewsReceived Review[] @relation("ReviewTarget")
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Cadastro mais rígido de quem vende. Só vendedor APROVADO publica anúncios.
+model SellerVerification {
+  id          String             @id @default(cuid())
+  userId      String             @unique
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  document    String             // CPF ou CNPJ, só dígitos
+  phone       String
+  birthDate   DateTime
+  address     String             // nunca exibido publicamente
+  docFrontUrl String
+  docBackUrl  String
+  selfieUrl   String
+  status      VerificationStatus @default(PENDING)
+  notes       String?
+  createdAt   DateTime           @default(now())
+  reviewedAt  DateTime?
+}
+
+// Página personalizada do vendedor / prestador de serviço.
+model Store {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug        String   @unique
+  name        String
+  description String?
+  logoUrl     String?
+  segment     String?  // slug da categoria principal (para o ranking por segmento)
+  color       String   @default("#0F3B47") // cor principal (uma das 30 da paleta ou a cor do logo)
+  darkText    Boolean  @default(false)     // texto escuro sobre a cor principal
+  website     String?
+  instagram   String?
+  facebook    String?
+  whatsapp    String?
+  tiktok      String?
+  youtube     String?
+  linkedin    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+  ads  Ad[]
+}
+
+enum Condition {
+  NEW
+  USED
+}
+
+enum AdKind {
+  PRODUCT
+  SERVICE
+}
+
+enum AdStatus {
+  ACTIVE
+  PAUSED
+  SOLD
+}
+
+model Ad {
+  id          String     @id @default(cuid())
+  kind        AdKind     @default(PRODUCT)
+  title       String
+  description String
+  priceCents  Int
+  condition   Condition  @default(USED)
+  status      AdStatus   @default(ACTIVE)
+  city        String
+  images      String[]   // mínimo 6 (regra na criação do anúncio)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  sellerId    String
+  seller      User       @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category   @relation(fields: [categoryId], references: [id])
+
+  conversations Conversation[]
+  favorites     Favorite[]
+  deals         Deal[]
+  reviews       Review[]
+
+  @@index([categoryId, status, createdAt])
+  @@index([sellerId])
+}
+
+model Favorite {
+  userId    String
+  adId      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ad        Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@id([userId, adId])
+}
+
+// Uma conversa por anúncio + comprador.
+model Conversation {
+  id        String    @id @default(cuid())
+  adId      String
+  ad        Ad        @relation(fields: [adId], references: [id], onDelete: Cascade)
+  buyerId   String
+  buyer     User      @relation("Buyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  sellerId  String
+  seller    User      @relation("Seller", fields: [sellerId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+  deals     Deal[]
+
+  @@unique([adId, buyerId])
+  @@index([sellerId, updatedAt])
+  @@index([buyerId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+// Recibo de compra e venda. Gerado a partir de uma conversa com mensagens dos dois lados.
+// "code" é o código antifraude (público, verificável em /verificar).
+// "evidenceHash" é um SHA-256 das mensagens no momento da geração: prova que a conversa não foi alterada.
+model Deal {
+  id                String       @id @default(cuid())
+  code              String       @unique
+  conversationId    String
+  conversation      Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  adId              String
+  ad                Ad           @relation(fields: [adId], references: [id], onDelete: Cascade)
+  buyerId           String
+  buyer             User         @relation("DealBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  sellerId          String
+  seller            User         @relation("DealSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  amountCents       Int
+  messageCount      Int
+  evidenceHash      String
+  buyerConfirmedAt  DateTime?
+  sellerConfirmedAt DateTime?
+  createdAt         DateTime     @default(now())
+  reviews           Review[]
+
+  @@index([sellerId, sellerConfirmedAt])
+}
+
+// Só quem tem um Deal confirmado pelos dois lados pode avaliar.
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int      // 1 a 5
+  comment   String?
+  dealId    String
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  adId      String
+  ad        Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  targetId  String
+  target    User     @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([dealId, authorId])
+  @@index([targetId])
+}
