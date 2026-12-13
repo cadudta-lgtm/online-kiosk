@@ -1,5 +1,5 @@
 export function formatPrice(cents: number) {
-  return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return (cents / 100).toLocaleString("en-NZ", { style: "currency", currency: "NZD" });
 }
 
 export function stars(avg: number) {

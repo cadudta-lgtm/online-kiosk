@@ -44,8 +44,10 @@ model SellerVerification {
   userId      String             @unique
   user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   fullName    String
-  document    String             // CPF ou CNPJ, só dígitos
-  phone       String
+  idType      String             // "DRIVER_LICENCE" (NZ) ou "PASSPORT"
+  document    String             // número do documento de identidade, em maiúsculas
+  nzbn        String?            // NZ Business Number (13 dígitos), opcional para quem vende como empresa
+  phone       String             // celular da NZ no formato +64...
   birthDate   DateTime
   address     String             // nunca exibido publicamente
   docFrontUrl String

@@ -8,7 +8,7 @@ export function ChatBox({ conversationId, me, initial }: { conversationId: strin
   const [messages, setMessages] = useState<Msg[]>(initial);
   const [draft, setDraft] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
-  const url = `/api/conversas/${conversationId}/mensagens`;
+  const url = `/api/conversations/${conversationId}/messages`;
 
   // Busca mensagens novas a cada 3s. Para tempo real de verdade, troque por Supabase Realtime ou websockets.
   useEffect(() => {
@@ -44,15 +44,15 @@ export function ChatBox({ conversationId, me, initial }: { conversationId: strin
         {messages.map((m) => (
           <div key={m.id} className={m.senderId === me ? "bubble me" : "bubble"}>
             {m.body}
-            <time>{new Date(m.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</time>
+            <time>{new Date(m.createdAt).toLocaleTimeString("en-NZ", { hour: "2-digit", minute: "2-digit" })}</time>
           </div>
         ))}
         <div ref={bottom} />
       </div>
-      <p className="safety">Nunca envie pagamento antecipado para desconhecidos. O Kiosk não processa pagamentos.</p>
+      <p className="safety">Never pay in advance to someone you don't know. Kiosk does not process payments.</p>
       <form onSubmit={send} className="chat-form">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Escreva sua mensagem…" aria-label="Mensagem" />
-        <button className="btn-accent">Enviar</button>
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message…" aria-label="Message" />
+        <button className="btn-accent">Send</button>
       </form>
     </div>
   );

@@ -4,19 +4,19 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Kiosk – Where the best deals meet",
-  description: "Compre e venda direto com quem anuncia. Combine tudo pelo chat.",
+  description: "Buy and sell directly with local sellers across New Zealand. Sort out the details in chat.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="en-NZ">
       <body>
         <Header />
         <main className="container">{children}</main>
         <footer className="footer">
           <span>kiosk. · Where the best deals meet</span>
-          <a href="/verificar">Verificar um recibo</a>
-          <a href="/vender/verificacao">Quero vender</a>
+          <a href="/verify">Verify a receipt</a>
+          <a href="/seller/verify">Become a seller</a>
         </footer>
       </body>
     </html>

@@ -9,15 +9,15 @@ export async function ReviewList({ targetId, take = 10 }: { targetId: string; ta
     orderBy: { createdAt: "desc" },
     take,
   });
-  if (reviews.length === 0) return <p className="muted">Ainda sem avaliações. Só quem fecha negócio com recibo confirmado pode avaliar.</p>;
+  if (reviews.length === 0) return <p className="muted">No reviews yet. Only buyers with a confirmed receipt can leave a review.</p>;
   return (
     <div className="reviews">
       {reviews.map((r) => (
         <div key={r.id} className="review">
-          <div className="row-between"><strong>{r.author.name}</strong><small className="muted">{r.createdAt.toLocaleDateString("pt-BR")}</small></div>
-          <span className="stars" aria-label={`${r.rating} de 5 estrelas`}>{stars(r.rating)}</span>
+          <div className="row-between"><strong>{r.author.name}</strong><small className="muted">{r.createdAt.toLocaleDateString("en-NZ")}</small></div>
+          <span className="stars" aria-label={`${r.rating} out of 5 stars`}>{stars(r.rating)}</span>
           {r.comment && <p>{r.comment}</p>}
-          <small className="ok-text">Negócio confirmado · {r.ad.title} · recibo {r.deal.code}</small>
+          <small className="ok-text">Confirmed deal · {r.ad.title} · receipt {r.deal.code}</small>
         </div>
       ))}
     </div>

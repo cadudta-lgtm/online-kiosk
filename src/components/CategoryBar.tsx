@@ -11,11 +11,11 @@ function Icon({ d }: { d: string }) {
 
 export function CategoryBar() {
   return (
-    <nav className="catbar" aria-label="Categorias">
+    <nav className="catbar" aria-label="Categories">
       {CATEGORIES.map((c) => (
-        <Link key={c.slug} href={`/categoria/${c.slug}`}><Icon d={c.d} /><span>{c.name}</span></Link>
+        <Link key={c.slug} href={`/category/${c.slug}`}><Icon d={c.d} /><span>{c.name}</span></Link>
       ))}
-      <Link href="/busca"><Icon d={VIEW_ALL_ICON} /><span>Ver tudo</span></Link>
+      <Link href="/search"><Icon d={VIEW_ALL_ICON} /><span>View all</span></Link>
     </nav>
   );
 }

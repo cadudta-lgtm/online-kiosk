@@ -5,7 +5,7 @@ import type { FormState } from "@/lib/actions";
 
 /** Formulário que chama uma server action e mostra erro/sucesso. */
 export function ActionForm({
-  action, children, submit, className = "box form", pendingLabel = "Aguarde…",
+  action, children, submit, className = "box form", pendingLabel = "Please wait…",
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   children: React.ReactNode;

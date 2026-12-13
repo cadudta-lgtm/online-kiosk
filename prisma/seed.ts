@@ -27,7 +27,7 @@ async function main() {
     where: { userId: seller.id },
     update: {},
     create: {
-      userId: seller.id, fullName: "Ana Souza", document: "52998224725", phone: "11900000000",
+      userId: seller.id, fullName: "Ana Souza", idType: "DRIVER_LICENCE", document: "AB123456", phone: "+64210000000",
       birthDate: new Date("1990-05-10"), address: "Endereço de exemplo, São Paulo, SP",
       docFrontUrl: "https://example.com/doc-frente.jpg", docBackUrl: "https://example.com/doc-verso.jpg",
       selfieUrl: "https://example.com/selfie.jpg", status: "APPROVED", reviewedAt: new Date(),
@@ -37,7 +37,7 @@ async function main() {
     where: { userId: seller.id },
     update: {},
     create: {
-      userId: seller.id, slug: "studio-lumen", name: "Studio Lumen Fotografia", segment: "servicos", color: "#6B3FA0",
+      userId: seller.id, slug: "studio-lumen", name: "Studio Lumen Fotografia", segment: "services", color: "#6B3FA0",
       description: "Fotografia de eventos, ensaios e produtos. Orçamento pelo chat.",
       website: "https://example.com", instagram: "https://instagram.com/", whatsapp: "https://wa.me/5511900000000",
     },
@@ -48,14 +48,14 @@ async function main() {
       data: {
         kind: "SERVICE", title: "Ensaio fotográfico individual ou casal", priceCents: 65000, condition: "NEW",
         description: "Ensaio de 1h30 em estúdio ou ao ar livre, com 40 fotos editadas entregues em até 7 dias.",
-        city: "São Paulo, SP", images: photos("ensaio"), sellerId: seller.id, categoryId: await cat("servicos"),
+        city: "São Paulo, SP", images: photos("ensaio"), sellerId: seller.id, categoryId: await cat("services"),
       },
     });
     await db.ad.create({
       data: {
         kind: "PRODUCT", title: "Smartphone 128 GB, seminovo, com caixa", priceCents: 145000,
         description: "Aparelho com 1 ano de uso, sempre com capa e película. Acompanha caixa, cabo e nota fiscal.",
-        city: "São Paulo, SP", images: photos("phone"), sellerId: seller.id, categoryId: await cat("eletronicos"),
+        city: "São Paulo, SP", images: photos("phone"), sellerId: seller.id, categoryId: await cat("electronics"),
       },
     });
 

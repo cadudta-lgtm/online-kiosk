@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { currentUserId } from "@/lib/auth";
+import { sellerMetrics } from "@/lib/ranking";
+import { externalUrl, formatPrice } from "@/lib/format";
+import { CATEGORIES } from "@/lib/categories";
+import { Stars, VerifiedBadge } from "@/components/Stars";
+import { ReviewList } from "@/components/ReviewList";
+
+export const dynamic = "force-dynamic";
+
+const SOCIALS = [["instagram", "Instagram"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["linkedin", "LinkedIn"]] as const;
+
+export default async function StorePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string }> }) {
+  const { slug } = await params;
+  const { tab: tabParam } = await searchParams;
+  const store = await db.store.findUnique({ where: { slug }, include: { user: { include: { verification: true } } } });
+  if (!store) notFound();
+  const me = await currentUserId();
+  const [ads, metrics] = await Promise.all([
+    db.ad.findMany({ where: { sellerId: store.userId, status: "ACTIVE" }, orderBy: { createdAt: "desc" } }),
+    sellerMetrics([store.userId]),
+  ]);
+  const m = metrics.get(store.userId)!;
+  const services = ads.filter((a) => a.kind === "SERVICE");
+  const products = ads.filter((a) => a.kind === "PRODUCT");
+  const tab = tabParam === "products" || services.length === 0 ? "products" : "services";
+  const list = tab === "services" ? services : products;
+  const fg = store.darkText ? "#1c1b1a" : "#ffffff";
+  const segment = CATEGORIES.find((c) => c.slug === store.segment)?.name;
+  const firstAd = ads[0];
+
+  return (
+    <div className="store" style={{ "--store": store.color, "--store-fg": fg } as React.CSSProperties}>
+      <section className="store-hero">
+        <div className="store-logo">{store.logoUrl ? <img src={store.logoUrl} alt={`${store.name} logo`} /> : store.name.slice(0, 2).toUpperCase()}</div>
+        <div className="store-info">
+          <span className="store-meta">
+            {store.user.verification?.status === "APPROVED" && "✓ Verified · "}{segment ?? "Store"}{store.user.city ? ` · ${store.user.city}` : ""}
+          </span>
+          <h1>{store.name}</h1>
+          {store.description && <p>{store.description}</p>}
+          <div className="store-stats">
+            {m.reviews > 0 && <Stars avg={m.avg} count={m.reviews} />}
+            <span><strong>{m.deals}</strong> confirmed deals</span>
+            {m.reviews > 0 && <span><strong>{m.recommend}%</strong> recommend</span>}
+          </div>
+        </div>
+        <div className="store-actions">
+          {me === store.userId ? (
+            <Link href="/store/settings" className="store-btn">Customise page</Link>
+          ) : firstAd ? (
+            <Link href={`/listing/${firstAd.id}`} className="store-btn">Chat with us</Link>
+          ) : null}
+          {store.website && <a href={externalUrl(store.website)!} target="_blank" rel="noopener noreferrer" className="store-btn-outline">Official website</a>}
+        </div>
+      </section>
+
+      <nav className="socials" aria-label="Social media">
+        {SOCIALS.filter(([k]) => store[k]).map(([k, label]) => (
+          <a key={k} href={externalUrl(store[k])!} target="_blank" rel="noopener noreferrer"><span className="dot" />{label}</a>
+        ))}
+      </nav>
+
+      <div className="tabs" role="tablist">
+        {services.length > 0 && <Link href="?tab=services" role="tab" aria-selected={tab === "services"}>Services ({services.length})</Link>}
+        <Link href="?tab=products" role="tab" aria-selected={tab === "products"}>Products ({products.length})</Link>
+      </div>
+      <div className="grid">
+        {list.map((ad) => (
+          <Link key={ad.id} href={`/listing/${ad.id}`} className="card">
+            <div className="card-img">{ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}</div>
+            <div className="card-body"><span>{ad.title}</span><strong className="store-price">{formatPrice(ad.priceCents)}</strong><small>{ad.images.length} photos</small></div>
+          </Link>
+        ))}
+        {list.length === 0 && <p className="muted">Nothing here yet.</p>}
+      </div>
+
+      <h2>Reviews</h2>
+      <ReviewList targetId={store.userId} />
+    </div>
+  );
+}

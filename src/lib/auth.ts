@@ -25,7 +25,7 @@ if (devLoginEnabled) {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
-  pages: { signIn: "/entrar" },
+  pages: { signIn: "/login" },
   providers,
   callbacks: {
     async jwt({ token, user, profile }) {

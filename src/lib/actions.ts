@@ -13,7 +13,7 @@ export type FormState = { error?: string; ok?: string } | undefined;
 
 async function requireUser(next: string) {
   const id = await currentUserId();
-  if (!id) redirect(`/entrar?next=${encodeURIComponent(next)}`);
+  if (!id) redirect(`/login?next=${encodeURIComponent(next)}`);
   return id;
 }
 
@@ -37,37 +37,32 @@ export async function logout() {
 
 const onlyDigits = (s: string) => s.replace(/\D/g, "");
 
-function validCpf(cpf: string) {
-  if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
-  const calc = (len: number) => {
-    let sum = 0;
-    for (let i = 0; i < len; i++) sum += Number(cpf[i]) * (len + 1 - i);
-    const r = (sum * 10) % 11;
-    return r === 10 ? 0 : r;
-  };
-  return calc(9) === Number(cpf[9]) && calc(10) === Number(cpf[10]);
+/** NZBN: 13 dígitos começando com 94, com dígito verificador GS1. */
+function validNzbn(n: string) {
+  if (!/^94\d{11}$/.test(n)) return false;
+  const sum = n.slice(0, 12).split("").reduce((acc, d, i) => acc + Number(d) * (i % 2 === 0 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === Number(n[12]);
 }
 
-function validCnpj(cnpj: string) {
-  if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
-  const calc = (len: number) => {
-    const w = len === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-    const sum = w.reduce((s, wi, i) => s + wi * Number(cnpj[i]), 0);
-    const r = sum % 11;
-    return r < 2 ? 0 : 11 - r;
-  };
-  return calc(12) === Number(cnpj[12]) && calc(13) === Number(cnpj[13]);
+/** Celular da NZ (02x) em qualquer formato → +642xxxxxxx. Retorna null se inválido. */
+function nzMobile(raw: string) {
+  let d = onlyDigits(raw);
+  if (d.startsWith("64")) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  return /^2\d{7,9}$/.test(d) ? `+64${d}` : null;
 }
 
 const verificationSchema = z.object({
   fullName: z.string().trim().min(5, "Informe o nome completo."),
-  document: z.string().transform(onlyDigits).refine((d) => validCpf(d) || validCnpj(d), "CPF ou CNPJ inválido."),
-  phone: z.string().transform(onlyDigits).refine((d) => d.length >= 10 && d.length <= 11, "Celular inválido."),
+  idType: z.enum(["DRIVER_LICENCE", "PASSPORT"], { message: "Escolha o tipo de documento." }),
+  document: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6,9}$/, "Número do documento inválido."),
+  nzbn: z.string().optional().transform((v) => (v ? onlyDigits(v) : null)).refine((v) => v === null || validNzbn(v), "NZBN inválido (13 dígitos)."),
+  phone: z.string().transform((v) => nzMobile(v) ?? "").refine((v) => v !== "", "Celular da NZ inválido (ex.: 021 123 4567)."),
   birthDate: z.coerce.date().refine((d) => {
     const age = (Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000);
     return age >= 18 && age < 120;
   }, "É preciso ter 18 anos ou mais."),
-  address: z.string().trim().min(10, "Informe o endereço completo."),
+  address: z.string().trim().min(10, "Informe o endereço completo.").refine((a) => /\b\d{4}\b/.test(a), "Inclua o postcode (4 dígitos)."),
   docFrontUrl: z.string().url("Envie a frente do documento."),
   docBackUrl: z.string().url("Envie o verso do documento."),
   selfieUrl: z.string().url("Envie a selfie com o documento."),
@@ -76,12 +71,12 @@ const verificationSchema = z.object({
 });
 
 export async function submitVerification(_: FormState, form: FormData): Promise<FormState> {
-  const userId = await requireUser("/vender/verificacao");
+  const userId = await requireUser("/seller/verify");
   const parsed = verificationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Confira os dados." };
   const { storeName, segment, ...v } = parsed.data;
-  const taken = await db.sellerVerification.findFirst({ where: { document: v.document, userId: { not: userId }, status: { not: "REJECTED" } } });
-  if (taken) return { error: "Este CPF/CNPJ já está ligado a outra conta." };
+  const taken = await db.sellerVerification.findFirst({ where: { idType: v.idType, document: v.document, userId: { not: userId }, status: { not: "REJECTED" } } });
+  if (taken) return { error: "Este documento já está ligado a outra conta." };
 
   const autoApprove = process.env.AUTO_APPROVE_SELLERS === "true";
   await db.sellerVerification.upsert({
@@ -96,13 +91,13 @@ export async function submitVerification(_: FormState, form: FormData): Promise<
     if (await db.store.findUnique({ where: { slug } })) slug = `${slug}-${userId.slice(-5)}`;
     await db.store.create({ data: { userId, slug, name: storeName, segment: segment || null } });
   }
-  redirect("/vender/verificacao");
+  redirect("/seller/verify");
 }
 
 export async function reviewVerification(id: string, approve: boolean) {
   if (!(await isAdmin())) redirect("/");
   await db.sellerVerification.update({ where: { id }, data: { status: approve ? "APPROVED" : "REJECTED", reviewedAt: new Date() } });
-  revalidatePath("/admin/verificacoes");
+  revalidatePath("/admin/verifications");
 }
 
 // ---------- Loja personalizada ----------
@@ -119,7 +114,7 @@ const storeSchema = z.object({
 });
 
 export async function updateStore(_: FormState, form: FormData): Promise<FormState> {
-  const userId = await requireUser("/painel/loja");
+  const userId = await requireUser("/store/settings");
   const raw = Object.fromEntries(form) as Record<string, string>;
   // A cor vem da paleta (palette) ou do seletor livre com a cor do logo (customColor).
   raw.color = raw.palette && raw.palette !== "custom" ? raw.palette : raw.customColor;
@@ -127,7 +122,7 @@ export async function updateStore(_: FormState, form: FormData): Promise<FormSta
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Confira os dados." };
   if (raw.palette && raw.palette !== "custom" && !STORE_PALETTE.includes(raw.palette as never)) return { error: "Cor inválida." };
   const store = await db.store.update({ where: { userId }, data: { ...parsed.data, description: parsed.data.description ?? null } });
-  revalidatePath(`/loja/${store.slug}`);
+  revalidatePath(`/store/${store.slug}`);
   return { ok: "Loja atualizada." };
 }
 
@@ -145,9 +140,9 @@ const adSchema = z.object({
 });
 
 export async function createAd(_: FormState, form: FormData): Promise<FormState> {
-  const userId = await requireUser("/anunciar");
+  const userId = await requireUser("/sell");
   const v = await db.sellerVerification.findUnique({ where: { userId } });
-  if (v?.status !== "APPROVED") redirect("/vender/verificacao");
+  if (v?.status !== "APPROVED") redirect("/seller/verify");
   const data = adSchema.safeParse(Object.fromEntries(form));
   if (!data.success) return { error: data.error.issues[0]?.message ?? "Confira os campos do anúncio." };
   // TODO: trocar por upload real (ex.: Supabase Storage). Por enquanto, uma URL de foto por linha.
@@ -166,29 +161,29 @@ export async function createAd(_: FormState, form: FormData): Promise<FormState>
       sellerId: userId,
     },
   });
-  redirect(`/anuncio/${ad.id}`);
+  redirect(`/listing/${ad.id}`);
 }
 
 // ---------- Chat ----------
 
 /** Abre (ou reaproveita) a conversa entre o comprador logado e o vendedor do anúncio. */
 export async function startConversation(adId: string) {
-  const userId = await requireUser(`/anuncio/${adId}`);
+  const userId = await requireUser(`/listing/${adId}`);
   const ad = await db.ad.findUniqueOrThrow({ where: { id: adId } });
-  if (ad.sellerId === userId) redirect("/mensagens");
+  if (ad.sellerId === userId) redirect("/messages");
   const conv = await db.conversation.upsert({
     where: { adId_buyerId: { adId, buyerId: userId } },
     update: {},
     create: { adId, buyerId: userId, sellerId: ad.sellerId },
   });
-  redirect(`/mensagens/${conv.id}`);
+  redirect(`/messages/${conv.id}`);
 }
 
 // ---------- Recibo (negócio fechado) ----------
 
 export async function createDeal(_: FormState, form: FormData): Promise<FormState> {
   const conversationId = String(form.get("conversationId"));
-  const userId = await requireUser(`/mensagens/${conversationId}`);
+  const userId = await requireUser(`/messages/${conversationId}`);
   const conv = await db.conversation.findUnique({
     where: { id: conversationId },
     include: { ad: true, messages: { orderBy: { createdAt: "asc" } } },
@@ -205,7 +200,7 @@ export async function createDeal(_: FormState, form: FormData): Promise<FormStat
     return { error: "Para gerar o recibo, comprador e vendedor precisam ter conversado aqui no chat." };
 
   const open = await db.deal.findFirst({ where: { conversationId, OR: [{ buyerConfirmedAt: null }, { sellerConfirmedAt: null }] } });
-  if (open) redirect(`/recibo/${open.code}`);
+  if (open) redirect(`/receipt/${open.code}`);
 
   const deal = await db.deal.create({
     data: {
@@ -221,23 +216,23 @@ export async function createDeal(_: FormState, form: FormData): Promise<FormStat
       ...(userId === conv.buyerId ? { buyerConfirmedAt: new Date() } : { sellerConfirmedAt: new Date() }),
     },
   });
-  redirect(`/recibo/${deal.code}`);
+  redirect(`/receipt/${deal.code}`);
 }
 
 export async function confirmDeal(code: string) {
-  const userId = await requireUser(`/recibo/${code}`);
+  const userId = await requireUser(`/receipt/${code}`);
   const deal = await db.deal.findUnique({ where: { code } });
-  if (!deal) redirect("/verificar");
+  if (!deal) redirect("/verify");
   if (userId === deal.buyerId && !deal.buyerConfirmedAt) await db.deal.update({ where: { code }, data: { buyerConfirmedAt: new Date() } });
   if (userId === deal.sellerId && !deal.sellerConfirmedAt) await db.deal.update({ where: { code }, data: { sellerConfirmedAt: new Date() } });
-  revalidatePath(`/recibo/${code}`);
+  revalidatePath(`/receipt/${code}`);
 }
 
 // ---------- Avaliações ----------
 
 export async function submitReview(_: FormState, form: FormData): Promise<FormState> {
   const code = String(form.get("code"));
-  const userId = await requireUser(`/recibo/${code}`);
+  const userId = await requireUser(`/receipt/${code}`);
   const deal = await db.deal.findUnique({ where: { code } });
   if (!deal || !deal.buyerConfirmedAt || !deal.sellerConfirmedAt) return { error: "Só é possível avaliar depois que os dois confirmarem o negócio." };
   if (userId !== deal.buyerId && userId !== deal.sellerId) return { error: "Você não participou deste negócio." };
@@ -250,6 +245,6 @@ export async function submitReview(_: FormState, form: FormData): Promise<FormSt
     update: { rating, comment },
     create: { dealId: deal.id, adId: deal.adId, authorId: userId, targetId, rating, comment },
   });
-  revalidatePath(`/recibo/${code}`);
+  revalidatePath(`/receipt/${code}`);
   return { ok: "Obrigado pela avaliação!" };
 }
