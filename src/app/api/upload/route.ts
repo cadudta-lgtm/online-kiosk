@@ -7,7 +7,7 @@ import { FOLDER, MAX_UPLOAD_BYTES, photoUrl, saveFile, sniffImage, type UploadKi
 export const runtime = "nodejs";
 
 // Recebe UMA imagem já reduzida no navegador e guarda no armazenamento.
-// kind=listing → foto de anúncio (só vendedor aprovado); kind=id → documento/selfie da verificação.
+// kind=listing → foto de anúncio (só vendedor aprovado); kind=review → foto de avaliação; kind=id → documento/selfie da verificação.
 export async function POST(req: Request) {
   const userId = await currentUserId();
   if (!userId) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
@@ -15,13 +15,22 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const kind = form?.get("kind") as UploadKind | null;
   const file = form?.get("file");
-  if (!form || (kind !== "listing" && kind !== "id") || !(file instanceof Blob))
+  if (!form || (kind !== "listing" && kind !== "id" && kind !== "review") || !(file instanceof Blob))
     return NextResponse.json({ error: "No photo received." }, { status: 400 });
   if (file.size > MAX_UPLOAD_BYTES) return NextResponse.json({ error: "This photo is too big (max 4 MB)." }, { status: 413 });
 
   if (kind === "listing") {
     const v = await db.sellerVerification.findUnique({ where: { userId }, select: { status: true } });
     if (v?.status !== "APPROVED") return NextResponse.json({ error: "Only verified sellers can upload listing photos." }, { status: 403 });
+  }
+
+  if (kind === "review") {
+    // Só quem tem um negócio confirmado pelos dois lados pode avaliar (e, portanto, mandar fotos).
+    const deal = await db.deal.findFirst({
+      where: { OR: [{ buyerId: userId }, { sellerId: userId }], buyerConfirmedAt: { not: null }, sellerConfirmedAt: { not: null } },
+      select: { id: true },
+    });
+    if (!deal) return NextResponse.json({ error: "You can add photos once you have a confirmed deal to review." }, { status: 403 });
   }
 
   const data = new Uint8Array(await file.arrayBuffer());
@@ -36,5 +45,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 502 });
   }
   // Foto de anúncio: devolve o endereço público. Documento: só o caminho (fica privado).
-  return NextResponse.json(kind === "listing" ? { url: photoUrl(pathname) } : { url: pathname });
+  return NextResponse.json(kind === "id" ? { url: pathname } : { url: photoUrl(pathname) });
 }

@@ -7,16 +7,17 @@ import { externalUrl, formatPrice } from "@/lib/format";
 import { CATEGORIES } from "@/lib/categories";
 import { AMBASSADOR_INVITES } from "@/lib/promo";
 import { Stars, VerifiedBadge } from "@/components/Stars";
-import { ReviewList } from "@/components/ReviewList";
+import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
 
 export const dynamic = "force-dynamic";
 
 const SOCIALS = [["instagram", "Instagram"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["linkedin", "LinkedIn"]] as const;
 
-export default async function StorePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function StorePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params;
-  const { tab: tabParam } = await searchParams;
+  const sp = await searchParams;
+  const tabParam = typeof sp.tab === "string" ? sp.tab : undefined;
   const store = await db.store.findUnique({ where: { slug }, include: { user: { include: { verification: true } } } });
   if (!store) notFound();
   const me = await currentUserId();
@@ -45,7 +46,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
           <h1>{store.name}</h1>
           {store.description && <p>{store.description}</p>}
           <div className="store-stats">
-            {m.reviews > 0 && <Stars avg={m.avg} count={m.reviews} />}
+            {m.reviews > 0 && <a href="#reviews" className="store-rating"><Stars avg={m.avg} count={m.reviews} /></a>}
             <span><strong>{m.deals}</strong> confirmed deals</span>
             {m.reviews > 0 && <span><strong>{m.recommend}%</strong> recommend</span>}
           </div>
@@ -98,8 +99,9 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         {list.length === 0 && <p className="muted">Nothing here yet.</p>}
       </div>
 
-      <h2>Reviews</h2>
-      <ReviewList targetId={store.userId} />
+      <div className="box" style={{ marginTop: 32 }}>
+        <CustomerReviews sellerId={store.userId} basePath={`/store/${store.slug}`} searchParams={sp} />
+      </div>
       {me !== store.userId && (
         <p className="muted" style={{ fontSize: 13, marginTop: 24 }}>
           Store names, logos and business cards are published by the seller. Something wrong or copied from your brand?{" "}

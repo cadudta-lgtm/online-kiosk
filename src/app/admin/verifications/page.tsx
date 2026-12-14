@@ -16,7 +16,7 @@ export default async function AdminVerifications() {
     <div className="narrow">
       <div className="row-between">
         <h1>Pending verifications ({pending.length})</h1>
-        <Link href="/admin/branding">Recent logos &amp; cards →</Link>
+        <span className="row"><Link href="/admin/branding">Recent logos &amp; cards →</Link><Link href="/admin/reviews">Reported reviews →</Link></span>
       </div>
       {pending.map((v) => (
         <div key={v.id} className="box stack">
