@@ -7,7 +7,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const store = await db.store.findUnique({ where: { slug }, select: { slug: true } });
   if (!store) return new Response("Not found", { status: 404 });
-  const url = `${await siteUrl()}/store/${store.slug}`;
+  const url = `${await siteUrl()}/store/${store.slug}?src=qr`; // ?src=qr: conta leituras no painel do admin
   const q = new URL(req.url).searchParams;
   const download = q.get("download") === "1";
   const opts = { margin: 2, errorCorrectionLevel: "M" as const, color: { dark: "#17130e", light: "#ffffff" } };

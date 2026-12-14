@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { takeDownBrandAsset } from "@/lib/branding";
+import { AdminNav } from "../AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export default async function AdminBranding() {
   });
   return (
     <div className="narrow">
+      <AdminNav active="branding" />
       <div className="row-between">
         <h1>Recent logos &amp; cards</h1>
         <Link href="/admin/verifications">Seller verifications →</Link>

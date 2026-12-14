@@ -8,7 +8,7 @@ export function BizCard({ card, qrSvg, preview = false }: { card: CardData; qrSv
   const Front = preview ? "div" : "a";
   return (
     <article className={`bizcard bizcard--${card.theme}`} style={{ "--store": card.color, "--store-fg": card.fg } as React.CSSProperties}>
-      <Front className="bizcard-front" {...(preview ? {} : { href: card.storeUrl, "aria-label": `Visit ${card.name} on Kiosk` })}>
+      <Front className="bizcard-front" {...(preview ? {} : { href: `${card.storeUrl}?src=card`, "aria-label": `Visit ${card.name} on Kiosk` })}>
         <div className="bizcard-logo">{card.logoUrl ? <img src={card.logoUrl} alt={`${card.name} logo`} /> : card.name.slice(0, 2).toUpperCase()}</div>
         <div className="bizcard-name">
           <h1>{card.name}</h1>
@@ -22,7 +22,7 @@ export function BizCard({ card, qrSvg, preview = false }: { card: CardData; qrSv
           {card.contacts.map((c) => (
             <div key={c.label}><dt>{c.label}</dt><dd><a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{c.value}</a></dd></div>
           ))}
-          <div><dt>Kiosk</dt><dd><a href={card.storeUrl}>Chat with me on Kiosk</a></dd></div>
+          <div><dt>Kiosk</dt><dd><a href={`${card.storeUrl}?src=card`}>Chat with me on Kiosk</a></dd></div>
         </dl>
         {card.couponCode && (
           <div className="bizcard-coupon">

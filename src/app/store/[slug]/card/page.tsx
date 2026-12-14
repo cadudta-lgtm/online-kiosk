@@ -29,7 +29,7 @@ export default async function StoreCard({ params }: { params: Promise<{ slug: st
   if (!card) notFound();
   const store = await db.store.findUnique({ where: { slug }, select: { userId: true, cardUrl: true } });
   const me = await currentUserId();
-  const qr = await QRCode.toString(card.storeUrl, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#17130e", light: "#0000" } });
+  const qr = await QRCode.toString(`${card.storeUrl}?src=qr`, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#17130e", light: "#0000" } });
   const base = await siteUrl();
 
   return (
