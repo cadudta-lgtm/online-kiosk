@@ -242,7 +242,7 @@ export function LogoMaker({ storeName, storeColor }: { storeName: string; storeC
         <Swatches label="Text and icon colour" value={d.fg} onChange={(v) => set("fg", v)} colors={["#FFFFFF", "#111111", ...STORE_PALETTE.slice(0, 10), ...LIGHTS.slice(1)]} />
         {feedback}
         <button type="button" className="btn-accent" disabled={pending || !ready} onClick={() => canvas.current && send("LOGO", "EDITOR", canvas.current.toDataURL("image/png"))}>
-          {pending ? "Sending…" : "Use this logo (send for approval)"}
+          {pending ? "Sending…" : "Use this logo"}
         </button>
       </div>
     </div>
@@ -262,7 +262,7 @@ export function LogoTabs({ storeName, storeColor }: { storeName: string; storeCo
       {tab === "upload" && (
         <div className="box stack">
           <p className="muted">Upload the logo you already use. A square image with a plain or transparent background looks best.</p>
-          <Uploader kind="LOGO" source="UPLOAD" cta="Send my logo for approval" />
+          <Uploader kind="LOGO" source="UPLOAD" cta="Use this logo" />
         </div>
       )}
       {tab === "create" && <div className="box"><LogoMaker storeName={storeName} storeColor={storeColor} /></div>}
@@ -277,7 +277,7 @@ export function LogoTabs({ storeName, storeColor }: { storeName: string; storeCo
             <a className="btn-dark" href="https://www.canva.com/create/logos/" target="_blank" rel="noopener noreferrer">Open Canva logo maker ↗</a>
             <a className="btn-line" href="https://www.canva.com/create/business-cards/" target="_blank" rel="noopener noreferrer">Canva business cards ↗</a>
           </div>
-          <Uploader kind="LOGO" source="CANVA" cta="Send my Canva logo for approval" />
+          <Uploader kind="LOGO" source="CANVA" cta="Use my Canva logo" />
         </div>
       )}
     </div>
