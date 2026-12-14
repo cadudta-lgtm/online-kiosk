@@ -66,7 +66,7 @@ const verificationSchema = z.object({
   }, "You must be 18 or older."),
   address: z.string().trim().min(10, "Enter your full address.").refine((a) => /\b\d{4}\b/.test(a), "Include your 4-digit postcode."),
   docFrontUrl: z.string().min(1, "Upload a photo of the front of your ID."),
-  docBackUrl: z.string().min(1, "Upload a photo of the back of your ID."),
+  docBackUrl: z.string().optional().transform((v) => v ?? ""), // passaporte não tem verso
   selfieUrl: z.string().min(1, "Upload a selfie holding your ID."),
   storeName: z.string().trim().min(2, "Give your store a name."),
   segment: z.string().optional(),
@@ -78,7 +78,9 @@ export async function submitVerification(_: FormState, form: FormData): Promise<
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
   const { storeName, segment, ...v } = parsed.data;
   // Só aceita arquivos enviados por este usuário (armazenamento privado).
-  if (![v.docFrontUrl, v.docBackUrl, v.selfieUrl].every((p) => isOwnIdFile(p, userId)))
+  if (v.idType === "PASSPORT") v.docBackUrl = "";
+  else if (!v.docBackUrl) return { error: "Upload a photo of the back of your driver licence." };
+  if (![v.docFrontUrl, v.selfieUrl, ...(v.docBackUrl ? [v.docBackUrl] : [])].every((p) => isOwnIdFile(p, userId)))
     return { error: "Please upload your ID photos again." };
   const taken = await db.sellerVerification.findFirst({ where: { idType: v.idType, document: v.document, userId: { not: userId }, status: { not: "REJECTED" } } });
   if (taken) return { error: "This ID is already linked to another account." };

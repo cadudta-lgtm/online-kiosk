@@ -5,7 +5,7 @@ import { currentUserId } from "@/lib/auth";
 import { submitVerification } from "@/lib/actions";
 import { CATEGORIES } from "@/lib/categories";
 import { ActionForm } from "@/components/ActionForm";
-import { SingleUpload } from "@/components/PhotoUpload";
+import { IdUploads } from "@/components/PhotoUpload";
 
 export const dynamic = "force-dynamic";
 
@@ -50,9 +50,7 @@ export default async function VerificationPage() {
         </div>
         <label>Full address<input name="address" required placeholder="e.g. 12 Queen Street, Auckland Central, Auckland 1010" /></label>
         {/* Fotos vão para o armazenamento privado: só o admin vê (ver src/lib/storage.ts). */}
-        <SingleUpload name="docFrontUrl" label="Photo ID – front" hint="Place your ID on a dark surface, all 4 corners visible, no glare." />
-        <SingleUpload name="docBackUrl" label="Photo ID – back" hint="For a passport, take a photo of the photo page again." />
-        <SingleUpload name="selfieUrl" label="Selfie holding your ID" hint="Your face and the ID must both be clear." selfie />
+        <IdUploads />
         <label>Store / brand name<input name="storeName" required /></label>
         <small className="muted">By submitting you confirm you are 18 or older, that these details and documents are true and your own, and you agree to the <Link href="/seller-policy">Seller verification policy</Link>, the <Link href="/terms">Terms of use</Link> and the <Link href="/prohibited-items">Prohibited items</Link> list. If you sell as a business or regularly resell, you must say so in your listings (Fair Trading Act).</small>
       </ActionForm>
