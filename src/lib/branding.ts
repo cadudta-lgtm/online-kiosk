@@ -27,7 +27,7 @@ async function myStore(next: string) {
   return store;
 }
 
-/** Vendedor envia um logo ou business card. Fica PENDENTE até o admin aprovar. */
+/** Vendedor envia um logo ou business card. Entra na loja na hora (decisão de Carlos, 14/dez: sem aprovação prévia). */
 export async function submitBrandAsset(_: FormState, form: FormData): Promise<FormState> {
   const store = await myStore("/store/branding");
   const kind = form.get("kind") === "CARD" ? "CARD" : "LOGO";
@@ -40,15 +40,17 @@ export async function submitBrandAsset(_: FormState, form: FormData): Promise<Fo
   const mime = sniff(data);
   if (!mime) return { error: "That file doesn't look like a valid image." };
 
-  // Um pedido pendente por tipo: o novo substitui o anterior.
-  await db.brandAsset.deleteMany({ where: { storeId: store.id, kind, status: "PENDING" } });
-  await db.brandAsset.create({ data: { storeId: store.id, kind, source, mime, data } });
+  const asset = await db.brandAsset.create({ data: { storeId: store.id, kind, source, mime, data, status: "APPROVED", reviewedAt: new Date() } });
+  const url = `/logo/${asset.id}`;
+  await db.store.update({ where: { id: store.id }, data: kind === "LOGO" ? { logoUrl: url } : { cardUrl: url } });
   revalidatePath("/store/branding");
+  revalidatePath(`/store/${store.slug}`);
+  revalidatePath("/");
   revalidatePath("/admin/branding");
-  return { ok: kind === "LOGO" ? "Logo sent! We'll check it and it goes live on your store once approved." : "Business card sent! It shows on your store once approved." };
+  return { ok: kind === "LOGO" ? "Done! Your new logo is live on your store." : "Done! Your business card is live on your store." };
 }
 
-/** Vendedor cancela um envio pendente. */
+/** Vendedor cancela um envio pendente (envios antigos, de antes da publicação direta). */
 export async function withdrawBrandAsset(id: string) {
   const store = await myStore("/store/branding");
   await db.brandAsset.deleteMany({ where: { id, storeId: store.id, status: "PENDING" } });
@@ -78,18 +80,17 @@ export async function updateCardDetails(_: FormState, form: FormData): Promise<F
   return { ok: "Card details saved." };
 }
 
-/** Admin aprova ou recusa. Ao aprovar, a imagem entra na loja na hora. */
-export async function reviewBrandAsset(id: string, approve: boolean, form: FormData) {
+/** Admin tira do ar um logo/cartão impróprio (a loja volta para as iniciais). */
+export async function takeDownBrandAsset(id: string, form: FormData) {
   if (!(await isAdmin())) redirect("/");
   const asset = await db.brandAsset.findUnique({ where: { id }, include: { store: true } });
-  if (!asset || asset.status !== "PENDING") return;
+  if (!asset || asset.status !== "APPROVED") return;
   const notes = String(form.get("notes") ?? "").trim().slice(0, 300) || null;
-  await db.brandAsset.update({ where: { id }, data: { status: approve ? "APPROVED" : "REJECTED", notes, reviewedAt: new Date() } });
-  if (approve) {
-    const url = `/logo/${id}`;
-    await db.store.update({ where: { id: asset.storeId }, data: asset.kind === "LOGO" ? { logoUrl: url } : { cardUrl: url } });
-    revalidatePath(`/store/${asset.store.slug}`);
-    revalidatePath("/");
-  }
+  await db.brandAsset.update({ where: { id }, data: { status: "REJECTED", notes, reviewedAt: new Date() } });
+  const url = `/logo/${id}`;
+  if (asset.store.logoUrl === url) await db.store.update({ where: { id: asset.storeId }, data: { logoUrl: null } });
+  if (asset.store.cardUrl === url) await db.store.update({ where: { id: asset.storeId }, data: { cardUrl: null } });
+  revalidatePath(`/store/${asset.store.slug}`);
+  revalidatePath("/");
   revalidatePath("/admin/branding");
 }

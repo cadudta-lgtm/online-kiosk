@@ -29,7 +29,7 @@ function Status({ live, pending, rejected, what, kind }: { live: string | null; 
       )}
       <div className="stack">
         {pending && <p className="pill-note">⏳ We&apos;re checking your new {what}. It usually takes less than a day.</p>}
-        {rejected && !pending && <p className="error">Your last {what} wasn&apos;t approved{rejected.notes ? `: ${rejected.notes}` : "."} Please send another one.</p>}
+        {rejected && !pending && <p className="error">Our team removed your last {what}{rejected.notes ? `: ${rejected.notes}` : "."} Please use another one.</p>}
         {live && <form action={removeBrandImage.bind(null, kind)}><button className="btn-text">Remove {what} from my store</button></form>}
       </div>
     </div>
@@ -42,11 +42,16 @@ export default async function BrandingPage() {
   const store = await db.store.findUnique({ where: { userId } });
   if (!store) redirect("/seller/verify");
   const assets = await db.brandAsset.findMany({
-    where: { storeId: store.id, status: { in: ["PENDING", "REJECTED"] } },
+    where: { storeId: store.id },
     select: { id: true, kind: true, status: true, notes: true, createdAt: true },
+    take: 20,
     orderBy: { createdAt: "desc" },
   });
-  const find = (kind: string, status: string) => assets.find((a) => a.kind === kind && a.status === status);
+  // O mais recente de cada tipo: se foi tirado do ar pelo admin, avisamos o vendedor.
+  const find = (kind: string, status: string) => {
+    const latest = assets.find((a) => a.kind === kind);
+    return latest?.status === status ? latest : undefined;
+  };
 
   return (
     <div className="narrow brand-page">
@@ -54,7 +59,7 @@ export default async function BrandingPage() {
         <h1>Logo &amp; business card</h1>
         <Link href={`/store/${store.slug}/card`}>View my business card →</Link>
       </div>
-      <p className="muted">Your logo shows at the top of your store, on your business card and in the Top sellers list. To keep Kiosk safe, our team checks every logo before it goes live.</p>
+      <p className="muted">Your logo shows at the top of your store, on your business card and in the Top sellers list. It goes live as soon as you save it. Please only use images that belong to your own business.</p>
 
       <section className="box stack">
         <h2>Your logo</h2>
@@ -74,7 +79,7 @@ export default async function BrandingPage() {
         </ActionForm>
         <h3>My own business card (optional)</h3>
         <Status live={store.cardUrl} pending={find("CARD", "PENDING")} rejected={find("CARD", "REJECTED")} what="business card" kind="CARD" />
-        <Uploader kind="CARD" source="UPLOAD" cta="Send my business card for approval" />
+        <Uploader kind="CARD" source="UPLOAD" cta="Use this business card" />
       </section>
     </div>
   );

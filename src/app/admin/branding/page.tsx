@@ -3,28 +3,30 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
-import { reviewBrandAsset } from "@/lib/branding";
+import { takeDownBrandAsset } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
 
 const SOURCE = { UPLOAD: "Uploaded by seller", EDITOR: "Made in Kiosk logo maker", CANVA: "Made in Canva" } as Record<string, string>;
 
+/** Logos e cartões entram na loja na hora. Aqui o admin vê os mais recentes e tira do ar o que for impróprio. */
 export default async function AdminBranding() {
   if (!(await isAdmin())) redirect("/");
-  const pending = await db.brandAsset.findMany({
-    where: { status: "PENDING" },
-    select: { id: true, kind: true, source: true, createdAt: true, store: { select: { name: true, slug: true, logoUrl: true, cardUrl: true, user: { select: { email: true } } } } },
-    orderBy: { createdAt: "asc" },
+  const recent = await db.brandAsset.findMany({
+    select: { id: true, kind: true, source: true, status: true, notes: true, createdAt: true, store: { select: { name: true, slug: true, logoUrl: true, cardUrl: true, user: { select: { email: true } } } } },
+    orderBy: { createdAt: "desc" },
+    take: 60,
   });
   return (
     <div className="narrow">
       <div className="row-between">
-        <h1>Logos &amp; cards to approve ({pending.length})</h1>
+        <h1>Recent logos &amp; cards</h1>
         <Link href="/admin/verifications">Seller verifications →</Link>
       </div>
-      <p className="muted">Approve only images that belong to the seller&apos;s own business: no other brands&apos; logos, no offensive content, no phone numbers or links to other marketplaces.</p>
-      {pending.map((a) => {
-        const current = a.kind === "LOGO" ? a.store.logoUrl : a.store.cardUrl;
+      <p className="muted">Sellers publish their logo and business card straight away. Take one down if it uses another brand&apos;s logo, is offensive, or shows phone numbers or links to other marketplaces.</p>
+      {recent.map((a) => {
+        const url = `/logo/${a.id}`;
+        const live = a.store.logoUrl === url || a.store.cardUrl === url;
         return (
           <div key={a.id} className="box stack">
             <strong>
@@ -33,27 +35,20 @@ export default async function AdminBranding() {
             </strong>
             <div className="brand-status">
               <div className={`brand-thumb ${a.kind === "CARD" ? "brand-thumb-card" : ""}`}>
-                <a href={`/logo/${a.id}`} target="_blank"><img src={`/logo/${a.id}`} alt="New image" /></a>
-                <small>New</small>
+                <a href={url} target="_blank"><img src={url} alt="" /></a>
+                <small>{a.status === "REJECTED" ? `Taken down${a.notes ? `: ${a.notes}` : ""}` : live ? "Live" : "Replaced by a newer one"}</small>
               </div>
-              {current && (
-                <div className={`brand-thumb ${a.kind === "CARD" ? "brand-thumb-card" : ""}`}>
-                  <img src={current} alt="Current image" />
-                  <small>Current</small>
-                </div>
-              )}
             </div>
-            <div className="row">
-              <form action={reviewBrandAsset.bind(null, a.id, true)}><button className="btn-accent wide">Approve and publish</button></form>
-              <form action={reviewBrandAsset.bind(null, a.id, false)} className="row">
-                <input name="notes" placeholder="Reason (shown to the seller)" aria-label="Reason for rejecting" />
-                <button className="btn-dark">Reject</button>
+            {a.status === "APPROVED" && (
+              <form action={takeDownBrandAsset.bind(null, a.id)} className="row">
+                <input name="notes" placeholder="Reason (shown to the seller)" aria-label="Reason for taking it down" />
+                <button className="btn-dark">Take down</button>
               </form>
-            </div>
+            )}
           </div>
         );
       })}
-      {pending.length === 0 && <p className="muted">All caught up.</p>}
+      {recent.length === 0 && <p className="muted">No logos yet.</p>}
     </div>
   );
 }
