@@ -4,7 +4,7 @@ import "./PhotoUpload.css";
 import { useEffect, useRef, useState } from "react";
 import { readDraft } from "@/lib/formDraft";
 
-type Kind = "listing" | "id";
+type Kind = "listing" | "id" | "review";
 type Item = { key: string; preview: string; url?: string; error?: string; progress: boolean };
 
 /** Reduz a foto no navegador (lado maior até `max` px, JPEG) para subir rápido até no 4G. */
@@ -95,7 +95,9 @@ function DropZone({ onFiles, multiple, capture, label, hint }: {
 }
 
 /** Várias fotos (anúncio). Guarda os endereços no campo escondido `name`, um por linha, na ordem mostrada. */
-export function PhotoUploader({ name, min, max, initial = [] }: { name: string; min: number; max: number; initial?: string[] }) {
+export function PhotoUploader({ name, min, max, initial = [], kind = "listing", label, hint }: {
+  name: string; min: number; max: number; initial?: string[]; kind?: "listing" | "review"; label?: string; hint?: string;
+}) {
   const [items, setItems] = useState<Item[]>(() => initial.map((u, i) => ({ key: `init${i}`, preview: u, url: u, progress: false })));
   const [note, setNote] = useState("");
   // Volta as fotos já enviadas se a página recarregou por causa de uma atualização do site.
@@ -118,7 +120,7 @@ export function PhotoUploader({ name, min, max, initial = [] }: { name: string; 
       for (let x = queue.shift(); x; x = queue.shift()) {
         const { file, item } = x;
         try {
-          const url = await uploadOne(file, "listing");
+          const url = await uploadOne(file, kind);
           setItems((cur) => cur.map((i) => (i.key === item.key ? { ...i, url, progress: false } : i)));
         } catch (e) {
           setItems((cur) => cur.map((i) => (i.key === item.key ? { ...i, error: friendly(e), progress: false } : i)));
@@ -157,27 +159,31 @@ export function PhotoUploader({ name, min, max, initial = [] }: { name: string; 
 
   return (
     <div className="uploader" ref={box}>
-      <DropZone onFiles={add} multiple capture="environment" label={`Photos (at least ${min}, up to ${max})`} hint="The first photo is the cover. Tip: use good light and show every side." />
+      <DropZone onFiles={add} multiple capture="environment" label={label ?? `Photos (at least ${min}, up to ${max})`} hint={hint ?? "The first photo is the cover. Tip: use good light and show every side."} />
       {items.length > 0 && (
         <ul className="thumbs">
           {items.map((i, n) => (
             <li key={i.key} className={i.error ? "bad" : ""}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={i.preview} alt={`Photo ${n + 1}`} />
-              {n === 0 && !i.error && <span className="thumb-tag">Cover</span>}
+              {n === 0 && !i.error && kind === "listing" && <span className="thumb-tag">Cover</span>}
               {i.progress && <span className="thumb-state">Uploading…</span>}
               {i.error && <span className="thumb-state">{i.error}</span>}
               <div className="thumb-actions">
-                {n > 0 && i.url && <button type="button" onClick={() => makeCover(i.key)}>Make cover</button>}
+                {n > 0 && i.url && kind === "listing" && <button type="button" onClick={() => makeCover(i.key)}>Make cover</button>}
                 <button type="button" onClick={() => remove(i.key)} aria-label={`Remove photo ${n + 1}`}>✕</button>
               </div>
             </li>
           ))}
         </ul>
       )}
-      <small className={done.length >= min ? "ok-text" : "muted"}>
-        {uploading ? "Uploading… please wait. " : ""}{done.length} of {min} required photos{done.length >= min ? " ✓" : ""}
-      </small>
+      {min > 0 ? (
+        <small className={done.length >= min ? "ok-text" : "muted"}>
+          {uploading ? "Uploading… please wait. " : ""}{done.length} of {min} required photos{done.length >= min ? " ✓" : ""}
+        </small>
+      ) : (
+        <small className="muted">{uploading ? "Uploading… please wait. " : ""}{done.length} of {max} photos</small>
+      )}
       {note && <small className="error-text">{note}</small>}
       <input type="hidden" name={name} value={done.map((i) => i.url).join("\n")} />
     </div>
