@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Inter, Bricolage_Grotesque } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Logo } from "@/components/Logo";
 import { Effects } from "@/components/Effects";
+import { Tracker } from "@/components/Tracker";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getI18n } from "@/lib/i18n/server";
@@ -25,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
        <I18nProvider locale={locale} messages={messages}>
         <Effects />
+        <Suspense fallback={null}><Tracker /></Suspense>
         <Header />
         <main className="container">{children}</main>
         <footer className="footer">

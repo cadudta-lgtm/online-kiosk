@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/auth";
 import { keepReview, removeReview, restoreReview } from "@/lib/reviewActions";
 import { reasonLabel } from "@/lib/reviews";
 import { StarMeter } from "@/components/Stars";
+import { AdminNav } from "../AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
 
   return (
     <div className="narrow">
+      <AdminNav active="reviews" />
       <div className="row-between">
         <h1>Reported reviews ({open.length})</h1>
         <Link href="/admin/verifications">Seller verifications →</Link>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { reviewVerification } from "@/lib/actions";
+import { AdminNav } from "../AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function AdminVerifications() {
   const pending = await db.sellerVerification.findMany({ where: { status: "PENDING" }, include: { user: true }, orderBy: { createdAt: "asc" } });
   return (
     <div className="narrow">
+      <AdminNav active="verifications" />
       <div className="row-between">
         <h1>Pending verifications ({pending.length})</h1>
         <span className="row"><Link href="/admin/branding">Recent logos &amp; cards →</Link><Link href="/admin/reviews">Reported reviews →</Link></span>

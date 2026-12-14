@@ -31,7 +31,7 @@ small{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:upper
 b{font-size:19px;line-height:1.1;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 span.c{margin-top:4px;align-self:flex-start;background:${fg};color:${color};font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px}
 </style></head><body>
-<a href="${esc(`${base}/store/${store.slug}`)}" target="_blank" rel="noopener"><span class="l">${logo}</span><span class="t"><small>${esc(verified + subtitle)}</small><b>${esc(store.name)}</b><span class="c">Visit my store on Kiosk →</span></span></a>
+<a href="${esc(`${base}/store/${store.slug}?src=card`)}" target="_blank" rel="noopener"><span class="l">${logo}</span><span class="t"><small>${esc(verified + subtitle)}</small><b>${esc(store.name)}</b><span class="c">Visit my store on Kiosk →</span></span></a>
 </body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
 }

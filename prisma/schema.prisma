@@ -359,3 +359,22 @@ model Vehicle {
   @@index([region])
   @@index([plate])
 }
+
+// Estatísticas próprias do site para o painel do admin (/admin).
+// Privacy Act 2020: só dados agregados. Não guarda IP, e-mail, nome nem id de usuário.
+// "visitor" é um código anônimo que muda todo dia (hash de IP + navegador + data + segredo),
+// serve só para contar visitantes únicos do dia e não permite identificar ninguém.
+model SiteEvent {
+  id        String   @id @default(cuid())
+  type      String   // pageview, share_listing, share_card, search
+  path      String?  // página (sem parâmetros), ex.: /listing/abc
+  ref       String?  // id do anúncio ou slug da loja, quando faz sentido
+  query     String?  // termo buscado (minúsculas, máx. 60 letras), só em "search"
+  source    String?  // de onde veio: site externo (só o domínio), qr, card
+  visitor   String   // código anônimo diário
+  device    String?  // mobile ou desktop
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([createdAt])
+}

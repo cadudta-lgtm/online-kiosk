@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { track } from "@/components/Tracker";
 
 function CopyBox({ label, value, help }: { label: string; value: string; help?: string }) {
   const [copied, setCopied] = useState(false);
@@ -24,7 +25,7 @@ export function SharePanel({ slug, name, base, cardUrl, storeUrl, owner }: { slu
   const text = `${name} on Kiosk: ${cardUrl}`;
   const badge = `${base}/store/${slug}/badge`;
   const iframe = `<iframe src="${base}/embed/${slug}" width="360" height="132" style="border:0;max-width:100%" title="${name.replace(/"/g, "&quot;")} on Kiosk" loading="lazy"></iframe>`;
-  const imgLink = `<a href="${storeUrl}" target="_blank" rel="noopener"><img src="${badge}" alt="${name.replace(/"/g, "&quot;")} on Kiosk" width="300" height="158"></a>`;
+  const imgLink = `<a href="${storeUrl}?src=card" target="_blank" rel="noopener"><img src="${badge}" alt="${name.replace(/"/g, "&quot;")} on Kiosk" width="300" height="158"></a>`;
 
   return (
     <div className="share-panel">
@@ -33,6 +34,7 @@ export function SharePanel({ slug, name, base, cardUrl, storeUrl, owner }: { slu
           type="button"
           className="btn-accent"
           onClick={async () => {
+            track("share_card", { ref: slug });
             if (navigator.share) { try { await navigator.share({ title: `${name} on Kiosk`, url: cardUrl }); return; } catch { /* cancelado */ } }
             await navigator.clipboard.writeText(cardUrl);
             setCopied(true);
@@ -41,9 +43,9 @@ export function SharePanel({ slug, name, base, cardUrl, storeUrl, owner }: { slu
         >
           {copied ? "Link copied!" : "Share my card"}
         </button>
-        <a className="btn-line" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <a className="btn-line" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(cardUrl)}`} target="_blank" rel="noopener noreferrer">Facebook</a>
-        <a className="btn-line" href={`mailto:?subject=${encodeURIComponent(`${name} on Kiosk`)}&body=${encodeURIComponent(text)}`}>Email</a>
+        <a className="btn-line" onClick={() => track("share_card", { ref: slug, source: "whatsapp" })} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a className="btn-line" onClick={() => track("share_card", { ref: slug, source: "facebook" })} href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(cardUrl)}`} target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a className="btn-line" onClick={() => track("share_card", { ref: slug, source: "email" })} href={`mailto:?subject=${encodeURIComponent(`${name} on Kiosk`)}&body=${encodeURIComponent(text)}`}>Email</a>
         <button type="button" className="btn-line" onClick={() => window.print()}>Print or PDF</button>
       </div>
 
