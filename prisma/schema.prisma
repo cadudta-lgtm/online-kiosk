@@ -188,6 +188,7 @@ model Conversation {
   deals     Deal[]
   reports   ChatReport[]
   alerts    SafetyAlert[]
+  offers    Offer[]
 
   @@unique([adId, buyerId])
   @@index([sellerId, updatedAt])
@@ -206,6 +207,32 @@ model Message {
   // Sinais automáticos de golpe (ex.: "payment", "link", "contact"). Vazio = mensagem normal.
   flags          String[]     @default([])
   alerts         SafetyAlert[]
+
+  @@index([conversationId, createdAt])
+}
+
+// Proposta feita dentro do chat (preço + combinado de entrega). Fica registrada no site:
+// é a prova do que foi combinado, e o valor aceito já preenche o recibo.
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+
+model Offer {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  fromId         String       // quem propôs (comprador ou vendedor, numa contraproposta)
+  amountCents    Int
+  handover       String       // pickup | meetup | courier
+  place          String?      // local combinado (bairro / lugar público)
+  when           String?      // dia e horário combinados, em texto livre
+  note           String?
+  status         OfferStatus  @default(PENDING)
+  respondedAt    DateTime?
+  createdAt      DateTime     @default(now())
 
   @@index([conversationId, createdAt])
 }

@@ -3,6 +3,7 @@ import { AdGrid, withStore } from "@/components/AdCard";
 import { sortPromoted } from "@/lib/promo";
 import { savedIds } from "@/lib/saved";
 import { getI18n } from "@/lib/i18n/server";
+import { RememberSearch } from "@/components/RememberSearch";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <button className="btn-dark">{t("search.filter")}</button>
       </form>
       <section>
+        {q && <RememberSearch q={q} />}
         <h2>{q ? t("search.resultsFor", { q }) : t("search.all")} <small className="muted">({ads.length})</small></h2>
         <AdGrid ads={ads} saved={saved} back="/search" />
       </section>

@@ -370,4 +370,5 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "safe.seller3": "如实描述物品，并把所有约定都留在 Kiosk 聊天中。",
   "safe.both": "双方都要：在 Kiosk 上沟通，达成一致后创建收据；如果感觉不对，请停止交易并举报。",
   "safe.more": "查看全部安全提示 →",
+  "account.buyer": "买家面板",
 };
