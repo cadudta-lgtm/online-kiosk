@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { devLoginEnabled } from "@/lib/auth";
 import { loginDev, loginGoogle } from "@/lib/actions";
 
@@ -17,6 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </button>
         </form>
         <small className="muted">To sell, you'll complete a quick identity check after logging in.</small>
+        <small className="muted">By continuing you agree to the <Link href="/terms">Terms of use</Link> and confirm you have read the <Link href="/privacy">Privacy policy</Link>. You must be 16 or older.</small>
       </div>
       {devLoginEnabled && (
         <form action={loginDev} className="box form">

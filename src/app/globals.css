@@ -552,3 +552,8 @@ body { overflow-x: clip; }
 .catbar a:nth-child(6n+4) { --c1: #fdf6e3; --c2: #faecc4; }
 .catbar a:nth-child(6n+5) { --c1: #e9f0ff; --c2: #d6e3ff; }
 .catbar a:nth-child(6n+6) { --c1: #e8f7f2; --c2: #d1efe5; }
+
+/* Rodapé com coluna Legal (4 colunas) */
+.footer-inner.footer-inner-4 { grid-template-columns: 2fr 1fr 1fr 1fr; }
+@media (max-width: 900px) { .footer-inner.footer-inner-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .footer-inner.footer-inner-4 { grid-template-columns: 1fr; } }

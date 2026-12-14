@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="container">{children}</main>
         <footer className="footer">
-          <div className="footer-inner">
+          <div className="footer-inner footer-inner-4">
             <div className="footer-brand">
               <Link href="/" aria-label="Kiosk home"><Logo /></Link>
               <p>Where the best deals meet. New Zealand&apos;s local market for buying and selling with verified people.</p>
@@ -37,16 +37,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
             <nav className="footer-col" aria-label="Trust and safety">
               <strong>Trust &amp; safety</strong>
+              <Link href="/safety">Safety tips</Link>
+              <Link href="/seller-policy">Seller verification</Link>
               <Link href="/verify">Check a receipt</Link>
-              <Link href="/seller/verify">Get verified</Link>
-              <Link href="/messages">Messages</Link>
-              <Link href="/privacy">Privacy policy</Link>
+              <Link href="/guidelines">Community guidelines</Link>
+              <Link href="/prohibited-items">Prohibited items</Link>
+              <Link href="/report">Report a listing</Link>
+            </nav>
+            <nav className="footer-col" aria-label="Legal">
+              <strong>Legal</strong>
               <Link href="/terms">Terms of use</Link>
+              <Link href="/privacy">Privacy policy</Link>
+              <Link href="/cookies">Cookie policy</Link>
+              <Link href="/advertising-policy">Ads, boosts &amp; deals</Link>
+              <Link href="/contact">Contact &amp; disputes</Link>
+              <Link href="/legal">All policies</Link>
             </nav>
           </div>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Kiosk · Made in Aotearoa New Zealand</span>
-            <span>Kiosk connects buyers and sellers. It does not process payments.</span>
+            <span>Kiosk connects buyers and sellers. It is not a party to any deal and does not process payments.</span>
           </div>
         </footer>
       </body>

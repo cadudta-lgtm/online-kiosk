@@ -94,6 +94,12 @@ export default async function StorePage({ params, searchParams }: { params: Prom
 
       <h2>Reviews</h2>
       <ReviewList targetId={store.userId} />
+      {me !== store.userId && (
+        <p className="muted" style={{ fontSize: 13, marginTop: 24 }}>
+          Store names, logos and business cards are published by the seller. Something wrong or copied from your brand?{" "}
+          <Link href={`/report?store=${store.slug}`}>Report this store</Link>
+        </p>
+      )}
     </div>
   );
 }
