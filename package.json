@@ -8,7 +8,7 @@
     "start": "next start",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "db:setup": "prisma db push --skip-generate && tsx prisma/setup.ts"
+    "db:setup": "tsx prisma/premigrate.ts && prisma db push --skip-generate && tsx prisma/setup.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
