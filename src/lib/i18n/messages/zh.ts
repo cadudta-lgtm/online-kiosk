@@ -28,6 +28,8 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "header.notificationsNew": "通知：{n} 条新通知",
   "header.account": "我的账户",
   "header.login": "登录或注册",
+  "account.dashboard": "卖家面板",
+  "account.tips": "卖家技巧",
   "account.store": "我的店铺",
   "account.messages": "消息",
   "account.saved": "收藏",

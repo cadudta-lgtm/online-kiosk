@@ -29,6 +29,8 @@ export const en = {
   "header.notificationsNew": "Notifications: {n} new",
   "header.account": "My account",
   "header.login": "Log in or sign up",
+  "account.dashboard": "Seller dashboard",
+  "account.tips": "Seller tips",
   "account.store": "My store",
   "account.messages": "Messages",
   "account.saved": "Saved",
