@@ -17,7 +17,6 @@ export async function Header() {
   const count = (n: number) => (n > 0 ? <span className="count">{n > 99 ? "99+" : n}</span> : null);
   return (
     <header>
-      <div className="awning" aria-hidden="true" />
       <div className="topbar">
         <Link href="/" aria-label="Kiosk home"><Logo /></Link>
         <form action="/search" className="search" role="search">

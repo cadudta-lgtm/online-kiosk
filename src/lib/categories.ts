@@ -25,9 +25,9 @@ export const VIEW_ALL_ICON = "M5 12h.01M12 12h.01M19 12h.01";
 
 // Categorias em destaque na página inicial (cartões grandes).
 export const FEATURED = [
-  { slug: "gaming", title: "Gaming", subtitle: "Consoles, games and accessories", bg: "#F3D9CF" },
-  { slug: "home", title: "Home", subtitle: "Furniture, decor and homeware", bg: "#E7DCC6" },
-  { slug: "women", title: "Women", subtitle: "Clothing, shoes and accessories", bg: "#D8E5DA" },
+  { slug: "gaming", title: "Gaming", subtitle: "Consoles, games and accessories", bg: "linear-gradient(160deg, #FFE1D2, #FFB59A)" },
+  { slug: "home", title: "Home", subtitle: "Furniture, decor and homeware", bg: "linear-gradient(160deg, #FFF1C7, #FFD666)" },
+  { slug: "women", title: "Women", subtitle: "Clothing, shoes and accessories", bg: "linear-gradient(160deg, #D5F5EF, #8FE0D4)" },
 ];
 
 // Paleta de 30 cores para a página da loja.

@@ -4,7 +4,7 @@ import { FEATURED, CATEGORIES } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
 import { AdCard, AdGrid, withStore } from "@/components/AdCard";
 import { topSellers } from "@/lib/ranking";
-import { SPONSORED } from "@/lib/sponsored";
+import { DEMO_ADS, SPONSORED_ADS, type SponsoredAd } from "@/lib/sponsored";
 import { savedIds } from "@/lib/saved";
 import { Countdown } from "@/components/Countdown";
 
@@ -131,42 +131,41 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         )}
       </section>
 
-      {/* 3. Categorias em destaque (bento assimétrico) */}
-      <section className="bento block">
-        {featured.map((f, i) => (
-          <Link key={f.slug} href={`/category/${f.slug}`} className={`stall stall-${i}`} style={{ background: f.bg }}>
-            <span className="stall-sub">{f.subtitle}</span>
-            <h2>{f.title}</h2>
-            <span className="stall-cta">Shop {f.title.toLowerCase()} <span aria-hidden="true">→</span></span>
-            <div className="stall-items">
-              {f.ads.map((ad) => (
-                <span key={ad.id} className="stall-item">
-                  {ad.images[0] && <img src={ad.images[0]} alt="" loading="lazy" />}
-                  <b>{formatPrice(ad.priceCents)}</b>
-                </span>
-              ))}
-            </div>
-          </Link>
-        ))}
-        <div className="stall stall-cats">
-          <span className="stall-sub">Browse the market</span>
-          <div className="cat-chips">
-            {CATEGORIES.slice(0, 12).map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
-          </div>
+      {/* 3. Categorias em destaque (cartões em retrato) + navegar em uma linha */}
+      <section className="block">
+        <div className="stalls">
+          {featured.map((f, i) => (
+            <Link key={f.slug} href={`/category/${f.slug}`} className={`stall stall-${i}`} style={{ background: f.bg }}>
+              <span className="stall-sub">{f.subtitle}</span>
+              <h2>{f.title}</h2>
+              <span className="stall-cta">Shop {f.title.toLowerCase()} <span aria-hidden="true">→</span></span>
+              <div className="stall-items">
+                {f.ads.map((ad) => (
+                  <span key={ad.id} className="stall-item">
+                    {ad.images[0] && <img src={ad.images[0]} alt="" loading="lazy" />}
+                    <b>{formatPrice(ad.priceCents)}</b>
+                  </span>
+                ))}
+              </div>
+            </Link>
+          ))}
         </div>
+        <nav className="browse-line" aria-label="Browse the market">
+          <span className="browse-label">Browse the market</span>
+          <div className="cat-chips">
+            {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
+          </div>
+        </nav>
       </section>
 
-      {/* 4. Banner patrocinado */}
-      <section className="sponsored block" aria-label="Sponsored">
-        <span className="sponsored-label">{SPONSORED.sponsor ? `Sponsored by ${SPONSORED.sponsor}` : SPONSORED.eyebrow}</span>
-        <div className="sponsored-copy">
-          <h2>{SPONSORED.title}</h2>
-          <p>{SPONSORED.text}</p>
-          <Link href={SPONSORED.href} className="btn-paper">{SPONSORED.cta}</Link>
-        </div>
-        <div className="sponsored-art" aria-hidden="true">
-          {SPONSORED.image ? <img src={SPONSORED.image} alt="" /> : <span className="sponsored-mark">Your<br />brand<br />here.</span>}
-        </div>
+      {/* 4. Anúncios patrocinados: banner grande + cartões menores */}
+      <section className="block sponsored-zone" aria-label="Sponsored">
+        <SponsoredBanner ad={SPONSORED_ADS[0]} big />
+        {SPONSORED_ADS.length > 1 && (
+          <div className="sponsored-row">
+            {SPONSORED_ADS.slice(1).map((ad) => <SponsoredBanner key={ad.title} ad={ad} />)}
+          </div>
+        )}
       </section>
 
       {/* Cupons das lojas */}
@@ -311,5 +310,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         </div>
       </section>
     </>
+  );
+}
+
+function SponsoredBanner({ ad, big = false }: { ad: SponsoredAd; big?: boolean }) {
+  return (
+    <div className={`sponsored sponsored-${ad.theme}${big ? "" : " sponsored-small"}`}>
+      <span className="sponsored-label">{ad.sponsor ? "Sponsored" : ad.eyebrow}{DEMO_ADS && " · example"}</span>
+      <div className="sponsored-copy">
+        {ad.sponsor && <span className="sponsored-brand">{ad.sponsor}</span>}
+        <h2>{ad.title}</h2>
+        <p>{ad.text}</p>
+        <Link href={ad.href} className="btn-paper">{ad.cta}</Link>
+      </div>
+      <div className="sponsored-art" aria-hidden="true">
+        {ad.image ? <img src={ad.image} alt="" /> : <span className="sponsored-mark">{ad.mark?.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}</span>}
+      </div>
+    </div>
   );
 }

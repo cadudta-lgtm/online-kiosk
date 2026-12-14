@@ -3,9 +3,9 @@ import { CATEGORIES, VIEW_ALL_ICON } from "@/lib/categories";
 
 function Icon({ d }: { d: string }) {
   return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <span className="cat-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={d} />
-    </svg>
+    </svg></span>
   );
 }
 
