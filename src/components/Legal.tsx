@@ -34,7 +34,7 @@ export function LegalHeader({ title, intro }: { title: string; intro?: React.Rea
 }
 
 export function MailLink({ subject, body, children }: { subject: string; body?: string; children: React.ReactNode }) {
-  if (!LEGAL.email) return <span>{children} (<L k="email" />)</span>;
+  if (!LEGAL.email) return <>{children}</>;
   const q = `subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
   return <a href={`mailto:${LEGAL.email}?${q}`}>{children}</a>;
 }
