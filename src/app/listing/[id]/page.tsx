@@ -11,7 +11,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { sellerMetrics } from "@/lib/ranking";
 import { formatPrice } from "@/lib/format";
 import { Stars, VerifiedBadge } from "@/components/Stars";
-import { ReviewList } from "@/components/ReviewList";
+import { CustomerReviews } from "@/components/ReviewList";
 import { DealerCin, PriceGuideBox, PrivateSaleNote, VehicleCheck, VehicleHighlights, VehicleKeyFacts, VehicleSpecs } from "@/components/VehicleSections";
 import { VehicleGallery } from "@/components/VehicleGallery";
 import { FinanceCalculator } from "@/components/FinanceCalculator";
@@ -25,9 +25,11 @@ import { ShareListing } from "./ShareListing";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string; updated?: string }> }) {
+export default async function AdPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
-  const { new: isNew, updated } = await searchParams;
+  const sp = await searchParams;
+  const isNew = typeof sp.new === "string" ? sp.new : undefined;
+  const updated = typeof sp.updated === "string" ? sp.updated : undefined;
   const ad = await db.ad.findUnique({
     where: { id },
     include: { category: true, vehicle: true, seller: { include: { store: true, verification: { select: { status: true } } } } },
@@ -57,6 +59,9 @@ export default async function AdPage({ params, searchParams }: { params: Promise
           {boosted && <span className="badge badge-boost">{t("card.featured")}</span>}
         </div>
         <h1>{ad.title}</h1>
+        {m.reviews > 0 && (
+          <a href="#reviews" className="listing-rating" title="Seller rating from verified deals"><Stars avg={m.avg} count={m.reviews} /></a>
+        )}
         <div className="price-row">
           <strong className={deal ? "price deal" : "price"}>{formatPrice(deal ? deal.priceCents : ad.priceCents)}</strong>
           {deal && <s className="muted">{formatPrice(ad.priceCents)}</s>}
@@ -167,13 +172,6 @@ export default async function AdPage({ params, searchParams }: { params: Promise
                 <h2><Calculator size={22} aria-hidden="true" /> Finance estimate</h2>
                 <FinanceCalculator price={Math.round((deal ? deal.priceCents : ad.priceCents) / 100)} />
               </div>
-              <div className="box">
-                <div className="row-between">
-                  <h2>{t("listing.reviews")}</h2>
-                  {m.reviews > 0 && <Stars avg={m.avg} count={m.reviews} />}
-                </div>
-                <ReviewList targetId={ad.sellerId} take={5} />
-              </div>
             </section>
             {asideNode}
           </div>
@@ -192,17 +190,13 @@ export default async function AdPage({ params, searchParams }: { params: Promise
               {v ? t("cat.vehicles") : ad.kind === "SERVICE" ? t("listing.service") : t("listing.condition", { c: ad.condition === "NEW" ? t("search.new") : t("search.used") })} · {t("listing.listedOn", { date: date(ad.createdAt) })} · {t("listing.ref", { id: ad.id.slice(-6) })}
             </p>
           </div>
-          <div className="box">
-            <div className="row-between">
-              <h2>{t("listing.reviews")}</h2>
-              {m.reviews > 0 && <Stars avg={m.avg} count={m.reviews} />}
-            </div>
-            <ReviewList targetId={ad.sellerId} take={5} />
-          </div>
         </section>
           {asideNode}
         </div>
       )}
+      <div className="box">
+        <CustomerReviews sellerId={ad.sellerId} basePath={`/listing/${ad.id}`} searchParams={sp} pageSize={5} sellerName={sellerName} />
+      </div>
     </>
   );
 }
