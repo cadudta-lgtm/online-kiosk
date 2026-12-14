@@ -85,7 +85,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
       {/* Ofertas relâmpago com contagem regressiva */}
       {flash.length > 0 && (
-        <section className="block flash">
+        <section className="block flash" id="deals">
           <div className="section-head">
             <div>
               <span className="kicker">⚡ Limited time</span>

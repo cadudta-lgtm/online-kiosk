@@ -1,57 +1,94 @@
 import Link from "next/link";
+import { Bell, ChevronDown, Heart, Menu, MessageCircle, Search, ShieldCheck, Tag, User, Zap } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { logout } from "@/lib/actions";
+import { CATEGORIES } from "@/lib/categories";
 import { CategoryBar } from "./CategoryBar";
 import { Logo } from "./Logo";
 
-const icon = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/#deals", label: "Deals" },
+  { href: "/category/services", label: "Services" },
+  { href: "/sell", label: "Sell" },
+  { href: "/advertise", label: "Advertise" },
+];
+
+const ic = { size: 21, strokeWidth: 1.7, "aria-hidden": true } as const;
 
 export async function Header() {
   const session = await auth();
   const me = session?.user?.id;
-  // Mensagens não lidas (de outra pessoa, em conversas minhas) e novos pedidos de conversa.
+  // Mensagens não lidas (de outra pessoa, em conversas minhas).
   const unread = me
     ? await db.message.count({ where: { readAt: null, senderId: { not: me }, conversation: { OR: [{ buyerId: me }, { sellerId: me }] } } })
     : 0;
   const count = (n: number) => (n > 0 ? <span className="count">{n > 99 ? "99+" : n}</span> : null);
+
   return (
     <header>
-      <div className="topbar">
-        <Link href="/" aria-label="Kiosk home"><Logo /></Link>
-        <form action="/search" className="search" role="search">
-          <input name="q" placeholder="Find it near you: bikes, sofas, photographers…" aria-label="Search" />
-          <button aria-label="Search">
-            <svg {...icon} width={20} height={20} strokeWidth={2.2} aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-          </button>
-        </form>
-        <nav className="nav">
-          {session?.user ? (
-            <>
-              <Link href="/store/settings">My store</Link>
-              <Link href="/invite">Invite</Link>
-              <form action={logout}><button className="link">Log out</button></form>
-            </>
-          ) : (
-            <>
-              <Link href="/login">Sign up</Link>
-              <Link href="/login">Log in</Link>
-            </>
-          )}
-          <span className="divider" aria-hidden="true" />
-          <Link href="/saved" aria-label="Saved listings" className="icon-link">
-            <svg {...icon} aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9.2C1.4 7.4 3.6 4 7 4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 15.4 12 20 12 20z" /></svg>
-          </Link>
-          <Link href="/messages" aria-label={unread ? `Notifications: ${unread} new` : "Notifications"} className="icon-link">
-            <svg {...icon} aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
-            {count(unread)}
-          </Link>
-          <Link href="/messages" aria-label={unread ? `Messages: ${unread} unread` : "Messages"} className="icon-link">
-            <svg {...icon} width={26} height={26} aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
-            {count(unread)}
-          </Link>
-          <Link href="/sell" className="btn-sell">Sell</Link>
+      {/* Faixa fina de avisos */}
+      <div className="announce">
+        <span><Tag size={14} aria-hidden="true" /> Free to list and chat</span>
+        <span><ShieldCheck size={14} aria-hidden="true" /> ID-verified sellers</span>
+        <span><Zap size={14} aria-hidden="true" /> New flash deals every day</span>
+      </div>
+
+      {/* Barra principal: logo | menu central | ícones */}
+      <div className="mainbar">
+        <Link href="/" aria-label="Kiosk home" className="mainbar-logo"><Logo /></Link>
+
+        <nav className="mainnav" aria-label="Main">
+          {NAV.slice(0, 1).map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
+          <details className="dropdown">
+            <summary>Categories <ChevronDown size={15} aria-hidden="true" /></summary>
+            <div className="dropdown-panel cat-panel">
+              {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
+              <Link href="/search" className="dropdown-all">View all listings →</Link>
+            </div>
+          </details>
+          {NAV.slice(1).map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
         </nav>
+
+        <div className="mainbar-icons">
+          <details className="dropdown search-drop">
+            <summary aria-label="Search" className="icon-btn"><Search {...ic} /></summary>
+            <form action="/search" className="dropdown-panel search-panel" role="search">
+              <input name="q" placeholder="Find it near you: bikes, sofas, photographers…" aria-label="Search" autoFocus />
+              <button className="btn-accent">Search</button>
+            </form>
+          </details>
+          <Link href="/saved" aria-label="Saved listings" className="icon-btn"><Heart {...ic} /></Link>
+          <Link href="/messages" aria-label={unread ? `Messages: ${unread} unread` : "Messages"} className="icon-btn">
+            <MessageCircle {...ic} />{count(unread)}
+          </Link>
+          <Link href="/messages" aria-label={unread ? `Notifications: ${unread} new` : "Notifications"} className="icon-btn hide-sm">
+            <Bell {...ic} />{count(unread)}
+          </Link>
+          {session?.user ? (
+            <details className="dropdown account-drop">
+              <summary aria-label="My account" className="icon-btn"><User {...ic} /></summary>
+              <div className="dropdown-panel account-panel">
+                <Link href="/store/settings">My store</Link>
+                <Link href="/messages">Messages</Link>
+                <Link href="/saved">Saved</Link>
+                <Link href="/invite">Invite friends</Link>
+                <form action={logout}><button className="link">Log out</button></form>
+              </div>
+            </details>
+          ) : (
+            <Link href="/login" aria-label="Log in or sign up" className="icon-btn"><User {...ic} /></Link>
+          )}
+          <Link href="/sell" className="btn-sell">Sell</Link>
+          <details className="dropdown menu-drop">
+            <summary aria-label="Menu" className="icon-btn"><Menu {...ic} /></summary>
+            <div className="dropdown-panel account-panel">
+              {NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
+              <Link href="/search">All categories</Link>
+            </div>
+          </details>
+        </div>
       </div>
       <CategoryBar />
     </header>
