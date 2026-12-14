@@ -4,9 +4,11 @@ import { activeDeal, isBoosted, isNew } from "@/lib/promo";
 import { toggleFavorite } from "@/lib/actions";
 import { Countdown } from "./Countdown";
 import { getI18n } from "@/lib/i18n/server";
+import { StarMeter } from "./Stars";
+import { sellerRating } from "@/lib/ranking";
 
 export type CardAd = {
-  id: string; kind?: "PRODUCT" | "SERVICE"; title: string; priceCents: number; city: string; images: string[];
+  id: string; sellerId?: string; kind?: "PRODUCT" | "SERVICE"; title: string; priceCents: number; city: string; images: string[];
   createdAt?: Date; boostedUntil?: Date | null; dealPriceCents?: number | null; dealEndsAt?: Date | null;
   seller?: { store: { slug: string } | null };
 };
@@ -37,6 +39,8 @@ export async function SaveButton({ adId, saved, back, big = false }: { adId: str
 
 export async function AdCard({ ad, saved = false, back = "/", countdown = false }: { ad: CardAd; saved?: boolean; back?: string; countdown?: boolean }) {
   const { t } = await getI18n();
+  // Nota do vendedor (avaliações de negócios confirmados). Todos os cards da página saem numa consulta só.
+  const rating = ad.sellerId ? await sellerRating(ad.sellerId) : null;
   const deal = activeDeal(ad);
   const boosted = isBoosted(ad);
   return (
@@ -58,6 +62,13 @@ export async function AdCard({ ad, saved = false, back = "/", countdown = false 
             {deal && <s>{formatPrice(ad.priceCents)}</s>}
           </span>
           <span className="card-title">{ad.title}</span>
+          {rating && rating.reviews > 0 && (
+            <span className="card-rating" title={t("reviews.cardTitle", { avg: rating.avg.toFixed(1), n: rating.reviews })}>
+              <StarMeter value={rating.avg} size={13} label={false} />
+              <b>{rating.avg.toFixed(1)}</b>
+              <span>({rating.reviews})</span>
+            </span>
+          )}
           <small className="card-city">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
             {ad.city}

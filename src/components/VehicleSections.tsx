@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Vehicle } from "@prisma/client";
-import { CircleCheck, CircleAlert, CircleHelp, ExternalLink, Lock } from "lucide-react";
+import { Calendar, CarFront, CircleCheck, CircleAlert, CircleHelp, Cog, ExternalLink, Fuel, Gauge, Globe2, Lock, MapPin, Palette, Settings2, Users, Waypoints } from "lucide-react";
 import {
   BODY_TYPES, CHECKS, DRIVES, FUELS, IMPORT_HISTORY, REGIONS, TRANSMISSIONS, expiryStatus, formatKm, labelOf, maskPlate, type priceGuide,
 } from "@/lib/vehicles";
@@ -73,8 +73,8 @@ function Check({ href, title, text, cost }: { href: string; title: string; text:
  * "Free vehicle check": só para quem entrou (login Google). Mostra a placa e leva para os sites oficiais.
  * O Kiosk não consulta o Motor Vehicle Register nem mostra quem é o dono (Privacy Act 2020).
  */
-export function VehicleCheck({ v, signedIn, adId }: { v: Vehicle; signedIn: boolean; adId: string }) {
-  if (!signedIn) {
+export function VehicleCheck({ v, signedIn, adId, demo = false }: { v: Vehicle; signedIn: boolean; adId: string; demo?: boolean }) {
+  if (!signedIn && !demo) {
     return (
       <div className="box vcheck locked">
         <h2><Lock size={20} aria-hidden="true" /> Free vehicle check</h2>
@@ -87,15 +87,15 @@ export function VehicleCheck({ v, signedIn, adId }: { v: Vehicle; signedIn: bool
   return (
     <div className="box vcheck" id="check">
       <h2>Free vehicle check</h2>
-      <p className="muted">Copy the plate and paste it on each official site. It takes about 2 minutes and can save you thousands.</p>
+      <p className="muted">{demo ? "On a real listing, signed-in buyers see the plate here and check it for free on the official sites below." : "Copy the plate and paste it on each official site. It takes about 2 minutes and can save you thousands."}</p>
       <div className="vcheck-plate">
-        <CopyPlate plate={v.plate} />
+        {demo ? <div className="nzplate masked"><span>EXAMPLE</span></div> : <CopyPlate plate={v.plate} />}
         {v.vin && <span className="muted">VIN / chassis: <b className="mono">{v.vin}</b></span>}
       </div>
       <div className="vcheck-list">
         <Check href={CHECKS.nzta} title="WoF and rego expiry" text="NZ Transport Agency (NZTA): licence and last WoF/CoF dates" cost="Free" />
         <Check href={CHECKS.police} title="Stolen vehicle check" text="NZ Police: is this plate reported stolen?" cost="Free" />
-        <Check href={CHECKS.carjam(v.plate)} title="Basic vehicle report" text="CarJam: WoF, rego and basic details (full reports are paid)" cost="Free" />
+        <Check href={demo ? "https://www.carjam.co.nz/" : CHECKS.carjam(v.plate)} title="Basic vehicle report" text="CarJam: WoF, rego and basic details (full reports are paid)" cost="Free" />
         <Check href={CHECKS.rightcar} title="Safety rating and fuel economy" text="Rightcar (NZTA): safety stars, emissions and running costs" cost="Free" />
         <Check href={CHECKS.ppsr} title="Money owing (PPSR)" text="Companies Office: is there finance secured on this vehicle?" cost="NZ$2.30" />
         {v.traderNumber && <Check href={CHECKS.traders} title={`Is ${v.traderNumber} a registered trader?`} text="Motor Vehicle Traders Register (MBIE)" cost="Free" />}
@@ -142,5 +142,29 @@ export function PriceGuideBox({ guide }: { guide: ReturnType<typeof priceGuide> 
       <PriceBadge guide={guide} />
       <small className="muted">Similar vehicles on Kiosk: median {formatPrice(guide.median)} ({guide.count} listings).</small>
     </div>
+  );
+}
+
+/** Fatos principais com ícones (estilo portal automotivo). */
+export function VehicleKeyFacts({ v }: { v: Vehicle }) {
+  const facts: [typeof Calendar, string, string | null][] = [
+    [Calendar, "Year", String(v.year)],
+    [Gauge, "Odometer", formatKm(v.odometerKm)],
+    [Settings2, "Transmission", labelOf(TRANSMISSIONS, v.transmission)],
+    [Fuel, "Fuel", labelOf(FUELS, v.fuel)],
+    [Cog, v.fuel === "ELECTRIC" ? "Range" : "Engine", v.fuel === "ELECTRIC" ? (v.rangeKm ? `${v.rangeKm} km` : null) : v.engineCc ? `${(v.engineCc / 1000).toFixed(1)} L` : null],
+    [CarFront, "Body", labelOf(BODY_TYPES, v.bodyType)],
+    [Waypoints, "Drive", v.drive ? labelOf(DRIVES, v.drive) : null],
+    [Users, "Seats", v.seats ? String(v.seats) : null],
+    [Palette, "Colour", v.colour],
+    [Globe2, "History", labelOf(IMPORT_HISTORY, v.importHistory)],
+    [MapPin, "Location", labelOf(REGIONS, v.region)],
+  ];
+  return (
+    <ul className="vfacts">
+      {facts.filter(([, , val]) => val).map(([Icon, k, val]) => (
+        <li key={k}><Icon size={22} strokeWidth={1.7} aria-hidden="true" /><span><small>{k}</small><b>{val}</b></span></li>
+      ))}
+    </ul>
   );
 }

@@ -89,6 +89,7 @@ export async function Header() {
                     <Link href="/admin">Admin dashboard</Link>
                     <Link href="/admin/verifications">Seller verifications</Link>
                     <Link href="/admin/branding">Logos &amp; cards</Link>
+                    <Link href="/admin/reviews">Reported reviews</Link>
                   </>
                 )}
                 <form action={logout}><button className="link">{t("account.logout")}</button></form>
