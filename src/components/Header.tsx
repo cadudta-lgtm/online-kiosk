@@ -13,6 +13,7 @@ import { catLabel, type MessageKey } from "@/lib/i18n/translate";
 
 const NAV: { href: string; label: MessageKey }[] = [
   { href: "/", label: "nav.home" },
+  { href: "/vehicles", label: "cat.vehicles" },
   { href: "/#deals", label: "nav.deals" },
   { href: "/category/services", label: "nav.services" },
   { href: "/sell", label: "nav.sell" },
@@ -49,7 +50,7 @@ export async function Header() {
           <details className="dropdown">
             <summary>{t("nav.categories")} <ChevronDown size={15} aria-hidden="true" /></summary>
             <div className="dropdown-panel cat-panel">
-              {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{catLabel(t, c.slug, c.name)}</Link>)}
+              {CATEGORIES.map((c) => <Link key={c.slug} href={c.slug === "vehicles" ? "/vehicles" : `/category/${c.slug}`}>{catLabel(t, c.slug, c.name)}</Link>)}
               <Link href="/search" className="dropdown-all">{t("nav.viewAllListings")}</Link>
             </div>
           </details>

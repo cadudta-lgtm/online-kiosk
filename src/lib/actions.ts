@@ -160,6 +160,9 @@ export async function createAd(_: FormState, form: FormData): Promise<FormState>
   // Fotos enviadas pelo próprio vendedor (/api/upload), uma por linha, na ordem escolhida.
   const images = [...new Set(data.data.images.split("\n").map((s) => s.trim()).filter((s) => isOwnListingPhoto(s, userId)))];
   if (images.length < MIN_PHOTOS) return { error: `Add at least ${MIN_PHOTOS} photos (you added ${images.length}).` };
+  const cat = await db.category.findUnique({ where: { id: data.data.categoryId }, select: { slug: true } });
+  if (!cat) return { error: "Choose a category." };
+  if (cat.slug === "vehicles") return { error: "Vehicles have their own form with the plate and specs: go to Sell a vehicle." };
   const ad = await db.ad.create({
     data: {
       kind: data.data.kind,
@@ -184,6 +187,12 @@ export async function updateAd(adId: string, _: FormState, form: FormData): Prom
   // Aceita fotos novas do próprio vendedor e as que o anúncio já tinha.
   const images = [...new Set(data.data.images.split("\n").map((s) => s.trim()).filter((s) => isOwnListingPhoto(s, userId) || ad.images.includes(s)))];
   if (images.length < MIN_PHOTOS) return { error: `Add at least ${MIN_PHOTOS} photos (you have ${images.length}).` };
+  // Veículo continua em Vehicles (a ficha técnica fica na tabela Vehicle); outros anúncios não entram em Vehicles sem placa.
+  const isVehicle = !!(await db.vehicle.findUnique({ where: { adId }, select: { id: true } }));
+  const target = await db.category.findUnique({ where: { id: data.data.categoryId }, select: { slug: true } });
+  if (!target) return { error: "Choose a category." };
+  if (isVehicle && target.slug !== "vehicles") data.data.categoryId = ad.categoryId;
+  if (!isVehicle && target.slug === "vehicles") return { error: "Vehicles have their own form with the plate and specs: go to Sell a vehicle." };
   await db.ad.update({
     where: { id: adId },
     data: {
