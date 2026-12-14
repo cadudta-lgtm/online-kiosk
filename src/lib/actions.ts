@@ -286,26 +286,7 @@ export async function confirmDeal(code: string) {
   revalidatePath(`/receipt/${code}`);
 }
 
-// ---------- Avaliações ----------
-
-export async function submitReview(_: FormState, form: FormData): Promise<FormState> {
-  const code = String(form.get("code"));
-  const userId = await requireUser(`/receipt/${code}`);
-  const deal = await db.deal.findUnique({ where: { code } });
-  if (!deal || !deal.buyerConfirmedAt || !deal.sellerConfirmedAt) return { error: "You can review once both sides have confirmed the deal." };
-  if (userId !== deal.buyerId && userId !== deal.sellerId) return { error: "You weren't part of this deal." };
-  const rating = Number(form.get("rating"));
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: "Choose 1 to 5 stars." };
-  const comment = String(form.get("comment") ?? "").trim().slice(0, 1000) || null;
-  const targetId = userId === deal.buyerId ? deal.sellerId : deal.buyerId;
-  await db.review.upsert({
-    where: { dealId_authorId: { dealId: deal.id, authorId: userId } },
-    update: { rating, comment },
-    create: { dealId: deal.id, adId: deal.adId, authorId: userId, targetId, rating, comment },
-  });
-  revalidatePath(`/receipt/${code}`);
-  return { ok: "Thanks for your review!" };
-}
+// Avaliações: ver reviewActions.ts
 
 // ---------- Ferramentas de venda ----------
 

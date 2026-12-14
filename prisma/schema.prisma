@@ -37,6 +37,8 @@ model User {
   dealsAsSeller Deal[] @relation("DealSeller")
   reviewsGiven    Review[] @relation("ReviewAuthor")
   reviewsReceived Review[] @relation("ReviewTarget")
+  reviewVotes     ReviewVote[]
+  reviewReports   ReviewReport[]
 }
 
 enum VerificationStatus {
@@ -220,11 +222,23 @@ model Deal {
   @@index([sellerId, sellerConfirmedAt])
 }
 
-// Só quem tem um Deal confirmado pelos dois lados pode avaliar.
+// Só quem tem um Deal confirmado pelos dois lados pode avaliar (selo "Verified deal").
+// Avaliação no estilo Amazon: estrelas, título, texto, até 5 fotos, votos "Helpful",
+// resposta pública do vendedor e denúncia. Fair Trading Act (NZ): nada de review pago/falso,
+// e review negativa NUNCA é escondida por ser negativa; o admin só remove quem quebra as regras.
 model Review {
   id        String   @id @default(cuid())
   rating    Int      // 1 a 5
+  title     String?  // título curto (obrigatório nas novas)
   comment   String?
+  photos    String[] @default([]) // até 5, /photo/reviews/<autor>/...
+  forSeller Boolean  @default(true) // true = comprador avaliando o vendedor; false = vendedor avaliando o comprador
+  helpfulCount  Int       @default(0)
+  sellerReply   String?   // resposta pública de quem foi avaliado
+  sellerReplyAt DateTime?
+  editedAt      DateTime?
+  removedAt     DateTime? // removida pelo admin por quebrar as regras (não aparece nem conta na nota)
+  removedReason String?
   dealId    String
   deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
   adId      String
@@ -234,9 +248,46 @@ model Review {
   targetId  String
   target    User     @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+  votes     ReviewVote[]
+  reports   ReviewReport[]
 
   @@unique([dealId, authorId])
   @@index([targetId])
+  @@index([targetId, forSeller, removedAt])
+}
+
+// Voto "Helpful" (uma pessoa, um voto por avaliação).
+model ReviewVote {
+  reviewId  String
+  userId    String
+  createdAt DateTime @default(now())
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reviewId, userId])
+}
+
+enum ReportStatus {
+  OPEN
+  KEPT
+  REMOVED
+}
+
+// Denúncia de avaliação. O admin decide em /admin/reviews.
+model ReviewReport {
+  id         String       @id @default(cuid())
+  reviewId   String
+  review     Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String
+  details    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  @@unique([reviewId, reporterId])
+  @@index([status, createdAt])
 }
 
 enum BrandKind {
