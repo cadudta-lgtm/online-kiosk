@@ -53,7 +53,7 @@ export async function CustomerReviews({ sellerId, basePath, searchParams = {}, p
               {[5, 4, 3, 2, 1].map((n) => {
                 const c = summary.byStars[n - 1];
                 const pct = summary.count ? Math.round((c / summary.count) * 100) : 0;
-                const label = t("reviews.star", { n });
+                const label = n === 1 ? t("reviews.starOne") : t("reviews.star", { n });
                 const row = (
                   <>
                     <span className="cr-hist-label">{label}</span>

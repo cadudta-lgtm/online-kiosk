@@ -33,24 +33,24 @@ export default function TermsPage() {
       <ul>
         <li>You may only list items you own or have the right to sell, and services you are able and allowed to provide.</li>
         <li>Listings must be honest and accurate: real photos of the actual item, the true condition, any known faults, and the full price. Follow our <Link href="/guidelines">Community guidelines</Link> and the <Link href="/prohibited-items">Prohibited &amp; restricted items</Link> list.</li>
-        <li>Store pages, logos, business cards, coupons and flash deals are published by sellers <strong>without prior approval</strong> by Kiosk. You are responsible for them, and they must not copy another person&rsquo;s brand, logo, photos or text (see the <Link href="/report">takedown process</Link>).</li>
+        <li>Store pages, logos, business cards, coupons, flash deals and reviews are published by users <strong>without prior approval</strong> by Kiosk. You are responsible for them, and they must not copy another person&rsquo;s brand, logo, photos or text (see the <Link href="/report">takedown process</Link>).</li>
         <li>You keep ownership of what you post. You give Kiosk a non-exclusive, worldwide, royalty-free licence to host, copy, display, resize and promote that content on Kiosk and in Kiosk&rsquo;s own marketing of the listing, for as long as it is on Kiosk and for a reasonable time afterwards (for example in backups).</li>
       </ul>
 
       <h2>4. Selling in trade: your obligations under consumer law</h2>
       <p>
-        If you sell as a business or regularly buy goods to resell (being &ldquo;in trade&rdquo;), you must clearly say so in your listings and store, as required by the Fair Trading Act 1986 and the Fair Trading (Soliciting Information or Disclosure of Traders&rsquo; Status) regulations. Adding your NZBN during seller verification and selling through a store helps show this. Traders must comply with the Fair Trading Act 1986 and the Consumer Guarantees Act 1993 (goods must be of acceptable quality, fit for purpose and as described), and must not include unfair terms in their own conditions of sale.
+        If you sell as a business or regularly buy goods to resell (being &ldquo;in trade&rdquo;), you must clearly say so in your listings and store, as required by the Fair Trading Act 1986 and the Consumer Information Standards (Disclosure of Traders&rsquo; Status) Regulations 2013. Adding your NZBN during seller verification and selling through a store helps show this. Traders must comply with the Fair Trading Act 1986 and the Consumer Guarantees Act 1993 (goods must be of acceptable quality, fit for purpose and as described), and must not include unfair terms in their own conditions of sale.
       </p>
       <p>
         Private sellers (people selling their own things, not in trade) are not covered by the Consumer Guarantees Act, but must still describe items honestly. The law on misrepresentation and the Contract and Commercial Law Act 2017 apply to every sale.
       </p>
-      <p>Motor vehicle traders must be registered under the Motor Vehicle Sales Act 2003 and display a Consumer Information Notice where required.</p>
+      <p>Motor vehicle traders must be registered under the Motor Vehicle Sales Act 2003, show their registration number, and display a Consumer Information Notice for each used vehicle, as required by the Consumer Information Standards (Used Motor Vehicles) Regulations 2008. Under that Act, a person who sells more than 6 vehicles in 12 months is presumed to be a motor vehicle trader, so Kiosk limits private sellers to 6 vehicle listings in any 12 months.</p>
 
       <h2>5. Chat and messages</h2>
       <ul>
         <li>Use the chat to arrange your deal. Do not send spam, unsolicited commercial messages, threats, harassment or anything that breaks the Harmful Digital Communications Act 2015 or the Unsolicited Electronic Messages Act 2007.</li>
         <li>Do not use contact details you learn on Kiosk to send marketing to people who have not agreed to it.</li>
-        <li>We may automatically or manually review messages to prevent fraud and abuse, and when investigating a report. See the <Link href="/privacy">Privacy policy</Link>.</li>
+        <li>We may automatically or manually review messages to prevent fraud and abuse, and when investigating a report. Only authorised Kiosk staff can do this, and only for those purposes. See the <Link href="/privacy">Privacy policy</Link>.</li>
       </ul>
 
       <h2>6. Receipts, reviews and ratings</h2>
@@ -81,6 +81,7 @@ export default function TermsPage() {
       <ul>
         <li>Kiosk is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. We do our best to keep it running and safe but we do not promise it will always be available or error-free.</li>
         <li>To the extent the law allows, we are not liable for: the items, services, listings or conduct of users; any payment, delivery or meeting between users; or any indirect or consequential loss, or loss of profit, data or opportunity.</li>
+        <li>These limits do not apply to loss caused by our own fraud, wilful misconduct or a breach of the Privacy Act 2020.</li>
         <li>To the extent the law allows, our total liability to you for any claim about Kiosk is limited to NZ$100 or the total amount you have paid us in the 12 months before the claim, whichever is greater.</li>
         <li><strong>Nothing in these terms limits any right you have under New Zealand law that cannot be excluded</strong>, including under the Consumer Guarantees Act 1993 and the Fair Trading Act 1986 where they apply to services we provide to you as a consumer.</li>
         <li>If you use Kiosk for business purposes, you agree that the Consumer Guarantees Act 1993 does not apply to our services to you, and that it is fair and reasonable to contract out of sections 9, 12A, 13 and 14(1) of the Fair Trading Act 1986, as allowed by section 5D of that Act.</li>
@@ -93,13 +94,14 @@ export default function TermsPage() {
       <p>You can stop using Kiosk at any time and ask us to close your account by contacting <L k="email" />. Some information may be kept after closure, as explained in the <Link href="/privacy">Privacy policy</Link>.</p>
 
       <h2>14. Changes to these terms</h2>
-      <p>We may update these terms, for example when we add features or the law changes. We will change the date at the top, and for important changes we will give notice on the site or by email before they take effect. If you keep using Kiosk after a change, the new terms apply.</p>
+      <p>We may update these terms, for example when we add features or the law changes. We will change the date at the top, and for important changes we will give at least 14 days&rsquo; notice on the site or by email before they take effect. If you do not agree with a change, you can close your account before it takes effect. If you keep using Kiosk after a change takes effect, the new terms apply.</p>
 
       <h2>15. General</h2>
       <ul>
         <li>These terms are governed by the laws of New Zealand, and the courts and tribunals of New Zealand have jurisdiction.</li>
         <li>If part of these terms cannot be enforced, the rest still applies.</li>
         <li>These terms, together with the policies linked from them, are the whole agreement between you and us about Kiosk.</li>
+        <li>If these terms are shown in another language, the English version applies.</li>
       </ul>
 
       <Related links={[{ href: "/privacy", label: "Privacy policy" }, { href: "/guidelines", label: "Community guidelines" }, { href: "/prohibited-items", label: "Prohibited items" }, { href: "/contact", label: "Contact & disputes" }]} />
