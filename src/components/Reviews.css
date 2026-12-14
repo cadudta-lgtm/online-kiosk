@@ -18,7 +18,7 @@
 .cr-avg strong { font-size: 17px; }
 .cr-count { margin: 0; font-size: 14px; }
 .cr-hist { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.cr-hist a, .cr-hist-empty { display: grid; grid-template-columns: 52px 1fr 40px; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.cr-hist a, .cr-hist-empty { display: grid; grid-template-columns: minmax(52px, max-content) 1fr 40px; white-space: nowrap; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
 .cr-hist a:hover .cr-hist-label, .cr-hist a:hover .cr-hist-pct { color: var(--awning-2); text-decoration: underline; }
 .cr-hist a[aria-current="true"] .cr-bar { box-shadow: 0 0 0 2px var(--ink); }
 .cr-hist-empty { opacity: .6; }
