@@ -7,6 +7,7 @@ import { dealStatus } from "@/lib/deals";
 import { formatPrice } from "@/lib/format";
 import { ChatBox } from "@/components/ChatBox";
 import { ActionForm } from "@/components/ActionForm";
+import { getI18n } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const me = await currentUserId();
   if (!me) redirect(`/login?next=/messages/${id}`);
+  const { t } = await getI18n();
   const conv = await db.conversation.findUnique({
     where: { id },
     include: {
@@ -31,11 +33,11 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
     <div className="narrow">
       <div className="box">
         <strong>{other}</strong>
-        <p className="muted">About: <Link href={`/listing/${conv.adId}`}>{conv.ad.title}</Link> · {formatPrice(conv.ad.priceCents)}</p>
+        <p className="muted">{t("msg.about")} <Link href={`/listing/${conv.adId}`}>{conv.ad.title}</Link> · {formatPrice(conv.ad.priceCents)}</p>
       </div>
       {conv.deals.map((d) => (
         <Link key={d.id} href={`/receipt/${d.code}`} className="box deal-line">
-          Receipt <strong>{d.code}</strong> · {formatPrice(d.amountCents)} · {dealStatus(d) === "CONFIRMED" ? "✓ confirmed by both" : "awaiting confirmation"}
+          {t("msg.receipt")} <strong>{d.code}</strong> · {formatPrice(d.amountCents)} · {dealStatus(d) === "CONFIRMED" ? t("msg.confirmedBoth") : t("msg.awaiting")}
         </Link>
       ))}
       <ChatBox
@@ -45,11 +47,11 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       />
       {!openDeal && (
         <details className="box">
-          <summary><strong>Closed the deal? Create a sale receipt</strong></summary>
-          <p className="muted">The receipt uses this conversation as evidence and gets an anti-fraud code. Once the buyer and seller both confirm, the deal counts towards reviews and rankings.</p>
-          <ActionForm action={createDeal} submit="Create receipt" className="form" pendingLabel="Creating…">
+          <summary><strong>{t("msg.closedDeal")}</strong></summary>
+          <p className="muted">{t("msg.receiptInfo")}</p>
+          <ActionForm action={createDeal} submit={t("msg.createReceipt")} className="form" pendingLabel={t("msg.creating")}>
             <input type="hidden" name="conversationId" value={conv.id} />
-            <label>Agreed amount (NZ$)<input name="amount" required inputMode="decimal" defaultValue={(conv.ad.priceCents / 100).toFixed(2)} /></label>
+            <label>{t("msg.amount")}<input name="amount" required inputMode="decimal" defaultValue={(conv.ad.priceCents / 100).toFixed(2)} /></label>
           </ActionForm>
         </details>
       )}

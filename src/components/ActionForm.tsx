@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/actions";
 import { clearDraft, readDraft, saveDraft } from "@/lib/formDraft";
+import { useI18n } from "@/lib/i18n/client";
 
 const isNextControlFlow = (e: unknown) => {
   const d = (e as { digest?: unknown })?.digest;
@@ -11,7 +12,7 @@ const isNextControlFlow = (e: unknown) => {
 
 /** Formulário que chama uma server action e mostra erro/sucesso. */
 export function ActionForm({
-  action, children, submit, className = "box form", pendingLabel = "Please wait…",
+  action, children, submit, className = "box form", pendingLabel,
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   children: React.ReactNode;
@@ -22,6 +23,7 @@ export function ActionForm({
   // Se o site foi publicado de novo enquanto a pessoa preenchia, a ação antiga deixa de existir
   // ("Failed to find Server Action"). Em vez da tela de erro, guarda o que foi digitado,
   // recarrega a página e devolve os campos preenchidos.
+  const { t } = useI18n();
   const safeAction = async (s: FormState, fd: FormData): Promise<FormState> => {
     try {
       return await action(s, fd);
@@ -30,7 +32,7 @@ export function ActionForm({
       console.error(e);
       saveDraft(fd);
       location.reload();
-      return { error: "Kiosk was just updated. Reloading the page… your details are kept." };
+      return { error: t("form.updated") };
     }
   };
   const [state, formAction, pending] = useActionState(safeAction, undefined);
@@ -67,7 +69,7 @@ export function ActionForm({
       {children}
       {state?.error && <p className="error" role="alert">{state.error}</p>}
       {state?.ok && <p className="ok" role="status">{state.ok}</p>}
-      <button className="btn-accent" disabled={pending}>{pending ? pendingLabel : submit}</button>
+      <button className="btn-accent" disabled={pending}>{pending ? (pendingLabel ?? t("form.wait")) : submit}</button>
     </form>
   );
 }

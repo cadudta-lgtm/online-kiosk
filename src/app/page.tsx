@@ -7,6 +7,8 @@ import { topSellers } from "@/lib/ranking";
 import { DEMO_ADS, SPONSORED_ADS, type SponsoredAd } from "@/lib/sponsored";
 import { savedIds } from "@/lib/saved";
 import { Countdown } from "@/components/Countdown";
+import { getI18n } from "@/lib/i18n/server";
+import { catLabel, type MessageKey, type T } from "@/lib/i18n/translate";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ const TILE_COLOURS = ["#FF5A1F", "#FFC83D", "#00B3A4", "#FF2E63", "#2D6BFF", "#7
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ seg?: string }> }) {
   const { seg } = await searchParams;
+  const { t } = await getI18n();
   const segment = SEGMENTS.includes(seg ?? "") ? seg : undefined;
   const now = new Date();
   const [ads, featured, tops, adCount, sellerCount, flash, boosted, coupons, saved] = await Promise.all([
@@ -49,17 +52,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       {/* 1. Abertura: promessa + mosaico vivo de anúncios reais */}
       <section className="hero">
         <div className="hero-copy">
-          <span className="kicker kicker-light">New Zealand&apos;s local market</span>
-          <h1>Where the best deals <span className="hl">meet.</span></h1>
-          <p className="hero-sub">Everything from your neighbourhood in one place: things, services and small local shops. Chat with verified sellers and close the deal with a receipt both sides confirm.</p>
+          <span className="kicker kicker-light">{t("home.kicker")}</span>
+          <h1>{t("home.title1")} <span className="hl">{t("home.title2")}</span></h1>
+          <p className="hero-sub">{t("home.sub")}</p>
           <form action="/search" className="hero-search" role="search">
-            <input name="q" placeholder="What are you looking for?" aria-label="Search listings" />
-            <button className="btn-accent">Find it near you</button>
+            <input name="q" placeholder={t("home.searchPlaceholder")} aria-label={t("home.searchLabel")} />
+            <button className="btn-accent">{t("home.searchBtn")}</button>
           </form>
           <dl className="hero-stats">
-            <div><dt>Live listings</dt><dd data-count={adCount}>{adCount}</dd></div>
-            <div><dt>Verified sellers</dt><dd data-count={sellerCount}>{sellerCount}</dd></div>
-            <div><dt>Fees to chat</dt><dd>$0</dd></div>
+            <div><dt>{t("home.statListings")}</dt><dd data-count={adCount}>{adCount}</dd></div>
+            <div><dt>{t("home.statSellers")}</dt><dd data-count={sellerCount}>{sellerCount}</dd></div>
+            <div><dt>{t("home.statFees")}</dt><dd>$0</dd></div>
           </dl>
         </div>
         <div className="mosaic" aria-hidden="true">
@@ -76,11 +79,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       </section>
 
       {/* Faixa de confiança */}
-      <ul className="perks" aria-label="Why Kiosk">
-        <li><b>$0</b> to list and chat</li>
-        <li><b>✓</b> ID-verified sellers</li>
-        <li><b>KSK</b> anti-fraud receipts</li>
-        <li><b>★</b> reviews only from real deals</li>
+      <ul className="perks" aria-label={t("home.perksLabel")}>
+        <li><b>$0</b> {t("home.perk1")}</li>
+        <li><b>✓</b> {t("home.perk2")}</li>
+        <li><b>KSK</b> {t("home.perk3")}</li>
+        <li><b>★</b> {t("home.perk4")}</li>
       </ul>
 
       {/* Ofertas relâmpago com contagem regressiva */}
@@ -88,12 +91,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         <section className="block flash" id="deals">
           <div className="section-head">
             <div>
-              <span className="kicker">⚡ Limited time</span>
-              <h2>Flash deals</h2>
+              <span className="kicker">{t("home.flashKicker")}</span>
+              <h2>{t("home.flashTitle")}</h2>
             </div>
-            {firstFlashEnd && <Countdown until={firstFlashEnd.toISOString()} label="Next deal ends in" />}
+            {firstFlashEnd && <Countdown until={firstFlashEnd.toISOString()} label={t("home.flashNext")} />}
           </div>
-          <div className="rail" tabIndex={0} aria-label="Flash deals">
+          <div className="rail" tabIndex={0} aria-label={t("home.flashTitle")}>
             {flash.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved.has(ad.id)} countdown />)}
           </div>
         </section>
@@ -104,12 +107,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         <section className="block featured">
           <div className="section-head">
             <div>
-              <span className="kicker">★ Boosted by sellers</span>
-              <h2>Featured picks</h2>
+              <span className="kicker">{t("home.boostKicker")}</span>
+              <h2>{t("home.boostTitle")}</h2>
             </div>
-            <Link href="/sell" className="see-more">Get your listing here <span aria-hidden="true">→</span></Link>
+            <Link href="/sell" className="see-more">{t("home.boostCta")} <span aria-hidden="true">→</span></Link>
           </div>
-          <div className="rail" tabIndex={0} aria-label="Featured listings">
+          <div className="rail" tabIndex={0} aria-label={t("home.boostTitle")}>
             {boosted.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved.has(ad.id)} />)}
           </div>
         </section>
@@ -119,13 +122,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       <section className="block">
         <div className="section-head">
           <div>
-            <span className="kicker">Fresh today</span>
-            <h2>Today&apos;s deals</h2>
+            <span className="kicker">{t("home.todayKicker")}</span>
+            <h2>{t("home.todayTitle")}</h2>
           </div>
-          <Link href="/search" className="see-more">See everything <span aria-hidden="true">→</span></Link>
+          <Link href="/search" className="see-more">{t("home.seeEverything")} <span aria-hidden="true">→</span></Link>
         </div>
-        {deals.length === 0 ? <p className="muted">No listings yet. <Link href="/sell">Be the first to sell.</Link></p> : (
-          <div className="rail" tabIndex={0} aria-label="Today's deals">
+        {deals.length === 0 ? <p className="muted">{t("home.noListings")} <Link href="/sell">{t("home.beFirst")}</Link></p> : (
+          <div className="rail" tabIndex={0} aria-label={t("home.todayTitle")}>
             {deals.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved.has(ad.id)} />)}
           </div>
         )}
@@ -136,9 +139,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         <div className="stalls">
           {featured.map((f, i) => (
             <Link key={f.slug} href={`/category/${f.slug}`} className={`stall stall-${i}`} style={{ background: f.bg }}>
-              <span className="stall-sub">{f.subtitle}</span>
-              <h2>{f.title}</h2>
-              <span className="stall-cta">Shop {f.title.toLowerCase()} <span aria-hidden="true">→</span></span>
+              <span className="stall-sub">{t(`featured.${f.slug}.sub` as MessageKey)}</span>
+              <h2>{t(`featured.${f.slug}.title` as MessageKey)}</h2>
+              <span className="stall-cta">{t("home.shop", { name: t(`featured.${f.slug}.title` as MessageKey).toLowerCase() })} <span aria-hidden="true">→</span></span>
               <div className="stall-items">
                 {f.ads.map((ad) => (
                   <span key={ad.id} className="stall-item">
@@ -150,20 +153,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             </Link>
           ))}
         </div>
-        <nav className="browse-line" aria-label="Browse the market">
-          <span className="browse-label">Browse the market</span>
+        <nav className="browse-line" aria-label={t("home.browseMarket")}>
+          <span className="browse-label">{t("home.browseMarket")}</span>
           <div className="cat-chips">
-            {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
+            {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{catLabel(t, c.slug, c.name)}</Link>)}
           </div>
         </nav>
       </section>
 
       {/* 4. Anúncios patrocinados: banner grande + cartões menores */}
-      <section className="block sponsored-zone" aria-label="Sponsored">
-        <SponsoredBanner ad={SPONSORED_ADS[0]} big />
+      <section className="block sponsored-zone" aria-label={t("home.sponsored")}>
+        <SponsoredBanner ad={SPONSORED_ADS[0]} big t={t} />
         {SPONSORED_ADS.length > 1 && (
           <div className="sponsored-row">
-            {SPONSORED_ADS.slice(1).map((ad) => <SponsoredBanner key={ad.title} ad={ad} />)}
+            {SPONSORED_ADS.slice(1).map((ad) => <SponsoredBanner key={ad.title} ad={ad} t={t} />)}
           </div>
         )}
       </section>
@@ -173,9 +176,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         <section className="block">
           <div className="section-head">
             <div>
-              <span className="kicker">Save more</span>
-              <h2>Coupons from local shops</h2>
-              <p className="muted">Mention the code in the chat to get the discount.</p>
+              <span className="kicker">{t("home.couponKicker")}</span>
+              <h2>{t("home.couponTitle")}</h2>
+              <p className="muted">{t("home.couponSub")}</p>
             </div>
           </div>
           <div className="coupons">
@@ -194,35 +197,35 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       <section className="block tops">
         <div className="section-head">
           <div>
-            <span className="kicker">Five-star sellers</span>
-            <h2>The podium</h2>
-            <p className="muted">Verified sellers rated by customers with confirmed deals.</p>
+            <span className="kicker">{t("home.podiumKicker")}</span>
+            <h2>{t("home.podiumTitle")}</h2>
+            <p className="muted">{t("home.podiumSub")}</p>
           </div>
-          <nav className="pills" aria-label="Segment">
-            <Link href="/" aria-current={!segment ? "true" : undefined}>All</Link>
+          <nav className="pills" aria-label={t("home.segment")}>
+            <Link href="/" aria-current={!segment ? "true" : undefined}>{t("home.all")}</Link>
             {SEGMENTS.map((s) => (
-              <Link key={s} href={`/?seg=${s}`} aria-current={segment === s ? "true" : undefined}>{CATEGORIES.find((c) => c.slug === s)?.name ?? s}</Link>
+              <Link key={s} href={`/?seg=${s}`} aria-current={segment === s ? "true" : undefined}>{catLabel(t, s)}</Link>
             ))}
           </nav>
         </div>
-        {tops.length === 0 ? <p className="muted">No five-star sellers in this segment yet. <Link href="/seller/verify">Could it be you?</Link></p> : (
+        {tops.length === 0 ? <p className="muted">{t("home.noTop")} <Link href="/seller/verify">{t("home.couldBeYou")}</Link></p> : (
           <div className="podium" data-reveal>
-            {podium.map((t) => {
-              const place = t === first ? 1 : t === second ? 2 : 3;
-              const { store, m } = t!;
+            {podium.map((top) => {
+              const place = top === first ? 1 : top === second ? 2 : 3;
+              const { store, m } = top!;
               return (
                 <Link key={store.id} href={`/store/${store.slug}`} className={`top-card place-${place}`}>
                   <span className="place">{place}</span>
                   <span className="top-logo" style={{ background: store.color }}>{store.logoUrl ? <img src={store.logoUrl} alt="" /> : store.name.slice(0, 2).toUpperCase()}</span>
                   <strong>{store.name}</strong>
-                  <small className="muted">{CATEGORIES.find((c) => c.slug === store.segment)?.name ?? "Store"}</small>
+                  <small className="muted">{store.segment ? catLabel(t, store.segment) : t("home.store")}</small>
                   <span className="rating"><span className="stars" aria-hidden="true">★</span><b data-count={m.avg} data-decimals="1">{m.avg.toFixed(1)}</b></span>
                   <div className="top-metrics">
-                    <span><strong data-count={m.deals}>{m.deals}</strong><small>deals</small></span>
-                    <span><strong data-count={m.reviews}>{m.reviews}</strong><small>reviews</small></span>
-                    <span><strong data-count={m.recommend} data-suffix="%">{m.recommend}%</strong><small>recommend</small></span>
+                    <span><strong data-count={m.deals}>{m.deals}</strong><small>{t("home.deals")}</small></span>
+                    <span><strong data-count={m.reviews}>{m.reviews}</strong><small>{t("home.reviews")}</small></span>
+                    <span><strong data-count={m.recommend} data-suffix="%">{m.recommend}%</strong><small>{t("home.recommend")}</small></span>
                   </div>
-                  <span className="verified">✓ Verified seller</span>
+                  <span className="verified">{t("home.verifiedSeller")}</span>
                   <span className="step" aria-hidden="true" />
                 </Link>
               );
@@ -232,7 +235,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         {rest.length > 0 && (
           <ol className="runners" start={4}>
             {rest.map(({ store, m }) => (
-              <li key={store.id}><Link href={`/store/${store.slug}`}><strong>{store.name}</strong><span>★ {m.avg.toFixed(1)} · {m.deals} deals</span></Link></li>
+              <li key={store.id}><Link href={`/store/${store.slug}`}><strong>{store.name}</strong><span>★ {m.avg.toFixed(1)} · {m.deals} {t("home.deals")}</span></Link></li>
             ))}
           </ol>
         )}
@@ -241,29 +244,29 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       {/* 6. Como funciona + recibo antifraude */}
       <section className="how block" data-reveal>
         <div className="how-steps">
-          <span className="kicker">How Kiosk works</span>
-          <h2>Find it. Chat. Lock it in.</h2>
+          <span className="kicker">{t("home.howKicker")}</span>
+          <h2>{t("home.howTitle")}</h2>
           <ol>
-            <li><b>Find it near you.</b> Search thousands of things and local services from people around you.</li>
-            <li><b>Chat in one place.</b> Ask questions, agree on price and pickup. Your chat is your evidence.</li>
-            <li><b>Lock it in.</b> Create a receipt with an anti-fraud code. When both sides confirm, it counts towards the seller&apos;s rating.</li>
+            <li><b>{t("home.how1t")}</b> {t("home.how1")}</li>
+            <li><b>{t("home.how2t")}</b> {t("home.how2")}</li>
+            <li><b>{t("home.how3t")}</b> {t("home.how3")}</li>
           </ol>
           <div className="cta-row">
-            <Link href="/verify" className="btn-line">Check a receipt</Link>
-            <Link href="/seller/verify" className="btn-text">How sellers get verified →</Link>
+            <Link href="/verify" className="btn-line">{t("home.checkReceipt")}</Link>
+            <Link href="/seller/verify" className="btn-text">{t("home.howVerified")}</Link>
           </div>
         </div>
         <div className="mini-receipt" aria-hidden="true">
-          <span className="mini-head">Sale receipt</span>
+          <span className="mini-head">{t("home.receiptHead")}</span>
           <span className="mini-code">KSK-7Q4M-28XD</span>
           <dl>
-            <dt>Item</dt><dd>Portrait photo shoot</dd>
-            <dt>Agreed</dt><dd>$650.00</dd>
-            <dt>Evidence</dt><dd>14 chat messages</dd>
-            <dt>Buyer</dt><dd>✓ confirmed</dd>
-            <dt>Seller</dt><dd>✓ confirmed</dd>
+            <dt>{t("home.receiptItem")}</dt><dd>{t("home.receiptItemVal")}</dd>
+            <dt>{t("home.receiptAgreed")}</dt><dd>$650.00</dd>
+            <dt>{t("home.receiptEvidence")}</dt><dd>{t("home.receiptEvidenceVal")}</dd>
+            <dt>{t("home.receiptBuyer")}</dt><dd>{t("home.receiptConfirmed")}</dd>
+            <dt>{t("home.receiptSeller")}</dt><dd>{t("home.receiptConfirmed")}</dd>
           </dl>
-          <span className="stamp"><span className="stamp-k">K</span><span>Confirmed</span><small>by buyer &amp; seller</small></span>
+          <span className="stamp"><span className="stamp-k">K</span><span>{t("home.stampConfirmed")}</span><small>{t("home.stampBy")}</small></span>
         </div>
       </section>
 
@@ -271,10 +274,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       <section className="block">
         <div className="section-head">
           <div>
-            <span className="kicker">Just listed</span>
-            <h2>More from the market</h2>
+            <span className="kicker">{t("home.justKicker")}</span>
+            <h2>{t("home.justTitle")}</h2>
           </div>
-          <Link href="/search" className="see-more">View all <span aria-hidden="true">→</span></Link>
+          <Link href="/search" className="see-more">{t("home.viewAll")} <span aria-hidden="true">→</span></Link>
         </div>
         <AdGrid ads={ads.slice(12).length ? ads.slice(12) : ads} saved={saved} />
       </section>
@@ -283,40 +286,40 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       <section className="block tools">
         <div className="section-head">
           <div>
-            <span className="kicker">For sellers</span>
-            <h2>Tools that sell for you</h2>
-            <p className="muted">Free while Kiosk launches. Use them from any of your listings.</p>
+            <span className="kicker">{t("home.toolsKicker")}</span>
+            <h2>{t("home.toolsTitle")}</h2>
+            <p className="muted">{t("home.toolsSub")}</p>
           </div>
         </div>
         <div className="tool-grid">
-          <div className="tool t-orange"><span className="tool-ico">★</span><h3>Boost a listing</h3><p>Show up first in search and in Featured picks for 7 days.</p></div>
-          <div className="tool t-pink"><span className="tool-ico">⚡</span><h3>Flash deals</h3><p>Drop the price for 24 to 72 hours with a live countdown on the home page.</p></div>
-          <div className="tool t-teal"><span className="tool-ico">%</span><h3>Store coupons</h3><p>Create a code like SAVE10. It shows on your store, your listings and here.</p></div>
-          <div className="tool t-blue"><span className="tool-ico">♥</span><h3>Saved by buyers</h3><p>Buyers save what they like and come back. Your store page does the rest.</p></div>
-          <div className="tool t-yellow"><span className="tool-ico">→</span><h3>Invite and earn a badge</h3><p>Bring 3 friends to Kiosk and get the Kiosk Ambassador badge.</p><Link href="/invite" className="btn-text">Get my invite link →</Link></div>
+          <div className="tool t-orange"><span className="tool-ico">★</span><h3>{t("home.tool1t")}</h3><p>{t("home.tool1")}</p></div>
+          <div className="tool t-pink"><span className="tool-ico">⚡</span><h3>{t("home.tool2t")}</h3><p>{t("home.tool2")}</p></div>
+          <div className="tool t-teal"><span className="tool-ico">%</span><h3>{t("home.tool3t")}</h3><p>{t("home.tool3")}</p></div>
+          <div className="tool t-blue"><span className="tool-ico">♥</span><h3>{t("home.tool4t")}</h3><p>{t("home.tool4")}</p></div>
+          <div className="tool t-yellow"><span className="tool-ico">→</span><h3>{t("home.tool5t")}</h3><p>{t("home.tool5")}</p><Link href="/invite" className="btn-text">{t("home.tool5cta")}</Link></div>
         </div>
       </section>
 
       {/* 8. Fechamento: vender */}
       <section className="closing block">
         <div>
-          <span className="kicker kicker-light">Got stuff? Got skills?</span>
-          <h2>Sell it this weekend.</h2>
-          <p>Listing is free. Get verified once, open your own store page in your colours, and let buyers come to you.</p>
+          <span className="kicker kicker-light">{t("home.closeKicker")}</span>
+          <h2>{t("home.closeTitle")}</h2>
+          <p>{t("home.closeSub")}</p>
         </div>
         <div className="cta-row">
-          <Link href="/sell" className="btn-accent btn-lg">Start selling</Link>
-          <Link href="/seller/verify" className="btn-ghost btn-lg">Open a store</Link>
+          <Link href="/sell" className="btn-accent btn-lg">{t("home.startSelling")}</Link>
+          <Link href="/seller/verify" className="btn-ghost btn-lg">{t("home.openStore")}</Link>
         </div>
       </section>
     </>
   );
 }
 
-function SponsoredBanner({ ad, big = false }: { ad: SponsoredAd; big?: boolean }) {
+function SponsoredBanner({ ad, big = false, t }: { ad: SponsoredAd; big?: boolean; t: T }) {
   return (
     <div className={`sponsored sponsored-${ad.theme}${big ? "" : " sponsored-small"}`}>
-      <span className="sponsored-label">{ad.sponsor ? "Sponsored" : ad.eyebrow}{DEMO_ADS && " · example"}</span>
+      <span className="sponsored-label">{ad.sponsor ? t("home.sponsored") : ad.eyebrow}{DEMO_ADS && ` · ${t("home.example")}`}</span>
       <div className="sponsored-copy">
         {ad.sponsor && <span className="sponsored-brand">{ad.sponsor}</span>}
         <h2>{ad.title}</h2>
