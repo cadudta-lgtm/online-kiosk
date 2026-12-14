@@ -11,12 +11,13 @@ import { ActionForm } from "@/components/ActionForm";
 import { sellerMetrics } from "@/lib/ranking";
 import { formatPrice } from "@/lib/format";
 import { Stars, VerifiedBadge } from "@/components/Stars";
-import { ReviewList } from "@/components/ReviewList";
+import { CustomerReviews } from "@/components/ReviewList";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
+  const sp = await searchParams;
   const ad = await db.ad.findUnique({
     where: { id },
     include: { category: true, seller: { include: { store: true, verification: { select: { status: true } } } } },
@@ -47,13 +48,6 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
               {ad.kind === "SERVICE" ? "Service" : `Condition: ${ad.condition === "NEW" ? "New" : "Used"}`} · Listed on {ad.createdAt.toLocaleDateString("en-NZ")} · Ref #{ad.id.slice(-6)}
             </p>
           </div>
-          <div className="box">
-            <div className="row-between">
-              <h2>Seller reviews</h2>
-              {m.reviews > 0 && <Stars avg={m.avg} count={m.reviews} />}
-            </div>
-            <ReviewList targetId={ad.sellerId} take={5} />
-          </div>
         </section>
         <aside>
           <div className="box stack">
@@ -62,6 +56,9 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
               {boosted && <span className="badge badge-boost">★ Featured</span>}
             </div>
             <h1>{ad.title}</h1>
+            {m.reviews > 0 && (
+              <a href="#reviews" className="listing-rating" title="Seller rating from verified deals"><Stars avg={m.avg} count={m.reviews} /></a>
+            )}
             <div className="price-row">
               <strong className={deal ? "price deal" : "price"}>{formatPrice(deal ? deal.priceCents : ad.priceCents)}</strong>
               {deal && <s className="muted">{formatPrice(ad.priceCents)}</s>}
@@ -119,6 +116,9 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
             <Link href={sellerHref}>Visit seller's store →</Link>
           </div>
         </aside>
+      </div>
+      <div className="box">
+        <CustomerReviews sellerId={ad.sellerId} basePath={`/listing/${ad.id}`} searchParams={sp} pageSize={5} heading={`Customer reviews for ${sellerName}`} />
       </div>
     </>
   );

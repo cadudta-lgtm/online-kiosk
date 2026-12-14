@@ -2,10 +2,10 @@ import { readFileStream } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
-// Fotos dos anúncios (públicas). Cada arquivo tem nome único e nunca muda: cache de 1 ano na CDN.
+// Fotos dos anúncios e das avaliações (públicas). Cada arquivo tem nome único e nunca muda: cache de 1 ano na CDN.
 export async function GET(_: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const pathname = (await params).path.join("/");
-  if (!pathname.startsWith("listings/")) return new Response("Not found", { status: 404 });
+  if (!pathname.startsWith("listings/") && !pathname.startsWith("reviews/")) return new Response("Not found", { status: 404 });
   const file = await readFileStream(pathname);
   if (!file) return new Response("Not found", { status: 404 });
   return new Response(file.body as BodyInit, {
