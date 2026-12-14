@@ -594,3 +594,7 @@ html.scrolled .announce { display: none; }
   .icon-btn { width: 36px; height: 36px; }
 }
 @media (max-width: 420px) { .mainbar-icons a[href="/saved"] { display: none; } }
+/* Rodapé com coluna Legal (4 colunas) */
+.footer-inner.footer-inner-4 { grid-template-columns: 2fr 1fr 1fr 1fr; }
+@media (max-width: 900px) { .footer-inner.footer-inner-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .footer-inner.footer-inner-4 { grid-template-columns: 1fr; } }

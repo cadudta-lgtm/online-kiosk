@@ -53,6 +53,7 @@ export default async function VerificationPage() {
         <label>Photo ID (back) – image link<input name="docBackUrl" type="url" required /></label>
         <label>Selfie holding your ID – image link<input name="selfieUrl" type="url" required /></label>
         <label>Store / brand name<input name="storeName" required /></label>
+        <small className="muted">By submitting you confirm you are 18 or older, that these details and documents are true and your own, and you agree to the <Link href="/seller-policy">Seller verification policy</Link>, the <Link href="/terms">Terms of use</Link> and the <Link href="/prohibited-items">Prohibited items</Link> list. If you sell as a business or regularly resell, you must say so in your listings (Fair Trading Act).</small>
       </ActionForm>
     </div>
   );

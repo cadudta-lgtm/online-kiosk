@@ -83,7 +83,8 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
               </form>
             )}
             {!isOwner && <SaveButton adId={ad.id} saved={saved} back={`/listing/${ad.id}`} big />}
-            <small className="muted">Kiosk doesn't handle payments. Agree on everything in the chat and, once you close the deal, create a receipt with an anti-fraud code.</small>
+            <small className="muted">Kiosk doesn't handle payments. Agree on everything in the chat and, once you close the deal, create a receipt with an anti-fraud code. <Link href="/safety">Safety tips</Link></small>
+            {!isOwner && <Link href={`/report?listing=${ad.id}`} className="muted" style={{ fontSize: 13 }}>⚑ Report this listing</Link>}
           </div>
           {isOwner && (
             <div className="box stack promote">
