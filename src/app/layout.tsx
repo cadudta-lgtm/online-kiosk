@@ -40,6 +40,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/verify">Check a receipt</Link>
               <Link href="/seller/verify">Get verified</Link>
               <Link href="/messages">Messages</Link>
+              <Link href="/privacy">Privacy policy</Link>
+              <Link href="/terms">Terms of use</Link>
             </nav>
           </div>
           <div className="footer-bottom">
