@@ -133,8 +133,30 @@ export function PhotoUploader({ name, min, max, initial = [] }: { name: string; 
   const done = items.filter((i) => i.url);
   const uploading = items.some((i) => i.progress);
 
+  // Bloqueia o envio do anúncio antes de ir ao servidor se faltar foto ou ainda estiver subindo.
+  const box = useRef<HTMLDivElement>(null);
+  const check = useRef({ count: 0, uploading: false });
+  check.current = { count: done.length, uploading };
+  useEffect(() => {
+    const form = box.current?.closest("form");
+    if (!form) return;
+    const guard = (e: Event) => {
+      const { count, uploading } = check.current;
+      const msg = uploading
+        ? "Your photos are still uploading. Please wait a moment and try again."
+        : count < min ? `Add at least ${min} photos to publish (you have ${count}).` : "";
+      if (!msg) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setNote(msg);
+      box.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    form.addEventListener("submit", guard);
+    return () => form.removeEventListener("submit", guard);
+  }, [min]);
+
   return (
-    <div className="uploader">
+    <div className="uploader" ref={box}>
       <DropZone onFiles={add} multiple capture="environment" label={`Photos (at least ${min}, up to ${max})`} hint="The first photo is the cover. Tip: use good light and show every side." />
       {items.length > 0 && (
         <ul className="thumbs">

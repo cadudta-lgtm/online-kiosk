@@ -1,5 +1,5 @@
 // Dados de exemplo: categorias, um prestador verificado com loja, um comprador,
-// anúncios com 6 fotos e um negócio confirmado com avaliação.
+// anúncios de exemplo e um negócio confirmado com avaliação.
 import { PrismaClient } from "@prisma/client";
 import { CATEGORIES } from "../src/lib/categories";
 import { evidenceHash, newDealCode } from "../src/lib/deals";
