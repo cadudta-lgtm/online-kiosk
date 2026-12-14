@@ -36,7 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const u = await db.user.findUnique({ where: { email: user.email.toLowerCase() }, select: { blockedAt: true } });
       return u?.blockedAt ? "/login?blocked=1" : true;
     },
-    async jwt({ token, user, profile }) {
+    async jwt({ token, user, profile, account }) {
       // Primeiro login: cria ou atualiza o usuário no banco e guarda o id dele no token.
       if (user?.email) {
         const email = user.email.toLowerCase();
@@ -55,11 +55,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           create: { email, name: user.name ?? profile?.name ?? email.split("@")[0], image: user.image, referredById },
         });
         token.sub = dbUser.id;
+        // O Google diz se o e-mail foi confirmado. Lojas prontas (StoreDraft) só passam para e-mails confirmados.
+        token.emailConfirmed = account?.provider === "google" ? profile?.email_verified === true : account?.provider === "dev" && devLoginEnabled;
       }
       return token;
     },
     session({ session, token }) {
       if (token.sub) session.user.id = token.sub;
+      session.user.emailConfirmed = token.emailConfirmed === true;
       return session;
     },
   },

@@ -2,13 +2,13 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { canReview } from "@/lib/dealCheck";
 import { db } from "@/lib/db";
-import { currentUserId } from "@/lib/auth";
+import { currentUserId, isAdmin } from "@/lib/auth";
 import { FOLDER, MAX_UPLOAD_BYTES, photoUrl, saveFile, sniffImage, type UploadKind } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
 // Recebe UMA imagem já reduzida no navegador e guarda no armazenamento.
-// kind=listing → foto de anúncio (só vendedor aprovado); kind=review → foto de avaliação; kind=id → documento/selfie da verificação.
+// kind=listing → foto de anúncio (só vendedor aprovado, ou o admin montando uma loja pronta); kind=review → foto de avaliação; kind=id → documento/selfie da verificação.
 export async function POST(req: Request) {
   const userId = await currentUserId();
   if (!userId) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
@@ -20,7 +20,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No photo received." }, { status: 400 });
   if (file.size > MAX_UPLOAD_BYTES) return NextResponse.json({ error: "This photo is too big (max 4 MB)." }, { status: 413 });
 
-  if (kind === "listing") {
+  // Admin também envia fotos: é ele quem monta as lojas prontas para fornecedores (/admin/stores).
+  if (kind === "listing" && !(await isAdmin())) {
     const v = await db.sellerVerification.findUnique({ where: { userId }, select: { status: true } });
     if (v?.status !== "APPROVED") return NextResponse.json({ error: "Only verified sellers can upload listing photos." }, { status: 403 });
   }

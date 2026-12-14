@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 
-/** Abas do admin: painel, verificações, segurança do chat, avaliações e logos/cartões (com o número de pendências). */
-export async function AdminNav({ active }: { active: "dashboard" | "verifications" | "safety" | "reviews" | "branding" }) {
+/** Abas do admin: painel, verificações, segurança do chat, avaliações, logos/cartões e lojas prontas (com o número de pendências). */
+export async function AdminNav({ active }: { active: "dashboard" | "verifications" | "safety" | "reviews" | "branding" | "stores" }) {
   const [v, reports, alerts, reviews] = await Promise.all([
     db.sellerVerification.count({ where: { status: "PENDING" } }),
     db.chatReport.count({ where: { status: "OPEN" } }),
@@ -21,6 +21,7 @@ export async function AdminNav({ active }: { active: "dashboard" | "verification
       {tab("safety", "/admin/safety", "Chat safety", reports + alerts)}
       {tab("reviews", "/admin/reviews", "Reported reviews", reviews)}
       {tab("branding", "/admin/branding", "Logos & cards")}
+      {tab("stores", "/admin/stores", "Business stores")}
     </nav>
   );
 }

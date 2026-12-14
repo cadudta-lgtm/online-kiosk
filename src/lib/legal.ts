@@ -16,7 +16,7 @@ export const LEGAL = {
   privacyOfficer: process.env.PRIVACY_OFFICER || "",
 } as const;
 
-export const LEGAL_UPDATED = "14 December 2026";
+export const LEGAL_UPDATED = "15 December 2026";
 
 export const LEGAL_PAGES = [
   { href: "/terms", title: "Terms of use", group: "Legal" },
