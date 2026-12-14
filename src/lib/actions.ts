@@ -104,10 +104,10 @@ export async function reviewVerification(id: string, approve: boolean) {
 // ---------- Loja personalizada ----------
 
 const handle = z.string().trim().max(200).optional().transform((v) => v || null);
+// O logo não é editado aqui: passa pela aprovação do admin (ver src/lib/branding.ts).
 const storeSchema = z.object({
   name: z.string().trim().min(2).max(60),
   description: z.string().trim().max(1000).optional(),
-  logoUrl: z.string().url().optional().or(z.literal("")).transform((v) => v || null),
   segment: z.string().optional().transform((v) => v || null),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Invalid colour."),
   darkText: z.string().optional().transform((v) => v === "on"),

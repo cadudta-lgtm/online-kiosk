@@ -1,0 +1,81 @@
+import "@/app/brand.css";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { currentUserId } from "@/lib/auth";
+import { removeBrandImage, updateCardDetails, withdrawBrandAsset } from "@/lib/branding";
+import { ActionForm } from "@/components/ActionForm";
+import { LogoTabs, Uploader } from "./BrandStudio";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Logo & business card – Kiosk" };
+
+type Asset = { id: string; status: string; notes: string | null; createdAt: Date };
+
+/** Mostra o que está no ar, o que está esperando aprovação e o último motivo de recusa. */
+function Status({ live, pending, rejected, what, kind }: { live: string | null; pending?: Asset; rejected?: Asset; what: string; kind: "LOGO" | "CARD" }) {
+  return (
+    <div className="brand-status">
+      <div className={`brand-thumb ${kind === "CARD" ? "brand-thumb-card" : ""}`}>
+        {live ? <img src={live} alt={`Your ${what}`} /> : <span className="muted">No {what} yet</span>}
+        <small>Live on your store</small>
+      </div>
+      {pending && (
+        <div className={`brand-thumb ${kind === "CARD" ? "brand-thumb-card" : ""} is-pending`}>
+          <img src={`/logo/${pending.id}`} alt={`Your new ${what}, waiting for approval`} />
+          <small>Waiting for approval</small>
+          <form action={withdrawBrandAsset.bind(null, pending.id)}><button className="btn-text">Cancel</button></form>
+        </div>
+      )}
+      <div className="stack">
+        {pending && <p className="pill-note">⏳ We&apos;re checking your new {what}. It usually takes less than a day.</p>}
+        {rejected && !pending && <p className="error">Your last {what} wasn&apos;t approved{rejected.notes ? `: ${rejected.notes}` : "."} Please send another one.</p>}
+        {live && <form action={removeBrandImage.bind(null, kind)}><button className="btn-text">Remove {what} from my store</button></form>}
+      </div>
+    </div>
+  );
+}
+
+export default async function BrandingPage() {
+  const userId = await currentUserId();
+  if (!userId) redirect("/login?next=/store/branding");
+  const store = await db.store.findUnique({ where: { userId } });
+  if (!store) redirect("/seller/verify");
+  const assets = await db.brandAsset.findMany({
+    where: { storeId: store.id, status: { in: ["PENDING", "REJECTED"] } },
+    select: { id: true, kind: true, status: true, notes: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+  const find = (kind: string, status: string) => assets.find((a) => a.kind === kind && a.status === status);
+
+  return (
+    <div className="narrow brand-page">
+      <div className="row-between">
+        <h1>Logo &amp; business card</h1>
+        <Link href={`/store/${store.slug}/card`}>View my business card →</Link>
+      </div>
+      <p className="muted">Your logo shows at the top of your store, on your business card and in the Top sellers list. To keep Kiosk safe, our team checks every logo before it goes live.</p>
+
+      <section className="box stack">
+        <h2>Your logo</h2>
+        <Status live={store.logoUrl} pending={find("LOGO", "PENDING")} rejected={find("LOGO", "REJECTED")} what="logo" kind="LOGO" />
+      </section>
+      <LogoTabs storeName={store.name} storeColor={store.color} />
+
+      <section className="box stack">
+        <h2>Business card</h2>
+        <p className="muted">Kiosk makes a digital business card for you automatically, with your logo, contact and coupon. Share the link or print it. If you already have a printed card, upload a photo of it too.</p>
+        <ActionForm action={updateCardDetails} submit="Save card details" className="form">
+          <div className="row">
+            <label>Phone shown on the card<input name="cardPhone" defaultValue={store.cardPhone ?? ""} placeholder="021 123 4567" /></label>
+            <label>Email shown on the card<input name="cardEmail" type="email" defaultValue={store.cardEmail ?? ""} placeholder="hello@mystore.co.nz" /></label>
+          </div>
+          <small className="muted">Leave empty to keep them private: buyers can always chat with you on Kiosk. Your coupon is set in <Link href="/store/settings">Customise my store</Link>.</small>
+        </ActionForm>
+        <h3>My own business card (optional)</h3>
+        <Status live={store.cardUrl} pending={find("CARD", "PENDING")} rejected={find("CARD", "REJECTED")} what="business card" kind="CARD" />
+        <Uploader kind="CARD" source="UPLOAD" cta="Send my business card for approval" />
+      </section>
+    </div>
+  );
+}

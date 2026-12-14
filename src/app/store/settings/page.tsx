@@ -1,3 +1,4 @@
+import "@/app/brand.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -26,11 +27,15 @@ export default async function StoreSettings() {
         <h1>Customise my store</h1>
         <Link href={`/store/${store.slug}`}>View my store →</Link>
       </div>
+      <Link href="/store/branding" className="box brand-cta">
+        <span className="brand-cta-logo" style={{ background: store.color }}>{store.logoUrl ? <img src={store.logoUrl} alt="" /> : store.name.slice(0, 2).toUpperCase()}</span>
+        <span><strong>Logo &amp; business card</strong><small className="muted">Upload your logo, create one here or in Canva, and get a shareable business card.</small></span>
+        <span aria-hidden="true">→</span>
+      </Link>
       <ActionForm action={updateStore} submit="Save changes">
         <label>Store name<input name="name" defaultValue={store.name} required /></label>
         <label>About you / your business<textarea name="description" rows={4} defaultValue={store.description ?? ""} /></label>
         <div className="row">
-          <label>Logo (image link)<input name="logoUrl" type="url" defaultValue={store.logoUrl ?? ""} /></label>
           <label>Main category
             <select name="segment" defaultValue={store.segment ?? ""}><option value="">None</option>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
           </label>

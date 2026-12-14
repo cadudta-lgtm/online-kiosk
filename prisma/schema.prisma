@@ -73,7 +73,11 @@ model Store {
   slug        String   @unique
   name        String
   description String?
-  logoUrl     String?
+  logoUrl     String?  // só logos APROVADOS pelo admin (ex.: /logo/<id>)
+  cardUrl     String?  // business card próprio (imagem) aprovado pelo admin
+  cardPhone   String?  // contato que aparece no business card digital
+  cardEmail   String?
+  brandAssets BrandAsset[]
   segment     String?  // slug da categoria principal (para o ranking por segmento)
   color       String   @default("#0F3B47") // cor principal (uma das 30 da paleta ou a cor do logo)
   darkText    Boolean  @default(false)     // texto escuro sobre a cor principal
@@ -229,4 +233,29 @@ model Review {
 
   @@unique([dealId, authorId])
   @@index([targetId])
+}
+
+enum BrandKind {
+  LOGO
+  CARD
+}
+
+// Logo ou business card enviado pelo vendedor. Só aparece na loja depois que o admin aprova.
+// "source": UPLOAD (arquivo próprio), EDITOR (criado no Kiosk) ou CANVA (feito no Canva e enviado).
+// A imagem fica guardada no próprio banco (PNG/JPEG/WEBP, já reduzida no navegador) e é servida em /logo/<id>.
+model BrandAsset {
+  id         String             @id @default(cuid())
+  storeId    String
+  store      Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind       BrandKind          @default(LOGO)
+  source     String
+  mime       String
+  data       Bytes
+  status     VerificationStatus @default(PENDING)
+  notes      String?            // motivo da recusa, mostrado ao vendedor
+  createdAt  DateTime           @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([storeId, kind, createdAt])
 }

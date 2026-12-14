@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
@@ -10,7 +11,10 @@ export default async function AdminVerifications() {
   const pending = await db.sellerVerification.findMany({ where: { status: "PENDING" }, include: { user: true }, orderBy: { createdAt: "asc" } });
   return (
     <div className="narrow">
-      <h1>Pending verifications ({pending.length})</h1>
+      <div className="row-between">
+        <h1>Pending verifications ({pending.length})</h1>
+        <Link href="/admin/branding">Logos &amp; cards to approve →</Link>
+      </div>
       {pending.map((v) => (
         <div key={v.id} className="box stack">
           <strong>{v.fullName} <small className="muted">({v.user.email})</small></strong>
