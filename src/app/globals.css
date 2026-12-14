@@ -539,3 +539,16 @@ body { overflow-x: clip; }
 .hero-copy { padding-left: max(28px, calc(50vw - 880px + 28px)); }
 @media (max-width: 1100px) { .stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .stalls { grid-template-columns: none; } }
+
+/* v4.3: ícones de linha fina em círculos pastel (referência do Carlos) */
+.catbar { padding: 12px 24px 10px; }
+.catbar a { font-weight: 500; font-size: 12.5px; color: var(--ink-2); gap: 7px; }
+.cat-ico { width: 52px; height: 52px; border-radius: 50%; color: var(--ink); background: var(--c1); box-shadow: none; }
+.catbar a svg, .catbar a:hover svg { color: var(--ink); width: 24px; height: 24px; }
+.catbar a:hover .cat-ico { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(20,33,61,.35); background: var(--c2); }
+.catbar a:nth-child(6n+1) { --c1: #f1ecff; --c2: #e4dbff; }
+.catbar a:nth-child(6n+2) { --c1: #fdecf3; --c2: #fbdbe8; }
+.catbar a:nth-child(6n+3) { --c1: #fff1e6; --c2: #ffe2cc; }
+.catbar a:nth-child(6n+4) { --c1: #fdf6e3; --c2: #faecc4; }
+.catbar a:nth-child(6n+5) { --c1: #e9f0ff; --c2: #d6e3ff; }
+.catbar a:nth-child(6n+6) { --c1: #e8f7f2; --c2: #d1efe5; }
