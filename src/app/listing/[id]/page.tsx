@@ -22,6 +22,7 @@ import { maskPlate } from "@/lib/vehicles";
 import { getI18n } from "@/lib/i18n/server";
 import { catLabel } from "@/lib/i18n/translate";
 import { ShareListing } from "./ShareListing";
+import { DealSafety } from "@/components/DealSafety";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +89,7 @@ export default async function AdPage({ params, searchParams }: { params: Promise
         )}
         {!isOwner && <SaveButton adId={ad.id} saved={saved} back={`/listing/${ad.id}`} big />}
         <small className="muted">{t("listing.noPayments")} <Link href="/safety">{t("listing.safety")}</Link></small>
+        {!isOwner && <DealSafety />}
         {!isOwner && <Link href={`/report?listing=${ad.id}`} className="muted" style={{ fontSize: 13 }}>{t("listing.report")}</Link>}
       </div>
       {v && <VehicleCheck v={v} signedIn={!!me} adId={ad.id} />}

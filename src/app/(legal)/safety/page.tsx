@@ -12,6 +12,20 @@ export default function SafetyPage() {
         intro={<>Most people on Kiosk are genuine. These simple habits help you avoid the few who are not. Remember: Kiosk does not handle payments, so <strong>Kiosk will never ask you to pay us for an item, and never sends payment links or &ldquo;release your funds&rdquo; emails.</strong></>}
       />
 
+      <p className="legal-note"><strong>Kiosk only connects buyers and sellers.</strong> Kiosk is not part of the deal and is not responsible for the item, the payment or the delivery. Before you close a deal, both sides should follow the checklist below.</p>
+
+      <h2>Before you close the deal: checklist for both sides</h2>
+      <table>
+        <thead><tr><th>Buyer</th><th>Seller</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Never deposit or transfer money</strong> until you have seen the item, checked it and are sure the deal is safe.</td><td>Hand over the item <strong>only when the money is actually in your bank account</strong>. Screenshots are not payment.</td></tr>
+          <tr><td>Check the seller: Verified badge, reviews from confirmed deals, and that the bank account name matches.</td><td>Check the buyer&rsquo;s profile and keep the whole conversation in the Kiosk chat.</td></tr>
+          <tr><td>For vehicles: free vehicle check, PPSR search (money owing) and a test drive.</td><td>Describe faults honestly and give the buyer time to inspect.</td></tr>
+          <tr><td>Agree the price and handover in the chat and create a Kiosk receipt.</td><td>Confirm the receipt only for the deal you actually agreed.</td></tr>
+        </tbody>
+      </table>
+      <p>If anything feels wrong, stop. It is always fine to walk away from a deal.</p>
+
       <h2>Common scams to watch for</h2>
       <ul>
         <li><strong>Fake payment confirmations:</strong> screenshots or emails saying money was sent &ldquo;pending&rdquo; or &ldquo;held by Kiosk&rdquo;. Kiosk never holds money. Only hand over an item once the money is actually in your bank account.</li>

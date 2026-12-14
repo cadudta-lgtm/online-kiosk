@@ -16,7 +16,7 @@ export default function TermsPage() {
       <h2>1. What Kiosk is (and is not)</h2>
       <ul>
         <li>Kiosk is an online classifieds platform for New Zealand. It lets people publish listings for items and services, and lets buyers and sellers talk to each other in Kiosk&rsquo;s built-in chat.</li>
-        <li><strong>Kiosk is not a party to any deal.</strong> The contract for a sale or service is made directly between the buyer and the seller. We are not the seller, an agent, an auctioneer or a broker.</li>
+        <li><strong>Kiosk only acts as an intermediary and is not a party to any deal.</strong> The contract for a sale or service is made directly between the buyer and the seller, and they are responsible for it. We are not the seller, an agent, an auctioneer or a broker, and we are not responsible for any transaction between users.</li>
         <li><strong>Kiosk does not process payments, hold money, ship items or provide escrow.</strong> Buyers and sellers agree price, payment, pick-up or delivery between themselves.</li>
         <li>We do not inspect, own or guarantee the items, services, listings, stores or users on Kiosk. Seller verification checks identity only; it is not an endorsement or a guarantee of quality (see the <Link href="/seller-policy">Seller verification policy</Link>).</li>
       </ul>
@@ -45,6 +45,13 @@ export default function TermsPage() {
         Private sellers (people selling their own things, not in trade) are not covered by the Consumer Guarantees Act, but must still describe items honestly. The law on misrepresentation and the Contract and Commercial Law Act 2017 apply to every sale.
       </p>
       <p>Motor vehicle traders must be registered under the Motor Vehicle Sales Act 2003, show their registration number, and display a Consumer Information Notice for each used vehicle, as required by the Consumer Information Standards (Used Motor Vehicles) Regulations 2008. Under that Act, a person who sells more than 6 vehicles in 12 months is presumed to be a motor vehicle trader, so Kiosk limits private sellers to 6 vehicle listings in any 12 months.</p>
+
+      <h3>Good practice before closing a deal (buyers and sellers)</h3>
+      <ul>
+        <li><strong>Buyers:</strong> never pay, transfer or deposit money until you have seen the item (or confirmed the service), checked that everything is right and are confident the deal is safe. Check the seller&rsquo;s verification badge and reviews, and that the bank account name matches the seller.</li>
+        <li><strong>Sellers:</strong> describe the item honestly, and hand it over only when the payment has actually cleared into your bank account.</li>
+        <li><strong>Both:</strong> agree price, payment and handover in the Kiosk chat, create a Kiosk receipt, meet in a safe public place, and stop and <Link href="/report">report</Link> anything suspicious. See the <Link href="/safety">Safety tips</Link>.</li>
+      </ul>
 
       <h2>5. Chat and messages</h2>
       <ul>
