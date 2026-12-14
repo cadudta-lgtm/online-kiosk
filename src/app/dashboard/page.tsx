@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
 import { sellerMetrics } from "@/lib/ranking";
 import { formatPrice } from "@/lib/format";
+import { answers, assistantDue, dealState, isFinal } from "@/lib/dealCheck";
 import { AMBASSADOR_INVITES, activeDeal, isBoosted, MAX_ACTIVE_BOOSTS } from "@/lib/promo";
 import { AddListingCta } from "@/components/AddListingCta";
 import { MyListingsTable } from "@/components/MyListingsTable";
@@ -15,12 +16,21 @@ import { Lightbulb } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
+const DEAL_LABEL = {
+  PENDING: "waiting for answers",
+  CONFIRMED: "confirmed by both",
+  ADMIN_CONFIRMED: "confirmed by Kiosk",
+  BUYER_VERIFIED: "buyer-confirmed (not in rankings)",
+  DISPUTED: "answers differ: Kiosk team reviewing",
+  VOID: "didn't happen",
+} as const;
+
 export default async function SellerDashboard({ searchParams }: { searchParams: Promise<{ deleted?: string; err?: string }> }) {
   const userId = await currentUserId();
   if (!userId) redirect("/login?next=/dashboard");
   const { deleted, err } = await searchParams;
 
-  const [user, ads, unread, deals, invited, metrics] = await Promise.all([
+  const [user, ads, unread, deals, invited, metrics, openChecks, acceptedConvs] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, include: { store: true, verification: { select: { status: true } } } }),
     db.ad.findMany({
       where: { sellerId: userId },
@@ -31,10 +41,27 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
     db.deal.findMany({ where: { sellerId: userId }, orderBy: { createdAt: "desc" }, take: 5, include: { ad: { select: { title: true } } } }),
     db.user.count({ where: { referredById: userId } }),
     sellerMetrics([userId]),
+    // Kiosk Assistant: recibos em aberto e propostas aceitas que ainda esperam a minha resposta.
+    db.deal.findMany({ where: { sellerId: userId, resolution: null, sellerConfirmedAt: null }, orderBy: { createdAt: "desc" }, take: 20, include: { ad: { select: { title: true } } } }),
+    db.conversation.findMany({
+      where: { sellerId: userId, offers: { some: { status: "ACCEPTED" } } },
+      orderBy: { updatedAt: "desc" },
+      take: 20,
+      include: { ad: { select: { title: true } }, offers: { where: { status: "ACCEPTED" }, orderBy: { respondedAt: "desc" }, take: 1 }, deals: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } } },
+    }),
   ]);
   if (!user) redirect("/login?next=/dashboard");
 
   const m = metrics.get(userId)!;
+  const assistantAsks = [
+    ...openChecks.filter((d) => !isFinal(dealState(d)) && (answers(d).seller ?? "NOT_YET") === "NOT_YET")
+      .map((d) => ({ key: d.id, item: d.ad.title, href: `/receipt/${d.code}#deal-check` })),
+    ...acceptedConvs.filter((c) => {
+      const o = c.offers[0];
+      const at = o?.respondedAt ?? o?.createdAt;
+      return o && assistantDue(at) && !(c.deals[0] && c.deals[0].createdAt > at!);
+    }).map((c) => ({ key: c.id, item: c.ad.title, href: `/messages/${c.id}#deal-check` })),
+  ];
   const tips = await sellerTips(userId, ads, user.store);
   const live = ads.filter((a) => a.status === "ACTIVE");
   const views = ads.reduce((s, a) => s + a.views, 0);
@@ -134,6 +161,13 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
 
         <section id="receipts" className="box dash-card">
           <h2><Receipt size={18} aria-hidden="true" /> Recent receipts</h2>
+          {assistantAsks.length > 0 && (
+            <ul className="dash-list">
+              {assistantAsks.map((a) => (
+                <li key={a.key}><b>🤖 Kiosk Assistant:</b> <span>did your deal for &ldquo;{a.item}&rdquo; happen? <Link href={a.href}>Answer</Link></span></li>
+              ))}
+            </ul>
+          )}
           {deals.length === 0 ? (
             <p className="muted">No receipts yet. When you close a deal in the chat, create a receipt there.</p>
           ) : (
@@ -141,7 +175,7 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
               {deals.map((d) => (
                 <li key={d.id}>
                   <Link href={`/receipt/${d.code}`}>{d.code}</Link>
-                  <span className="muted">{d.ad.title} · {formatPrice(d.amountCents)} · {d.buyerConfirmedAt && d.sellerConfirmedAt ? "confirmed" : "waiting for confirmation"}</span>
+                  <span className="muted">{d.ad.title} · {formatPrice(d.amountCents)} · {DEAL_LABEL[dealState(d)]}</span>
                 </li>
               ))}
             </ul>

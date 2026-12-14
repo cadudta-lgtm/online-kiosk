@@ -16,7 +16,5 @@ export function evidenceHash(messages: { id: string; senderId: string; body: str
   return h.digest("hex");
 }
 
-export function dealStatus(d: { buyerConfirmedAt: Date | null; sellerConfirmedAt: Date | null }) {
-  if (d.buyerConfirmedAt && d.sellerConfirmedAt) return "CONFIRMED" as const;
-  return "PENDING" as const;
-}
+// Estado do recibo (Kiosk Assistant): ver dealCheck.ts.
+export { dealState as dealStatus } from "./dealCheck";

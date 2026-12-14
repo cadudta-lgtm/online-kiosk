@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
 import { formatPrice } from "@/lib/format";
 import { dealStatus } from "@/lib/deals";
+import { answers, assistantDue, canReview, isFinal } from "@/lib/dealCheck";
 import { AdGrid, withStore } from "@/components/AdCard";
 import { StarMeter } from "@/components/Stars";
 import { getI18n } from "@/lib/i18n/server";
@@ -43,6 +44,7 @@ export default async function BuyerDashboard() {
         seller: { select: { name: true, store: { select: { name: true } } } },
         messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true } },
         offers: { orderBy: { createdAt: "desc" }, take: 1 },
+        deals: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
         _count: { select: { messages: { where: { readAt: null, senderId: { not: me } } } } },
       },
     }),
@@ -57,10 +59,16 @@ export default async function BuyerDashboard() {
     }),
   ]);
 
-  const confirmed = deals.filter((d) => dealStatus(d) === "CONFIRMED");
-  const toConfirm = deals.filter((d) => !d.buyerConfirmedAt);
-  const waitingSeller = deals.filter((d) => d.buyerConfirmedAt && !d.sellerConfirmedAt);
-  const toReview = confirmed.filter((d) => d.reviews.length === 0);
+  const confirmed = deals.filter((d) => dealStatus(d) === "CONFIRMED" || dealStatus(d) === "ADMIN_CONFIRMED");
+  // Kiosk Assistant: recibos em aberto em que eu ainda não disse "Sim"/"Não".
+  const toConfirm = deals.filter((d) => !isFinal(dealStatus(d)) && dealStatus(d) !== "BUYER_VERIFIED" && (answers(d).buyer ?? "NOT_YET") === "NOT_YET");
+  const waitingSeller = deals.filter((d) => dealStatus(d) === "PENDING" && answers(d).buyer === "YES");
+  const toReview = deals.filter((d) => canReview(d, me) && d.reviews.length === 0);
+  // Proposta aceita há alguns dias e ainda sem recibo: o assistente pergunta se aconteceu.
+  const toCheck = convs.filter((c) => {
+    const o = c.offers[0];
+    return o?.status === "ACCEPTED" && assistantDue(o.respondedAt ?? o.createdAt) && !(c.deals[0] && c.deals[0].createdAt > (o.respondedAt ?? o.createdAt));
+  });
   const offersToAnswer = convs.filter((c) => c.offers[0]?.status === "PENDING" && c.offers[0].fromId !== me);
   const spent = confirmed.reduce((s, d) => s + d.amountCents, 0);
   const sellerName = (s: { name: string; store: { name: string } | null }) => s.store?.name ?? s.name.split(" ")[0];
@@ -70,13 +78,14 @@ export default async function BuyerDashboard() {
     { icon: ShoppingBag, label: t("buyer.stat.purchases"), value: `${confirmed.length}`, sub: confirmed.length ? formatPrice(spent) : undefined, href: "#purchases" },
     { icon: MessageCircle, label: t("buyer.stat.unread"), value: `${unread}`, href: "#chats", hot: unread > 0 },
     { icon: HandCoins, label: t("buyer.stat.offers"), value: `${offersToAnswer.length}`, href: "#chats", hot: offersToAnswer.length > 0 },
-    { icon: Receipt, label: t("buyer.stat.toConfirm"), value: `${toConfirm.length}`, href: "#todo", hot: toConfirm.length > 0 },
+    { icon: Receipt, label: t("buyer.stat.toConfirm"), value: `${toConfirm.length + toCheck.length}`, href: "#todo", hot: toConfirm.length + toCheck.length > 0 },
     { icon: Star, label: t("buyer.stat.toReview"), value: `${toReview.length}`, href: "#reviews", hot: toReview.length > 0 },
     { icon: Heart, label: t("buyer.stat.saved"), value: `${favCount}`, href: "#saved" },
   ];
 
   const todo = [
-    ...toConfirm.map((d) => ({ key: `c${d.id}`, icon: Receipt, text: t("buyer.todo.confirm", { item: d.ad.title }), href: `/receipt/${d.code}`, cta: t("buyer.todo.confirmCta") })),
+    ...toCheck.map((c) => ({ key: `k${c.id}`, icon: Receipt, text: t("dc.todo", { item: c.ad.title }), href: `/messages/${c.id}#deal-check`, cta: t("dc.todoCta") })),
+    ...toConfirm.map((d) => ({ key: `c${d.id}`, icon: Receipt, text: t("dc.todo", { item: d.ad.title }), href: `/receipt/${d.code}#deal-check`, cta: t("dc.todoCta") })),
     ...offersToAnswer.map((c) => ({ key: `o${c.id}`, icon: HandCoins, text: t("buyer.todo.offer", { seller: sellerName(c.seller), amount: formatPrice(c.offers[0].amountCents) }), href: `/messages/${c.id}`, cta: t("buyer.todo.offerCta") })),
     ...toReview.map((d) => ({ key: `r${d.id}`, icon: Star, text: t("buyer.todo.review", { seller: sellerName(d.seller), item: d.ad.title }), href: `/receipt/${d.code}`, cta: t("buyer.todo.reviewCta") })),
   ];
@@ -144,7 +153,8 @@ export default async function BuyerDashboard() {
               </thead>
               <tbody>
                 {deals.map((d) => {
-                  const ok = dealStatus(d) === "CONFIRMED";
+                  const st = dealStatus(d);
+                  const ok = st === "CONFIRMED" || st === "ADMIN_CONFIRMED";
                   const r = d.reviews[0];
                   return (
                     <tr key={d.id}>
@@ -160,13 +170,14 @@ export default async function BuyerDashboard() {
                       <td>
                         <Link href={`/receipt/${d.code}`} className="code">{d.code}</Link>
                         <small className={ok ? "ok-text" : "muted"}>
-                          {ok ? <><CheckCircle2 size={13} aria-hidden="true" /> {t("buyer.history.confirmed")}</>
-                            : !d.buyerConfirmedAt ? t("buyer.history.needYou") : t("buyer.history.needSeller")}
+                          {ok ? <><CheckCircle2 size={13} aria-hidden="true" /> {t(`dc.badge.${st}`)}</>
+                            : st !== "PENDING" ? t(`dc.badge.${st}`)
+                            : answers(d).buyer !== "YES" ? t("buyer.history.needYou") : t("buyer.history.needSeller")}
                         </small>
                       </td>
                       <td>
                         {r && !r.removedAt ? <StarMeter value={r.rating} size={14} label={false} />
-                          : ok ? <Link href={`/receipt/${d.code}`}>{t("buyer.history.write")}</Link>
+                          : canReview(d, me) ? <Link href={`/receipt/${d.code}`}>{t("buyer.history.write")}</Link>
                           : <span className="muted">—</span>}
                       </td>
                     </tr>

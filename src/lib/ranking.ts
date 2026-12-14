@@ -31,7 +31,8 @@ export async function sellerMetrics(userIds: string[]): Promise<Map<string, Sell
 export async function topSellers(segment?: string, take = 8) {
   const rated = await db.review.groupBy({
     by: ["targetId"],
-    where: { forSeller: true, removedAt: null },
+    // Ranking: só avaliações de negócios confirmados pelos dois lados (ou pela equipe do Kiosk).
+    where: { forSeller: true, removedAt: null, verifiedBy: { not: "BUYER_CHAT" } },
     _avg: { rating: true },
     _count: true,
     having: { rating: { _avg: { gte: 4.8 } } },

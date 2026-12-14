@@ -142,7 +142,9 @@ export async function CustomerReviews({ sellerId, basePath, searchParams = {}, p
                   {r.author.city ? t("reviews.reviewedIn", { city: r.author.city, date: dateNZ(r.createdAt) }) : t("reviews.reviewedOn", { date: dateNZ(r.createdAt) })}{r.editedAt ? ` · ${t("reviews.edited")}` : ""}
                 </small>
                 <small className="cr-meta">
-                  <span className="cr-verified">{t("reviews.verified")}</span>
+                  <span className={`cr-verified${r.verifiedBy === "BUYER_CHAT" ? " cr-buyer-only" : ""}`} title={r.verifiedBy === "BUYER_CHAT" ? t("dc.state.BUYER_VERIFIED") : undefined}>
+                    {r.verifiedBy === "BUYER_CHAT" ? t("reviews.buyerVerified") : r.verifiedBy === "ADMIN" ? t("reviews.adminVerified") : t("reviews.verified")}
+                  </span>
                   <span className="muted">· <Link href={`/listing/${r.ad.id}`}>{r.ad.title}</Link> · {t("reviews.receipt")} <Link href={`/receipt/${r.deal.code}`}>{r.deal.code}</Link></span>
                 </small>
                 {r.comment && <p className="cr-text">{r.comment}</p>}

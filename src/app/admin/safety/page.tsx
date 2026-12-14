@@ -6,6 +6,10 @@ import { chatReasonLabel, flagLabel } from "@/lib/chatSafety";
 import { dismissAlert, dismissReport, unblockUser } from "@/lib/safetyActions";
 import { BlockForm } from "./BlockForm";
 import { AdminNav } from "../AdminNav";
+import { formatPrice } from "@/lib/format";
+import { REFUSAL_ALERT, REFUSAL_WINDOW_DAYS, answers, dealState } from "@/lib/dealCheck";
+import { reopenDealCheck, resolveDealCheck } from "@/lib/dealCheckActions";
+import "@/components/DealCheck.css";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +53,40 @@ export default async function AdminSafety({ searchParams }: { searchParams: Prom
     }),
     db.user.findMany({ where: { blockedAt: { not: null } }, select: { id: true, name: true, email: true, blockedAt: true, blockedReason: true }, orderBy: { blockedAt: "desc" } }),
   ]);
+
+  // Kiosk Assistant: recibos com respostas diferentes (um disse Sim, o outro Não) e decisões recentes.
+  const dealInclude = {
+    ad: { select: { id: true, title: true } },
+    buyer: { select: { name: true, email: true } },
+    seller: { select: { name: true, email: true, store: { select: { name: true } } } },
+  } as const;
+  const [maybeDisputes, decided, refusalRows] = await Promise.all([
+    db.deal.findMany({
+      where: { resolution: null, OR: [{ buyerAnswer: "NO" }, { sellerAnswer: "NO" }] },
+      include: dealInclude,
+      orderBy: { createdAt: "asc" },
+      take: 200,
+    }),
+    db.deal.findMany({ where: { resolution: { not: null } }, include: dealInclude, orderBy: { resolvedAt: "desc" }, take: 10 }),
+    // Vendedores que recusam recibos: comprador disse Sim e o vendedor disse Não ou ficou em silêncio 7 dias.
+    db.deal.findMany({
+      where: { createdAt: { gte: new Date(now - REFUSAL_WINDOW_DAYS * day) }, buyerConfirmedAt: { not: null }, sellerConfirmedAt: null },
+      select: { sellerId: true, buyerConfirmedAt: true, sellerConfirmedAt: true, buyerAnswer: true, sellerAnswer: true, buyerAnsweredAt: true, offerId: true, resolution: true, seller: { select: { name: true, email: true, store: { select: { name: true } } } } },
+    }),
+  ]);
+  const disputes = maybeDisputes.filter((d) => dealState(d) === "DISPUTED");
+  const refusers = [...refusalRows
+    .filter((d) => { const st = dealState(d); return st === "DISPUTED" || st === "BUYER_VERIFIED"; })
+    .reduce((m, d) => {
+      const r = m.get(d.sellerId) ?? { seller: d.seller, no: 0, silent: 0 };
+      if (answers(d).seller === "NO") r.no++; else r.silent++;
+      return m.set(d.sellerId, r);
+    }, new Map<string, { seller: (typeof refusalRows)[number]["seller"]; no: number; silent: number }>())]
+    .map(([id, r]) => ({ id, ...r, total: r.no + r.silent }))
+    .filter((r) => r.total >= REFUSAL_ALERT)
+    .sort((a, b) => b.total - a.total);
+  const sideText = (a: string | null, amount: number | null, note: string | null) =>
+    `${a === "YES" ? "Yes, it happened" : a === "NO" ? "No, it didn't happen" : a === "NOT_YET" ? "Not yet" : "No answer"}${a === "YES" && amount ? ` · ${formatPrice(amount)}` : ""}${note ? ` · “${note}”` : ""}`;
   const blockedIds = new Set(blocked.map((b) => b.id));
 
   const stats = [
@@ -58,6 +96,7 @@ export default async function AdminSafety({ searchParams }: { searchParams: Prom
     { label: "Scam alerts", value: alerts.length, hint: "Messages flagged automatically" },
     { label: "Blocked accounts", value: blocked.length, hint: "Can't log in or send messages" },
     { label: "Conversations", value: convs, hint: `${n(msgs7)} messages in the last 7 days` },
+    { label: "Receipt disputes", value: disputes.length, hint: `${refusers.length} seller(s) often refuse receipts` },
   ];
 
   return (
@@ -108,6 +147,64 @@ export default async function AdminSafety({ searchParams }: { searchParams: Prom
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="adm-section" aria-labelledby="sf-deals-title" id="sf-deals">
+        <h2 id="sf-deals-title">Receipt disputes ({disputes.length})</h2>
+        <p className="muted">The Kiosk Assistant asks the buyer and seller separately whether the deal happened, and each sees the other&apos;s answer. Here one said yes and the other said no. Read the chat, then decide. &ldquo;It didn&apos;t happen&rdquo; voids the receipt and takes down any review made from it.</p>
+        {error === "dealnote" && <p className="error" role="alert">Write a short reason for your decision.</p>}
+        {disputes.length === 0 && <p className="muted">No disputes. 🎉</p>}
+        <div className="sf-list">
+          {disputes.map((d) => (
+            <article key={d.id} className="adm-panel sf-item">
+              <div className="row-between">
+                <strong>{d.ad.title} · {formatPrice(d.amountCents)}</strong>
+                <Link href={`/receipt/${d.code}`} target="_blank" className="muted">{d.code}</Link>
+              </div>
+              <div className="dc-case-answers">
+                <div><small className="muted">Buyer · {d.buyer.name} ({d.buyer.email})</small><br /><b>{sideText(answers(d).buyer, d.buyerAmountCents, d.buyerNote)}</b></div>
+                <div><small className="muted">Seller · {d.seller.store?.name ?? d.seller.name} ({d.seller.email})</small><br /><b>{sideText(answers(d).seller, d.sellerAmountCents, d.sellerNote)}</b></div>
+              </div>
+              <div className="sf-actions">
+                <Link href={`/admin/safety/${d.conversationId}`} className="btn-line">Read conversation</Link>
+              </div>
+              <form action={resolveDealCheck.bind(null, d.id)} className="dc-resolve">
+                <input name="note" required maxLength={500} placeholder="Reason (shown to both people)" />
+                <button name="decision" value="HAPPENED" className="btn-accent">It happened</button>
+                <button name="decision" value="DID_NOT_HAPPEN" className="btn-line">It didn&apos;t happen</button>
+              </form>
+            </article>
+          ))}
+        </div>
+        {refusers.length > 0 && (
+          <>
+            <h3>Sellers who often refuse receipts</h3>
+            <p className="muted">{REFUSAL_ALERT} or more deals in the last {REFUSAL_WINDOW_DAYS} days where the buyer said yes and the seller said no or never answered.</p>
+            <div className="adm-table-wrap">
+              <table className="adm-table">
+                <thead><tr><th>Seller</th><th>Said no</th><th>Didn&apos;t answer</th><th>Total</th></tr></thead>
+                <tbody>
+                  {refusers.map((r) => (
+                    <tr key={r.id}><td><b>{r.seller.store?.name ?? r.seller.name}</b><small className="muted adm-hint">{r.seller.email}</small></td><td>{r.no}</td><td>{r.silent}</td><td><b>{r.total}</b></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        {decided.length > 0 && (
+          <details>
+            <summary>Recent decisions ({decided.length})</summary>
+            <ul className="dash-list">
+              {decided.map((d) => (
+                <li key={d.id} className="row-between">
+                  <span><Link href={`/receipt/${d.code}`} target="_blank">{d.code}</Link> · {d.ad.title} · <b>{d.resolution === "HAPPENED" ? "It happened" : "It didn't happen"}</b> · <span className="muted">{d.resolutionNote}</span></span>
+                  <form action={reopenDealCheck.bind(null, d.id)}><button className="btn-line sf-small">Reopen</button></form>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       <section className="adm-section" aria-labelledby="sf-alerts">

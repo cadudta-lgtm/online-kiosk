@@ -29,7 +29,7 @@ const SECTIONS = [
   { icon: MessageCircle, title: "Replies", tips: [
     "Reply quickly, ideally within an hour. Fast replies close more deals.",
     "Keep the conversation in the Kiosk chat. It protects you and is needed for receipts and reviews.",
-    "After the deal, create a receipt in the chat and ask the buyer to confirm it. Confirmed deals earn reviews and push you up the rankings.",
+    "After the deal, answer the Kiosk Assistant in the chat (\"Did the deal happen?\"). When the buyer confirms too, the deal earns reviews and pushes you up the rankings.",
   ] },
   { icon: Rocket, title: "Kiosk tools", tips: [
     "Boost: your listing shows first in search and in Featured picks for 7 days (free during launch).",

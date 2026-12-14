@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { canReview } from "@/lib/dealCheck";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
 import { FOLDER, MAX_UPLOAD_BYTES, photoUrl, saveFile, sniffImage, type UploadKind } from "@/lib/storage";
@@ -26,11 +27,13 @@ export async function POST(req: Request) {
 
   if (kind === "review") {
     // Só quem tem um negócio confirmado pelos dois lados pode avaliar (e, portanto, mandar fotos).
-    const deal = await db.deal.findFirst({
-      where: { OR: [{ buyerId: userId }, { sellerId: userId }], buyerConfirmedAt: { not: null }, sellerConfirmedAt: { not: null } },
-      select: { id: true },
+    // (Kiosk Assistant: também vale o recibo confirmado só pelo comprador, depois de 7 dias sem resposta do vendedor, ou pelo admin.)
+    const deals = await db.deal.findMany({
+      where: { AND: [{ OR: [{ buyerId: userId }, { sellerId: userId }] }, { OR: [{ buyerConfirmedAt: { not: null } }, { resolution: "HAPPENED" }] }] },
+      orderBy: { createdAt: "desc" },
+      take: 50,
     });
-    if (!deal) return NextResponse.json({ error: "You can add photos once you have a confirmed deal to review." }, { status: 403 });
+    if (!deals.some((d) => canReview(d, userId))) return NextResponse.json({ error: "You can add photos once you have a confirmed deal to review." }, { status: 403 });
   }
 
   const data = new Uint8Array(await file.arrayBuffer());
