@@ -1,0 +1,55 @@
+/* Painel do comprador (/buying) e caixa de propostas no chat */
+.buyer-onsite { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: 14px; background: #e6f7f3; color: var(--ink); }
+.buyer-onsite svg { color: var(--forest); flex: none; margin-top: 2px; }
+.buyer-onsite div { display: flex; flex-direction: column; gap: 2px; }
+.buyer-todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.buyer-todo li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.buyer-todo li > svg { color: var(--awning); flex: none; }
+.buyer-todo li > span { flex: 1; }
+.buyer-todo .btn-accent { padding: 8px 16px; font-size: 14px; }
+.buyer-dash .table-wrap { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
+.buyer-table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 720px; }
+.buyer-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #667); padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.buyer-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.buyer-table tr:last-child td { border-bottom: 0; }
+.buyer-table td small { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.buyer-item { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; }
+.buyer-item img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; flex: none; }
+.buyer-chats li { flex-direction: column; gap: 2px !important; }
+.buyer-last { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buyer-safety ul { margin: 0 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.buyer-warn { display: flex; gap: 8px; align-items: flex-start; background: #fff4e5; padding: 10px 12px; border-radius: 10px; }
+.buyer-warn svg { color: #c05621; flex: none; margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line-2, #ddd); font-size: 13.5px; color: var(--ink); text-decoration: none; }
+.chip:hover { background: var(--ink); color: #fff; }
+
+.offer-panel h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 18px; }
+.offer-list { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
+.offer > div:first-child { flex: 1; min-width: 200px; }
+.offer.st-pending { border-color: var(--awning); background: #fff7f2; }
+.offer.st-accepted { border-color: var(--forest); background: #e6f7f3; }
+.offer.st-declined, .offer.st-withdrawn { opacity: .65; }
+.offer-status { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.offer-note { margin: 4px 0 0; font-size: 14px; }
+.offer-actions { display: flex; gap: 8px; }
+.offer-actions .btn-accent, .offer-actions .btn-line { padding: 8px 16px; font-size: 14px; }
+.offer-panel details summary { cursor: pointer; margin: 6px 0; }
+.offer-handover { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.offer-handover legend { font-weight: 600; margin-bottom: 6px; }
+.offer-handover .radio { display: flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 500; }
+.offer-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .offer-form .row { grid-template-columns: 1fr; } .buyer-todo li { flex-wrap: wrap; } }
+.buyer-links { display: flex; gap: 18px; flex-wrap: wrap; margin: 0; }
+.buyer-clear { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--awning); cursor: pointer; text-align: left; margin-top: 6px; }
+.buyer-clear:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .buyer-table { min-width: 0; }
+  .buyer-table thead { display: none; }
+  .buyer-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .buyer-table tr:last-child { border-bottom: 0; }
+  .buyer-table td { padding: 0; border: 0; }
+  .buyer-table td:first-child { grid-column: 1 / -1; }
+  .buyer-table td:nth-child(4) { display: none; }
+}

@@ -347,4 +347,5 @@ export const es: Partial<Record<MessageKey, string>> = {
   "safe.seller3": "Describe el artículo con honestidad y deja todo lo acordado en el chat de Kiosk.",
   "safe.both": "Ambas partes: mantengan la conversación en Kiosk, creen un recibo al llegar a un acuerdo y, si algo parece raro, deténganse y denúncienlo.",
   "safe.more": "Todos los consejos de seguridad →",
+  "account.buyer": "Panel del comprador",
 };

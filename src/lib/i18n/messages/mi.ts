@@ -72,4 +72,5 @@ export const mi: Partial<Record<MessageKey, string>> = {
   "msg.title": "Ngā karere",
   "chat.send": "Tukua",
   "login.title": "Takiuru ki Kiosk",
+  "account.buyer": "Papatohu kaihoko",
 };
