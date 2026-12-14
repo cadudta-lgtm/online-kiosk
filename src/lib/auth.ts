@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import type { Provider } from "next-auth/providers";
+import { cookies } from "next/headers";
 import { db } from "./db";
 
 // Login oficial: Google. Configure AUTH_GOOGLE_ID e AUTH_GOOGLE_SECRET no .env.
@@ -32,10 +33,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Primeiro login: cria ou atualiza o usuário no banco e guarda o id dele no token.
       if (user?.email) {
         const email = user.email.toLowerCase();
+        const exists = await db.user.findUnique({ where: { email }, select: { id: true } });
+        // Conta nova vinda de um link de convite (/r/CODIGO): guarda quem convidou.
+        let referredById: string | undefined;
+        if (!exists) {
+          try {
+            const ref = (await cookies()).get("kiosk_ref")?.value;
+            if (ref) referredById = (await db.user.findUnique({ where: { referralCode: ref }, select: { id: true } }))?.id;
+          } catch { /* fora de uma requisição: ignora */ }
+        }
         const dbUser = await db.user.upsert({
           where: { email },
           update: { image: user.image ?? undefined },
-          create: { email, name: user.name ?? profile?.name ?? email.split("@")[0], image: user.image },
+          create: { email, name: user.name ?? profile?.name ?? email.split("@")[0], image: user.image, referredById },
         });
         token.sub = dbUser.id;
       }

@@ -5,16 +5,19 @@ import { formatPrice } from "@/lib/format";
 import { AdCard, AdGrid, withStore } from "@/components/AdCard";
 import { topSellers } from "@/lib/ranking";
 import { SPONSORED } from "@/lib/sponsored";
+import { savedIds } from "@/lib/saved";
+import { Countdown } from "@/components/Countdown";
 
 export const dynamic = "force-dynamic";
 
 const SEGMENTS = ["services", "electronics", "home", "sports", "women"];
-const TILE_COLOURS = ["#E2492F", "#F2B441", "#1F5B3F", "#E8D9C0", "#2B2620", "#C9806A", "#7FA38A", "#F0C9B5"];
+const TILE_COLOURS = ["#FF5A1F", "#FFC83D", "#00B3A4", "#FF2E63", "#2D6BFF", "#7B2FF7", "#FFE3D3", "#C9F2EC"];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ seg?: string }> }) {
   const { seg } = await searchParams;
   const segment = SEGMENTS.includes(seg ?? "") ? seg : undefined;
-  const [ads, featured, tops, adCount, sellerCount] = await Promise.all([
+  const now = new Date();
+  const [ads, featured, tops, adCount, sellerCount, flash, boosted, coupons, saved] = await Promise.all([
     db.ad.findMany({ where: { status: "ACTIVE" }, include: withStore, orderBy: { createdAt: "desc" }, take: 36 }),
     Promise.all(
       FEATURED.map(async (f) => ({
@@ -25,7 +28,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
     topSellers(segment),
     db.ad.count({ where: { status: "ACTIVE" } }),
     db.sellerVerification.count({ where: { status: "APPROVED" } }),
+    db.ad.findMany({ where: { status: "ACTIVE", dealEndsAt: { gt: now }, dealPriceCents: { not: null } }, include: withStore, orderBy: { dealEndsAt: "asc" }, take: 12 }),
+    db.ad.findMany({ where: { status: "ACTIVE", boostedUntil: { gt: now } }, include: withStore, orderBy: { boostedUntil: "desc" }, take: 12 }),
+    db.store.findMany({ where: { couponCode: { not: null } }, orderBy: { updatedAt: "desc" }, take: 6 }),
+    savedIds(),
   ]);
+  const firstFlashEnd = flash[0]?.dealEndsAt;
 
   // Mosaico vivo: fotos reais dos anúncios; completa com blocos de cor se houver poucas.
   const photos = ads.flatMap((a) => a.images.slice(0, 2));
@@ -67,6 +75,46 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         </div>
       </section>
 
+      {/* Faixa de confiança */}
+      <ul className="perks" aria-label="Why Kiosk">
+        <li><b>$0</b> to list and chat</li>
+        <li><b>✓</b> ID-verified sellers</li>
+        <li><b>KSK</b> anti-fraud receipts</li>
+        <li><b>★</b> reviews only from real deals</li>
+      </ul>
+
+      {/* Ofertas relâmpago com contagem regressiva */}
+      {flash.length > 0 && (
+        <section className="block flash">
+          <div className="section-head">
+            <div>
+              <span className="kicker">⚡ Limited time</span>
+              <h2>Flash deals</h2>
+            </div>
+            {firstFlashEnd && <Countdown until={firstFlashEnd.toISOString()} label="Next deal ends in" />}
+          </div>
+          <div className="rail" tabIndex={0} aria-label="Flash deals">
+            {flash.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved.has(ad.id)} countdown />)}
+          </div>
+        </section>
+      )}
+
+      {/* Anúncios impulsionados */}
+      {boosted.length > 0 && (
+        <section className="block featured">
+          <div className="section-head">
+            <div>
+              <span className="kicker">★ Boosted by sellers</span>
+              <h2>Featured picks</h2>
+            </div>
+            <Link href="/sell" className="see-more">Get your listing here <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className="rail" tabIndex={0} aria-label="Featured listings">
+            {boosted.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved.has(ad.id)} />)}
+          </div>
+        </section>
+      )}
+
       {/* 2. Ofertas do dia */}
       <section className="block">
         <div className="section-head">
@@ -78,7 +126,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         </div>
         {deals.length === 0 ? <p className="muted">No listings yet. <Link href="/sell">Be the first to sell.</Link></p> : (
           <div className="rail" tabIndex={0} aria-label="Today's deals">
-            {deals.map((ad) => <AdCard key={ad.id} ad={ad} />)}
+            {deals.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved.has(ad.id)} />)}
           </div>
         )}
       </section>
@@ -120,6 +168,28 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           {SPONSORED.image ? <img src={SPONSORED.image} alt="" /> : <span className="sponsored-mark">Your<br />brand<br />here.</span>}
         </div>
       </section>
+
+      {/* Cupons das lojas */}
+      {coupons.length > 0 && (
+        <section className="block">
+          <div className="section-head">
+            <div>
+              <span className="kicker">Save more</span>
+              <h2>Coupons from local shops</h2>
+              <p className="muted">Mention the code in the chat to get the discount.</p>
+            </div>
+          </div>
+          <div className="coupons">
+            {coupons.map((c) => (
+              <Link key={c.id} href={`/store/${c.slug}`} className="coupon" style={{ "--store": c.color } as React.CSSProperties}>
+                <span className="coupon-store">{c.name}</span>
+                <strong>{c.couponText}</strong>
+                <span className="coupon-code">{c.couponCode}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 5. Pódio dos mais bem avaliados */}
       <section className="block tops">
@@ -207,7 +277,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           </div>
           <Link href="/search" className="see-more">View all <span aria-hidden="true">→</span></Link>
         </div>
-        <AdGrid ads={ads.slice(12).length ? ads.slice(12) : ads} />
+        <AdGrid ads={ads.slice(12).length ? ads.slice(12) : ads} saved={saved} />
+      </section>
+
+      {/* Ferramentas para vendedores */}
+      <section className="block tools">
+        <div className="section-head">
+          <div>
+            <span className="kicker">For sellers</span>
+            <h2>Tools that sell for you</h2>
+            <p className="muted">Free while Kiosk launches. Use them from any of your listings.</p>
+          </div>
+        </div>
+        <div className="tool-grid">
+          <div className="tool t-orange"><span className="tool-ico">★</span><h3>Boost a listing</h3><p>Show up first in search and in Featured picks for 7 days.</p></div>
+          <div className="tool t-pink"><span className="tool-ico">⚡</span><h3>Flash deals</h3><p>Drop the price for 24 to 72 hours with a live countdown on the home page.</p></div>
+          <div className="tool t-teal"><span className="tool-ico">%</span><h3>Store coupons</h3><p>Create a code like SAVE10. It shows on your store, your listings and here.</p></div>
+          <div className="tool t-blue"><span className="tool-ico">♥</span><h3>Saved by buyers</h3><p>Buyers save what they like and come back. Your store page does the rest.</p></div>
+          <div className="tool t-yellow"><span className="tool-ico">→</span><h3>Invite and earn a badge</h3><p>Bring 3 friends to Kiosk and get the Kiosk Ambassador badge.</p><Link href="/invite" className="btn-text">Get my invite link →</Link></div>
+        </div>
       </section>
 
       {/* 8. Fechamento: vender */}

@@ -19,6 +19,12 @@ model User {
   city      String?
   createdAt DateTime @default(now())
 
+  // Programa de indicação: cada pessoa tem um código; quem entrou pelo link guarda quem indicou.
+  referralCode String? @unique
+  referredById String?
+  referredBy   User?   @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals    User[]  @relation("Referrals")
+
   store        Store?
   verification SellerVerification?
   ads          Ad[]
@@ -84,6 +90,8 @@ model Store {
   tiktok      String?
   youtube     String?
   linkedin    String?
+  couponCode  String?  // cupom da loja (ex.: SAVE10), mencionado no chat
+  couponText  String?  // o que o cupom dá (ex.: 10% off any order over $50)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -121,6 +129,9 @@ model Ad {
   status      AdStatus   @default(ACTIVE)
   city        String
   images      String[]   // mínimo 6 (regra na criação do anúncio)
+  boostedUntil   DateTime? // impulsionado: aparece primeiro e em "Featured" até esta data
+  dealPriceCents Int?      // oferta relâmpago: preço com desconto
+  dealEndsAt     DateTime? // fim da oferta relâmpago (máx. 72h)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -136,6 +147,8 @@ model Ad {
 
   @@index([categoryId, status, createdAt])
   @@index([sellerId])
+  @@index([boostedUntil])
+  @@index([dealEndsAt])
 }
 
 model Favorite {

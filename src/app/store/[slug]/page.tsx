@@ -5,6 +5,7 @@ import { currentUserId } from "@/lib/auth";
 import { sellerMetrics } from "@/lib/ranking";
 import { externalUrl, formatPrice } from "@/lib/format";
 import { CATEGORIES } from "@/lib/categories";
+import { AMBASSADOR_INVITES } from "@/lib/promo";
 import { Stars, VerifiedBadge } from "@/components/Stars";
 import { ReviewList } from "@/components/ReviewList";
 
@@ -18,9 +19,10 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   const store = await db.store.findUnique({ where: { slug }, include: { user: { include: { verification: true } } } });
   if (!store) notFound();
   const me = await currentUserId();
-  const [ads, metrics] = await Promise.all([
+  const [ads, metrics, invited] = await Promise.all([
     db.ad.findMany({ where: { sellerId: store.userId, status: "ACTIVE" }, orderBy: { createdAt: "desc" } }),
     sellerMetrics([store.userId]),
+    db.user.count({ where: { referredById: store.userId } }),
   ]);
   const m = metrics.get(store.userId)!;
   const services = ads.filter((a) => a.kind === "SERVICE");
@@ -37,7 +39,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         <div className="store-logo">{store.logoUrl ? <img src={store.logoUrl} alt={`${store.name} logo`} /> : store.name.slice(0, 2).toUpperCase()}</div>
         <div className="store-info">
           <span className="store-meta">
-            {store.user.verification?.status === "APPROVED" && "✓ Verified · "}{segment ?? "Store"}{store.user.city ? ` · ${store.user.city}` : ""}
+            {store.user.verification?.status === "APPROVED" && "✓ Verified · "}{segment ?? "Store"}{store.user.city ? ` · ${store.user.city}` : ""}{invited >= AMBASSADOR_INVITES ? " · 🏅 Kiosk Ambassador" : ""}
           </span>
           <h1>{store.name}</h1>
           {store.description && <p>{store.description}</p>}
@@ -57,6 +59,15 @@ export default async function StorePage({ params, searchParams }: { params: Prom
           {store.website && <a href={externalUrl(store.website)!} target="_blank" rel="noopener noreferrer" className="store-btn-outline">Official website</a>}
         </div>
       </section>
+
+      {store.couponCode && (
+        <div className="coupon-banner">
+          <span className="coupon-store">Store coupon</span>
+          <strong>{store.couponText}</strong>
+          <span className="coupon-code">{store.couponCode}</span>
+          <small>Mention the code when you chat with {store.name}.</small>
+        </div>
+      )}
 
       <nav className="socials" aria-label="Social media">
         {SOCIALS.filter(([k]) => store[k]).map(([k, label]) => (

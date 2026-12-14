@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
+import { activeDeal, isBoosted, isNew } from "@/lib/promo";
+import { toggleFavorite } from "@/lib/actions";
+import { Countdown } from "./Countdown";
 
 export type CardAd = {
   id: string; kind?: "PRODUCT" | "SERVICE"; title: string; priceCents: number; city: string; images: string[];
+  createdAt?: Date; boostedUntil?: Date | null; dealPriceCents?: number | null; dealEndsAt?: Date | null;
   seller?: { store: { slug: string } | null };
 };
 
@@ -12,28 +16,59 @@ export function adHref(ad: CardAd) {
   return `/listing/${ad.id}`;
 }
 
-export function AdCard({ ad }: { ad: CardAd }) {
+const heart = (filled: boolean) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 20s-7.5-4.6-9.3-9.2C1.4 7.4 3.6 4 7 4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 15.4 12 20 12 20z" />
+  </svg>
+);
+
+/** Coração de favoritos (funciona em qualquer página; sem login, leva para entrar). */
+export function SaveButton({ adId, saved, back, big = false }: { adId: string; saved: boolean; back: string; big?: boolean }) {
   return (
-    <Link href={adHref(ad)} className="card">
-      <div className="card-img">
-        {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}
-        {ad.kind === "SERVICE" && <span className="tag">Service</span>}
-        <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{formatPrice(ad.priceCents)}</span>
-      </div>
-      <div className="card-body">
-        <span className="card-title">{ad.title}</span>
-        <small className="card-city">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-          {ad.city}
-        </small>
-      </div>
-    </Link>
+    <form action={toggleFavorite.bind(null, adId, back)} className={big ? "save-form save-big" : "save-form"}>
+      <button className={saved ? "save on" : "save"} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save listing"}>
+        {heart(saved)}{big && <span>{saved ? "Saved" : "Save"}</span>}
+      </button>
+    </form>
   );
 }
 
-export function AdGrid({ ads, className = "grid" }: { ads: CardAd[]; className?: string }) {
+export function AdCard({ ad, saved = false, back = "/", countdown = false }: { ad: CardAd; saved?: boolean; back?: string; countdown?: boolean }) {
+  const deal = activeDeal(ad);
+  const boosted = isBoosted(ad);
+  return (
+    <div className="card">
+      <Link href={adHref(ad)} className="card-link">
+        <div className="card-img">
+          {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}
+          <span className="badges">
+            {deal && <span className="badge badge-deal">-{deal.percent}%</span>}
+            {boosted && <span className="badge badge-boost">★ Featured</span>}
+            {!deal && !boosted && isNew(ad) && <span className="badge badge-new">New</span>}
+          </span>
+          {ad.kind === "SERVICE" && <span className="tag">Service</span>}
+          {deal && countdown && <Countdown until={deal.endsAt.toISOString()} />}
+        </div>
+        <div className="card-body">
+          <span className="card-price">
+            <strong className={deal ? "now deal" : "now"}>{formatPrice(deal ? deal.priceCents : ad.priceCents)}</strong>
+            {deal && <s>{formatPrice(ad.priceCents)}</s>}
+          </span>
+          <span className="card-title">{ad.title}</span>
+          <small className="card-city">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            {ad.city}
+          </small>
+        </div>
+      </Link>
+      <SaveButton adId={ad.id} saved={saved} back={back} />
+    </div>
+  );
+}
+
+export function AdGrid({ ads, className = "grid", saved, back = "/" }: { ads: CardAd[]; className?: string; saved?: Set<string>; back?: string }) {
   if (ads.length === 0) return <p className="muted">No listings found.</p>;
-  return <div className={className}>{ads.map((ad) => <AdCard key={ad.id} ad={ad} />)}</div>;
+  return <div className={className}>{ads.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved?.has(ad.id)} back={back} />)}</div>;
 }
 
 /** Use em findMany para trazer o slug da loja junto com o anúncio. */

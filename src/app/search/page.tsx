@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 import { AdGrid, withStore } from "@/components/AdCard";
+import { sortPromoted } from "@/lib/promo";
+import { savedIds } from "@/lib/saved";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +9,7 @@ type Search = Promise<{ q?: string; cat?: string; min?: string; max?: string; co
 
 export default async function SearchPage({ searchParams }: { searchParams: Search }) {
   const { q = "", cat, min, max, cond } = await searchParams;
-  const ads = await db.ad.findMany({
+  const found = await db.ad.findMany({
     where: {
       status: "ACTIVE",
       ...(q && { OR: [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] }),
@@ -19,6 +21,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     orderBy: { createdAt: "desc" },
     take: 60,
   });
+  const ads = sortPromoted(found);
+  const saved = await savedIds();
   return (
     <div className="with-sidebar">
       <form className="box filters">
@@ -39,7 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       </form>
       <section>
         <h2>{q ? `Results for “${q}”` : "All listings"} <small className="muted">({ads.length})</small></h2>
-        <AdGrid ads={ads} />
+        <AdGrid ads={ads} saved={saved} back="/search" />
       </section>
     </div>
   );

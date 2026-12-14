@@ -55,6 +55,11 @@ export default async function StoreSettings() {
           </div>
           <label className="inline"><input type="checkbox" name="darkText" defaultChecked={store.darkText} /> Use dark text (for light colours)</label>
         </fieldset>
+        <strong>Store coupon (optional)</strong>
+        <div className="row">
+          <label>Coupon code<input name="couponCode" defaultValue={store.couponCode ?? ""} placeholder="SAVE10" maxLength={15} /></label>
+          <label>What it gives<input name="couponText" defaultValue={store.couponText ?? ""} placeholder="10% off orders over $50" maxLength={80} /></label>
+        </div>
         <strong>Social media and website</strong>
         {SOCIALS.map(([name, label]) => (
           <label key={name}>{label}<input name={name} defaultValue={store[name] ?? ""} placeholder="https://…" /></label>

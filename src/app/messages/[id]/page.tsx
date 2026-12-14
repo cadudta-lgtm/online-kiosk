@@ -23,6 +23,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
     },
   });
   if (!conv || (conv.buyerId !== me && conv.sellerId !== me)) notFound();
+  await db.message.updateMany({ where: { conversationId: conv.id, senderId: { not: me }, readAt: null }, data: { readAt: new Date() } });
   const other = conv.buyerId === me ? (conv.seller.store?.name ?? conv.seller.name) : conv.buyer.name;
   const openDeal = conv.deals.find((d) => dealStatus(d) === "PENDING");
 
