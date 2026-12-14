@@ -176,7 +176,59 @@ export async function createAd(_: FormState, form: FormData): Promise<FormState>
       sellerId: userId,
     },
   });
-  redirect(`/listing/${ad.id}`);
+  redirect(`/listing/${ad.id}?new=1`);
+}
+
+/** Editar anúncio: mesmos campos e regras da criação; só o dono. */
+export async function updateAd(adId: string, _: FormState, form: FormData): Promise<FormState> {
+  const { userId, ad } = await ownAd(adId);
+  const data = adSchema.safeParse(Object.fromEntries(form));
+  if (!data.success) return { error: data.error.issues[0]?.message ?? "Please check the listing details." };
+  // Aceita fotos novas do próprio vendedor e as que o anúncio já tinha.
+  const images = [...new Set(data.data.images.split("\n").map((s) => s.trim()).filter((s) => isOwnListingPhoto(s, userId) || ad.images.includes(s)))];
+  if (images.length < MIN_PHOTOS) return { error: `Add at least ${MIN_PHOTOS} photos (you have ${images.length}).` };
+  // Veículo continua em Vehicles (a ficha técnica fica na tabela Vehicle); outros anúncios não entram em Vehicles sem placa.
+  const isVehicle = !!(await db.vehicle.findUnique({ where: { adId }, select: { id: true } }));
+  const target = await db.category.findUnique({ where: { id: data.data.categoryId }, select: { slug: true } });
+  if (!target) return { error: "Choose a category." };
+  if (isVehicle && target.slug !== "vehicles") data.data.categoryId = ad.categoryId;
+  if (!isVehicle && target.slug === "vehicles") return { error: "Vehicles have their own form with the plate and specs: go to Sell a vehicle." };
+  await db.ad.update({
+    where: { id: adId },
+    data: {
+      kind: data.data.kind,
+      title: data.data.title,
+      description: data.data.description,
+      priceCents: Math.round(Number(data.data.price) * 100),
+      condition: data.data.condition,
+      city: data.data.city,
+      categoryId: data.data.categoryId,
+      images: images.slice(0, MAX_PHOTOS),
+    },
+  });
+  revalidatePath("/dashboard");
+  redirect(`/listing/${adId}?updated=1`);
+}
+
+/** Pausar, reativar ou marcar como vendido. */
+export async function setAdStatus(adId: string, status: "ACTIVE" | "PAUSED" | "SOLD") {
+  await ownAd(adId);
+  await db.ad.update({
+    where: { id: adId },
+    data: status === "ACTIVE" ? { status } : { status, boostedUntil: null, dealPriceCents: null, dealEndsAt: null },
+  });
+  revalidatePath("/dashboard");
+  revalidatePath(`/listing/${adId}`);
+}
+
+/** Excluir: só se o anúncio não tiver recibos (eles sustentam avaliações e o ranking). */
+export async function deleteAd(adId: string) {
+  await ownAd(adId);
+  const deals = await db.deal.count({ where: { adId } });
+  if (deals > 0) redirect("/dashboard?err=has-receipts#listings");
+  await db.ad.delete({ where: { id: adId } });
+  revalidatePath("/dashboard");
+  redirect("/dashboard?deleted=1#listings");
 }
 
 // ---------- Chat ----------

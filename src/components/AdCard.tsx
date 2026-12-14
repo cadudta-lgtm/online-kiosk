@@ -3,6 +3,7 @@ import { formatPrice } from "@/lib/format";
 import { activeDeal, isBoosted, isNew } from "@/lib/promo";
 import { toggleFavorite } from "@/lib/actions";
 import { Countdown } from "./Countdown";
+import { getI18n } from "@/lib/i18n/server";
 
 export type CardAd = {
   id: string; kind?: "PRODUCT" | "SERVICE"; title: string; priceCents: number; city: string; images: string[];
@@ -23,30 +24,32 @@ const heart = (filled: boolean) => (
 );
 
 /** Coração de favoritos (funciona em qualquer página; sem login, leva para entrar). */
-export function SaveButton({ adId, saved, back, big = false }: { adId: string; saved: boolean; back: string; big?: boolean }) {
+export async function SaveButton({ adId, saved, back, big = false }: { adId: string; saved: boolean; back: string; big?: boolean }) {
+  const { t } = await getI18n();
   return (
     <form action={toggleFavorite.bind(null, adId, back)} className={big ? "save-form save-big" : "save-form"}>
-      <button className={saved ? "save on" : "save"} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save listing"}>
-        {heart(saved)}{big && <span>{saved ? "Saved" : "Save"}</span>}
+      <button className={saved ? "save on" : "save"} aria-pressed={saved} aria-label={saved ? t("card.unsave") : t("card.saveListing")}>
+        {heart(saved)}{big && <span>{saved ? t("card.saved") : t("card.save")}</span>}
       </button>
     </form>
   );
 }
 
-export function AdCard({ ad, saved = false, back = "/", countdown = false }: { ad: CardAd; saved?: boolean; back?: string; countdown?: boolean }) {
+export async function AdCard({ ad, saved = false, back = "/", countdown = false }: { ad: CardAd; saved?: boolean; back?: string; countdown?: boolean }) {
+  const { t } = await getI18n();
   const deal = activeDeal(ad);
   const boosted = isBoosted(ad);
   return (
     <div className="card">
       <Link href={adHref(ad)} className="card-link">
         <div className="card-img">
-          {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}
+          {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>{t("card.noPhoto")}</span>}
           <span className="badges">
             {deal && <span className="badge badge-deal">-{deal.percent}%</span>}
-            {boosted && <span className="badge badge-boost">★ Featured</span>}
-            {!deal && !boosted && isNew(ad) && <span className="badge badge-new">New</span>}
+            {boosted && <span className="badge badge-boost">{t("card.featured")}</span>}
+            {!deal && !boosted && isNew(ad) && <span className="badge badge-new">{t("card.new")}</span>}
           </span>
-          {ad.kind === "SERVICE" && <span className="tag">Service</span>}
+          {ad.kind === "SERVICE" && <span className="tag">{t("card.service")}</span>}
           {deal && countdown && <Countdown until={deal.endsAt.toISOString()} />}
         </div>
         <div className="card-body">
@@ -66,8 +69,11 @@ export function AdCard({ ad, saved = false, back = "/", countdown = false }: { a
   );
 }
 
-export function AdGrid({ ads, className = "grid", saved, back = "/" }: { ads: CardAd[]; className?: string; saved?: Set<string>; back?: string }) {
-  if (ads.length === 0) return <p className="muted">No listings found.</p>;
+export async function AdGrid({ ads, className = "grid", saved, back = "/" }: { ads: CardAd[]; className?: string; saved?: Set<string>; back?: string }) {
+  if (ads.length === 0) {
+    const { t } = await getI18n();
+    return <p className="muted">{t("card.none")}</p>;
+  }
   return <div className={className}>{ads.map((ad) => <AdCard key={ad.id} ad={ad} saved={saved?.has(ad.id)} back={back} />)}</div>;
 }
 

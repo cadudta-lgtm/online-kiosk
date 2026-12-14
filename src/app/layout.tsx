@@ -4,6 +4,10 @@ import { Inter, Bricolage_Grotesque } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Logo } from "@/components/Logo";
 import { Effects } from "@/components/Effects";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { I18nProvider } from "@/lib/i18n/client";
+import { getI18n } from "@/lib/i18n/server";
+import { localeInfo } from "@/lib/i18n/config";
 import "./globals.css";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -14,51 +18,55 @@ export const metadata: Metadata = {
   description: "Buy and sell directly with verified local sellers across New Zealand. Sort out the details in chat.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { locale, messages, t } = await getI18n();
   return (
-    <html lang="en-NZ" className={`${sans.variable} ${display.variable}`}>
+    <html lang={localeInfo(locale).htmlLang} className={`${sans.variable} ${display.variable}`}>
       <body>
+       <I18nProvider locale={locale} messages={messages}>
         <Effects />
         <Header />
         <main className="container">{children}</main>
         <footer className="footer">
           <div className="footer-inner footer-inner-4">
             <div className="footer-brand">
-              <Link href="/" aria-label="Kiosk home"><Logo /></Link>
-              <p>Where the best deals meet. New Zealand&apos;s local market for buying and selling with verified people.</p>
-              <Link href="/sell" className="btn-accent">Sell it this weekend</Link>
+              <Link href="/" aria-label={t("header.home")}><Logo /></Link>
+              <p>{t("footer.tagline")}</p>
+              <Link href="/sell" className="btn-accent">{t("footer.sellCta")}</Link>
             </div>
-            <nav className="footer-col" aria-label="Marketplace">
-              <strong>Marketplace</strong>
-              <Link href="/search">Browse everything</Link>
-              <Link href="/category/services">Local services</Link>
-              <Link href="/sell">Start selling</Link>
-              <Link href="/advertise">Advertise</Link>
+            <nav className="footer-col" aria-label={t("footer.marketplace")}>
+              <strong>{t("footer.marketplace")}</strong>
+              <Link href="/search">{t("footer.browse")}</Link>
+              <Link href="/category/services">{t("footer.localServices")}</Link>
+              <Link href="/sell">{t("footer.startSelling")}</Link>
+              <Link href="/advertise">{t("footer.advertise")}</Link>
             </nav>
-            <nav className="footer-col" aria-label="Trust and safety">
-              <strong>Trust &amp; safety</strong>
-              <Link href="/safety">Safety tips</Link>
-              <Link href="/seller-policy">Seller verification</Link>
-              <Link href="/verify">Check a receipt</Link>
-              <Link href="/guidelines">Community guidelines</Link>
-              <Link href="/prohibited-items">Prohibited items</Link>
-              <Link href="/report">Report a listing</Link>
+            <nav className="footer-col" aria-label={t("footer.trust")}>
+              <strong>{t("footer.trust")}</strong>
+              <Link href="/safety">{t("footer.safety")}</Link>
+              <Link href="/seller-policy">{t("footer.sellerVerification")}</Link>
+              <Link href="/verify">{t("footer.checkReceipt")}</Link>
+              <Link href="/guidelines">{t("footer.guidelines")}</Link>
+              <Link href="/prohibited-items">{t("footer.prohibited")}</Link>
+              <Link href="/report">{t("footer.report")}</Link>
             </nav>
-            <nav className="footer-col" aria-label="Legal">
-              <strong>Legal</strong>
-              <Link href="/terms">Terms of use</Link>
-              <Link href="/privacy">Privacy policy</Link>
-              <Link href="/cookies">Cookie policy</Link>
-              <Link href="/advertising-policy">Ads, boosts &amp; deals</Link>
-              <Link href="/contact">Contact &amp; disputes</Link>
-              <Link href="/legal">All policies</Link>
+            <nav className="footer-col" aria-label={t("footer.legal")}>
+              <strong>{t("footer.legal")}</strong>
+              <Link href="/terms">{t("footer.terms")}</Link>
+              <Link href="/privacy">{t("footer.privacy")}</Link>
+              <Link href="/cookies">{t("footer.cookies")}</Link>
+              <Link href="/advertising-policy">{t("footer.ads")}</Link>
+              <Link href="/contact">{t("footer.contact")}</Link>
+              <Link href="/legal">{t("footer.allPolicies")}</Link>
             </nav>
           </div>
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} Kiosk · Made in Aotearoa New Zealand</span>
-            <span>Kiosk connects buyers and sellers. It is not a party to any deal and does not process payments.</span>
+            <span>© {new Date().getFullYear()} Kiosk · {t("footer.madeIn")}</span>
+            <LanguageSwitcher variant="footer" />
+            <span>{t("footer.notParty")}</span>
           </div>
         </footer>
+       </I18nProvider>
       </body>
     </html>
   );

@@ -133,6 +133,7 @@ model Ad {
   boostedUntil   DateTime? // impulsionado: aparece primeiro e em "Featured" até esta data
   dealPriceCents Int?      // oferta relâmpago: preço com desconto
   dealEndsAt     DateTime? // fim da oferta relâmpago (máx. 72h)
+  views          Int       @default(0) // visualizações por outras pessoas (o dono não conta)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 

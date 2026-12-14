@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n/client";
 
 type Msg = { id: string; senderId: string; body: string; createdAt: string };
 
 export function ChatBox({ conversationId, me, initial }: { conversationId: string; me: string; initial: Msg[] }) {
+  const { t, intl } = useI18n();
   const [messages, setMessages] = useState<Msg[]>(initial);
   const [draft, setDraft] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
@@ -44,15 +46,15 @@ export function ChatBox({ conversationId, me, initial }: { conversationId: strin
         {messages.map((m) => (
           <div key={m.id} className={m.senderId === me ? "bubble me" : "bubble"}>
             {m.body}
-            <time>{new Date(m.createdAt).toLocaleTimeString("en-NZ", { hour: "2-digit", minute: "2-digit" })}</time>
+            <time>{new Date(m.createdAt).toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit" })}</time>
           </div>
         ))}
         <div ref={bottom} />
       </div>
-      <p className="safety">Never pay in advance to someone you don't know. Kiosk does not process payments.</p>
+      <p className="safety">{t("chat.safety")}</p>
       <form onSubmit={send} className="chat-form">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message…" aria-label="Message" />
-        <button className="btn-accent">Send</button>
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("chat.placeholder")} aria-label={t("chat.label")} />
+        <button className="btn-accent">{t("chat.send")}</button>
       </form>
     </div>
   );
