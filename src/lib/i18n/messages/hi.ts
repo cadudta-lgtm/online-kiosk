@@ -28,6 +28,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "header.notificationsNew": "सूचनाएँ: {n} नई",
   "header.account": "मेरा खाता",
   "header.login": "लॉग इन या साइन अप करें",
+  "account.dashboard": "विक्रेता डैशबोर्ड",
+  "account.tips": "बिक्री के सुझाव",
   "account.store": "मेरी दुकान",
   "account.messages": "संदेश",
   "account.saved": "सहेजे गए",

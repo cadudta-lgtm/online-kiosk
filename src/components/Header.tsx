@@ -75,6 +75,8 @@ export async function Header() {
             <details className="dropdown account-drop">
               <summary aria-label={t("header.account")} className="icon-btn"><User {...ic} /></summary>
               <div className="dropdown-panel account-panel">
+                <Link href="/dashboard">{t("account.dashboard")}</Link>
+                <Link href="/seller-tips">{t("account.tips")}</Link>
                 <Link href="/store/settings">{t("account.store")}</Link>
                 <Link href="/messages">{t("account.messages")}</Link>
                 <Link href="/saved">{t("account.saved")}</Link>

@@ -27,6 +27,8 @@ export const pt: Partial<Record<MessageKey, string>> = {
   "header.notificationsNew": "Notificações: {n} novas",
   "header.account": "Minha conta",
   "header.login": "Entrar ou criar conta",
+  "account.dashboard": "Painel do vendedor",
+  "account.tips": "Dicas para vender",
   "account.store": "Minha loja",
   "account.messages": "Mensagens",
   "account.saved": "Salvos",

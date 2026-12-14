@@ -14,11 +14,13 @@ import { Stars, VerifiedBadge } from "@/components/Stars";
 import { ReviewList } from "@/components/ReviewList";
 import { getI18n } from "@/lib/i18n/server";
 import { catLabel } from "@/lib/i18n/translate";
+import { ShareListing } from "./ShareListing";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string; updated?: string }> }) {
   const { id } = await params;
+  const { new: isNew, updated } = await searchParams;
   const ad = await db.ad.findUnique({
     where: { id },
     include: { category: true, seller: { include: { store: true, verification: { select: { status: true } } } } },
@@ -27,6 +29,8 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
   const me = await currentUserId();
   const { t, date } = await getI18n();
   const isOwner = me === ad.sellerId;
+  // Conta a visualização (o dono não conta).
+  if (!isOwner) await db.ad.update({ where: { id: ad.id }, data: { views: { increment: 1 } }, select: { id: true } }).catch(() => null);
   const m = (await sellerMetrics([ad.sellerId])).get(ad.sellerId)!;
   const sellerName = ad.seller.store?.name ?? ad.seller.name;
   const deal = activeDeal(ad);
@@ -37,6 +41,29 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
 
   return (
     <>
+      {isOwner && (
+        <div className={`live-banner st-${ad.status.toLowerCase()}`} role="status">
+          <div>
+            {ad.status === "ACTIVE" ? (
+              <>
+                <strong>{isNew ? "🎉 Your listing is live!" : updated ? "✓ Changes saved. Your listing is live." : "✓ This listing is live."}</strong>
+                <span>Anyone can find it in search, in {ad.category.name} and on your store page. {ad.views} view{ad.views === 1 ? "" : "s"} so far.</span>
+              </>
+            ) : (
+              <>
+                <strong>{ad.status === "PAUSED" ? "This listing is paused" : "This listing is marked as sold"}</strong>
+                <span>It's hidden from search and your store page. You can change that in your seller dashboard.</span>
+              </>
+            )}
+          </div>
+          <div className="live-banner-actions">
+            {ad.status === "ACTIVE" && <ShareListing id={ad.id} title={ad.title} />}
+            <Link href={`/sell/${ad.id}/edit`} className="btn-line">Edit</Link>
+            <Link href="/dashboard#listings" className="btn-line">Seller dashboard</Link>
+          </div>
+        </div>
+      )}
+      {!isOwner && ad.status !== "ACTIVE" && <p className="notice">{ad.status === "SOLD" ? "This item has been sold." : "This listing is not available right now."}</p>}
       <nav className="muted crumbs"><Link href="/">{t("nav.home")}</Link> › <Link href={`/category/${ad.category.slug}`}>{catLabel(t, ad.category.slug, ad.category.name)}</Link></nav>
       <div className="with-aside">
         <section>
