@@ -7,19 +7,23 @@ import { CATEGORIES } from "@/lib/categories";
 import { CategoryBar } from "./CategoryBar";
 import { CategoryBarGate } from "./CategoryBarGate";
 import { Logo } from "./Logo";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { getI18n } from "@/lib/i18n/server";
+import { catLabel, type MessageKey } from "@/lib/i18n/translate";
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/#deals", label: "Deals" },
-  { href: "/category/services", label: "Services" },
-  { href: "/sell", label: "Sell" },
-  { href: "/advertise", label: "Advertise" },
+const NAV: { href: string; label: MessageKey }[] = [
+  { href: "/", label: "nav.home" },
+  { href: "/#deals", label: "nav.deals" },
+  { href: "/category/services", label: "nav.services" },
+  { href: "/sell", label: "nav.sell" },
+  { href: "/advertise", label: "nav.advertise" },
 ];
 
 const ic = { size: 21, strokeWidth: 1.7, "aria-hidden": true } as const;
 
 export async function Header() {
   const session = await auth();
+  const { t } = await getI18n();
   const me = session?.user?.id;
   // Mensagens não lidas (de outra pessoa, em conversas minhas).
   const unread = me
@@ -31,62 +35,63 @@ export async function Header() {
     <header>
       {/* Faixa fina de avisos */}
       <div className="announce">
-        <span><Tag size={14} aria-hidden="true" /> Free to list and chat</span>
-        <span><ShieldCheck size={14} aria-hidden="true" /> ID-verified sellers</span>
-        <span><Zap size={14} aria-hidden="true" /> New flash deals every day</span>
+        <span><Tag size={14} aria-hidden="true" /> {t("header.announce.free")}</span>
+        <span><ShieldCheck size={14} aria-hidden="true" /> {t("header.announce.verified")}</span>
+        <span><Zap size={14} aria-hidden="true" /> {t("header.announce.flash")}</span>
       </div>
 
       {/* Barra principal: logo | menu central | ícones */}
       <div className="mainbar">
-        <Link href="/" aria-label="Kiosk home" className="mainbar-logo"><Logo /></Link>
+        <Link href="/" aria-label={t("header.home")} className="mainbar-logo"><Logo /></Link>
 
-        <nav className="mainnav" aria-label="Main">
-          {NAV.slice(0, 1).map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
+        <nav className="mainnav" aria-label={t("header.mainNav")}>
+          {NAV.slice(0, 1).map((n) => <Link key={n.href} href={n.href}>{t(n.label)}</Link>)}
           <details className="dropdown">
-            <summary>Categories <ChevronDown size={15} aria-hidden="true" /></summary>
+            <summary>{t("nav.categories")} <ChevronDown size={15} aria-hidden="true" /></summary>
             <div className="dropdown-panel cat-panel">
-              {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
-              <Link href="/search" className="dropdown-all">View all listings →</Link>
+              {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{catLabel(t, c.slug, c.name)}</Link>)}
+              <Link href="/search" className="dropdown-all">{t("nav.viewAllListings")}</Link>
             </div>
           </details>
-          {NAV.slice(1).map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
+          {NAV.slice(1).map((n) => <Link key={n.href} href={n.href}>{t(n.label)}</Link>)}
         </nav>
 
         <div className="mainbar-icons">
           <details className="dropdown search-drop">
-            <summary aria-label="Search" className="icon-btn"><Search {...ic} /></summary>
+            <summary aria-label={t("header.search")} className="icon-btn"><Search {...ic} /></summary>
             <form action="/search" className="dropdown-panel search-panel" role="search">
-              <input name="q" placeholder="Find it near you: bikes, sofas, photographers…" aria-label="Search" autoFocus />
-              <button className="btn-accent">Search</button>
+              <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} autoFocus />
+              <button className="btn-accent">{t("header.search")}</button>
             </form>
           </details>
-          <Link href="/saved" aria-label="Saved listings" className="icon-btn"><Heart {...ic} /></Link>
-          <Link href="/messages" aria-label={unread ? `Messages: ${unread} unread` : "Messages"} className="icon-btn">
+          <Link href="/saved" aria-label={t("header.saved")} className="icon-btn"><Heart {...ic} /></Link>
+          <Link href="/messages" aria-label={unread ? t("header.messagesUnread", { n: unread }) : t("header.messages")} className="icon-btn">
             <MessageCircle {...ic} />{count(unread)}
           </Link>
-          <Link href="/messages" aria-label={unread ? `Notifications: ${unread} new` : "Notifications"} className="icon-btn hide-sm">
+          <Link href="/messages" aria-label={unread ? t("header.notificationsNew", { n: unread }) : t("header.notifications")} className="icon-btn hide-sm">
             <Bell {...ic} />{count(unread)}
           </Link>
           {session?.user ? (
             <details className="dropdown account-drop">
-              <summary aria-label="My account" className="icon-btn"><User {...ic} /></summary>
+              <summary aria-label={t("header.account")} className="icon-btn"><User {...ic} /></summary>
               <div className="dropdown-panel account-panel">
-                <Link href="/store/settings">My store</Link>
-                <Link href="/messages">Messages</Link>
-                <Link href="/saved">Saved</Link>
-                <Link href="/invite">Invite friends</Link>
-                <form action={logout}><button className="link">Log out</button></form>
+                <Link href="/store/settings">{t("account.store")}</Link>
+                <Link href="/messages">{t("account.messages")}</Link>
+                <Link href="/saved">{t("account.saved")}</Link>
+                <Link href="/invite">{t("account.invite")}</Link>
+                <form action={logout}><button className="link">{t("account.logout")}</button></form>
               </div>
             </details>
           ) : (
-            <Link href="/login" aria-label="Log in or sign up" className="icon-btn"><User {...ic} /></Link>
+            <Link href="/login" aria-label={t("header.login")} className="icon-btn"><User {...ic} /></Link>
           )}
-          <Link href="/sell" className="btn-sell">Sell</Link>
+          <LanguageSwitcher />
+          <Link href="/sell" className="btn-sell">{t("nav.sell")}</Link>
           <details className="dropdown menu-drop">
-            <summary aria-label="Menu" className="icon-btn"><Menu {...ic} /></summary>
+            <summary aria-label={t("nav.menu")} className="icon-btn"><Menu {...ic} /></summary>
             <div className="dropdown-panel account-panel">
-              {NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
-              <Link href="/search">All categories</Link>
+              {NAV.map((n) => <Link key={n.href} href={n.href}>{t(n.label)}</Link>)}
+              <Link href="/search">{t("nav.allCategories")}</Link>
             </div>
           </details>
         </div>

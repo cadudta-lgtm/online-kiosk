@@ -4,6 +4,8 @@ import {
   Printer, Puzzle, Scissors, Shirt, Smartphone, Sofa, Tent, Volleyball, Wrench, type LucideIcon,
 } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
+import { getI18n } from "@/lib/i18n/server";
+import { catLabel } from "@/lib/i18n/translate";
 
 // Ícones de linha fina (biblioteca Lucide, licença ISC) dentro de círculos em tons pastel.
 const ICONS: Record<string, LucideIcon> = {
@@ -21,11 +23,12 @@ function Item({ href, name, Icon }: { href: string; name: string; Icon: LucideIc
   );
 }
 
-export function CategoryBar() {
+export async function CategoryBar() {
+  const { t } = await getI18n();
   return (
-    <nav className="catbar" aria-label="Categories">
-      {CATEGORIES.map((c) => <Item key={c.slug} href={`/category/${c.slug}`} name={c.name} Icon={ICONS[c.slug] ?? LayoutGrid} />)}
-      <Item href="/search" name="View all" Icon={LayoutGrid} />
+    <nav className="catbar" aria-label={t("cat.bar")}>
+      {CATEGORIES.map((c) => <Item key={c.slug} href={`/category/${c.slug}`} name={catLabel(t, c.slug, c.name)} Icon={ICONS[c.slug] ?? LayoutGrid} />)}
+      <Item href="/search" name={t("cat.viewAll")} Icon={LayoutGrid} />
     </nav>
   );
 }

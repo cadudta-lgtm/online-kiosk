@@ -12,6 +12,8 @@ import { sellerMetrics } from "@/lib/ranking";
 import { formatPrice } from "@/lib/format";
 import { Stars, VerifiedBadge } from "@/components/Stars";
 import { ReviewList } from "@/components/ReviewList";
+import { getI18n } from "@/lib/i18n/server";
+import { catLabel } from "@/lib/i18n/translate";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,7 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
   });
   if (!ad) notFound();
   const me = await currentUserId();
+  const { t, date } = await getI18n();
   const isOwner = me === ad.sellerId;
   const m = (await sellerMetrics([ad.sellerId])).get(ad.sellerId)!;
   const sellerName = ad.seller.store?.name ?? ad.seller.name;
@@ -34,22 +37,22 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
 
   return (
     <>
-      <nav className="muted crumbs"><Link href="/">Home</Link> › <Link href={`/category/${ad.category.slug}`}>{ad.category.name}</Link></nav>
+      <nav className="muted crumbs"><Link href="/">{t("nav.home")}</Link> › <Link href={`/category/${ad.category.slug}`}>{catLabel(t, ad.category.slug, ad.category.name)}</Link></nav>
       <div className="with-aside">
         <section>
           <div className="gallery">
-            {ad.images.map((src, i) => <img key={src + i} src={src} alt={`Photo ${i + 1} of ${ad.images.length}`} />)}
+            {ad.images.map((src, i) => <img key={src + i} src={src} alt={t("listing.photo", { i: i + 1, n: ad.images.length })} />)}
           </div>
           <div className="box">
-            <h2>Description</h2>
+            <h2>{t("listing.description")}</h2>
             <p style={{ whiteSpace: "pre-line" }}>{ad.description}</p>
             <p className="muted">
-              {ad.kind === "SERVICE" ? "Service" : `Condition: ${ad.condition === "NEW" ? "New" : "Used"}`} · Listed on {ad.createdAt.toLocaleDateString("en-NZ")} · Ref #{ad.id.slice(-6)}
+              {ad.kind === "SERVICE" ? t("listing.service") : t("listing.condition", { c: ad.condition === "NEW" ? t("search.new") : t("search.used") })} · {t("listing.listedOn", { date: date(ad.createdAt) })} · {t("listing.ref", { id: ad.id.slice(-6) })}
             </p>
           </div>
           <div className="box">
             <div className="row-between">
-              <h2>Seller reviews</h2>
+              <h2>{t("listing.reviews")}</h2>
               {m.reviews > 0 && <Stars avg={m.avg} count={m.reviews} />}
             </div>
             <ReviewList targetId={ad.sellerId} take={5} />
@@ -58,8 +61,8 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
         <aside>
           <div className="box stack">
             <div className="badges-inline">
-              {deal && <span className="badge badge-deal">-{deal.percent}% flash deal</span>}
-              {boosted && <span className="badge badge-boost">★ Featured</span>}
+              {deal && <span className="badge badge-deal">{t("listing.flashBadge", { p: deal.percent })}</span>}
+              {boosted && <span className="badge badge-boost">{t("card.featured")}</span>}
             </div>
             <h1>{ad.title}</h1>
             <div className="price-row">
@@ -70,53 +73,53 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
             <span className="muted">{ad.city}</span>
             {coupon && (
               <div className="coupon-inline">
-                <span>Store coupon: <b>{coupon.couponText}</b></span>
+                <span>{t("listing.coupon")} <b>{coupon.couponText}</b></span>
                 <span className="coupon-code">{coupon.couponCode}</span>
-                <small className="muted">Mention the code in the chat.</small>
+                <small className="muted">{t("listing.couponHint")}</small>
               </div>
             )}
             {isOwner ? (
-              <Link href="/messages" className="btn-accent">See chats about this listing</Link>
+              <Link href="/messages" className="btn-accent">{t("listing.ownerChats")}</Link>
             ) : (
               <form action={startConversation.bind(null, ad.id)}>
-                <button className="btn-accent wide">Chat with the seller</button>
+                <button className="btn-accent wide">{t("listing.chat")}</button>
               </form>
             )}
             {!isOwner && <SaveButton adId={ad.id} saved={saved} back={`/listing/${ad.id}`} big />}
-            <small className="muted">Kiosk doesn't handle payments. Agree on everything in the chat and, once you close the deal, create a receipt with an anti-fraud code. <Link href="/safety">Safety tips</Link></small>
-            {!isOwner && <Link href={`/report?listing=${ad.id}`} className="muted" style={{ fontSize: 13 }}>⚑ Report this listing</Link>}
+            <small className="muted">{t("listing.noPayments")} <Link href="/safety">{t("listing.safety")}</Link></small>
+            {!isOwner && <Link href={`/report?listing=${ad.id}`} className="muted" style={{ fontSize: 13 }}>{t("listing.report")}</Link>}
           </div>
           {isOwner && (
             <div className="box stack promote">
-              <h2>Sell it faster</h2>
-              <p className="muted">Free while Kiosk launches.</p>
-              <ActionForm action={boostAd.bind(null, ad.id)} submit={boosted ? "Boosted ✓" : `Boost for ${BOOST_DAYS} days`} className="form">
-                <span><b>Boost:</b> show up first in search and in Featured picks{boosted ? ` (until ${ad.boostedUntil!.toLocaleDateString("en-NZ")})` : ""}. Up to {MAX_ACTIVE_BOOSTS} listings at a time.</span>
+              <h2>{t("listing.sellFaster")}</h2>
+              <p className="muted">{t("listing.freeLaunch")}</p>
+              <ActionForm action={boostAd.bind(null, ad.id)} submit={boosted ? t("listing.boosted") : t("listing.boostFor", { n: BOOST_DAYS })} className="form">
+                <span><b>{t("listing.boostLabel")}</b> {t("listing.boostText")}{boosted ? t("listing.boostUntil", { date: date(ad.boostedUntil!) }) : ""}. {t("listing.boostMax", { n: MAX_ACTIVE_BOOSTS })}</span>
               </ActionForm>
               {deal ? (
                 <form action={endFlashDeal.bind(null, ad.id)} className="form">
-                  <span><b>Flash deal live:</b> {formatPrice(deal.priceCents)} ({deal.percent}% off).</span>
-                  <button className="btn-line">End flash deal</button>
+                  <span><b>{t("listing.flashLive")}</b> {t("listing.flashOff", { price: formatPrice(deal.priceCents), p: deal.percent })}</span>
+                  <button className="btn-line">{t("listing.endFlash")}</button>
                 </form>
               ) : (
-                <ActionForm action={setFlashDeal.bind(null, ad.id)} submit="Start flash deal" className="form">
-                  <span><b>Flash deal:</b> a lower price for a short time, with a countdown on the home page.</span>
+                <ActionForm action={setFlashDeal.bind(null, ad.id)} submit={t("listing.startFlash")} className="form">
+                  <span><b>{t("listing.flashLabel")}</b> {t("listing.flashText")}</span>
                   <div className="row">
-                    <label>Deal price (NZ$)<input name="price" inputMode="decimal" required placeholder={((ad.priceCents * 0.8) / 100).toFixed(2)} /></label>
-                    <label>For
-                      <select name="hours" defaultValue="48"><option value="24">24 hours</option><option value="48">48 hours</option><option value="72">72 hours</option></select>
+                    <label>{t("listing.dealPrice")}<input name="price" inputMode="decimal" required placeholder={((ad.priceCents * 0.8) / 100).toFixed(2)} /></label>
+                    <label>{t("listing.for")}
+                      <select name="hours" defaultValue="48">{[24, 48, 72].map((h) => <option key={h} value={String(h)}>{t("listing.hours", { n: h })}</option>)}</select>
                     </label>
                   </div>
                 </ActionForm>
               )}
-              <Link href="/store/settings">Add a store coupon →</Link>
+              <Link href="/store/settings">{t("listing.addCoupon")}</Link>
             </div>
           )}
           <div className="box stack">
             <strong>{sellerName}</strong>
             {ad.seller.verification?.status === "APPROVED" && <VerifiedBadge />}
-            <span className="muted">{m.deals} confirmed deals · on Kiosk since {ad.seller.createdAt.getFullYear()}</span>
-            <Link href={sellerHref}>Visit seller's store →</Link>
+            <span className="muted">{t("listing.sellerDeals", { n: m.deals, year: ad.seller.createdAt.getFullYear() })}</span>
+            <Link href={sellerHref}>{t("listing.visitStore")}</Link>
           </div>
         </aside>
       </div>
