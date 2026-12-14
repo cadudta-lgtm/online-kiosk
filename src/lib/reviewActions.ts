@@ -7,6 +7,7 @@ import { currentUserId, isAdmin } from "./auth";
 import { isOwnReviewPhoto } from "./storage";
 import { MAX_REVIEW_PHOTOS, REPLY_MAX, REPORT_REASONS, REVIEW_TEXT_MAX, REVIEW_TITLE_MAX } from "./reviews";
 import type { FormState } from "./actions";
+import { canReview } from "./dealCheck";
 
 const safeBack = (b: unknown) => (typeof b === "string" && b.startsWith("/") && !b.startsWith("//") ? b : "/");
 
@@ -30,8 +31,11 @@ export async function submitReview(_: FormState, form: FormData): Promise<FormSt
   const code = String(form.get("code"));
   const userId = await requireUser(`/receipt/${code}`);
   const deal = await db.deal.findUnique({ where: { code } });
-  if (!deal || !deal.buyerConfirmedAt || !deal.sellerConfirmedAt) return { error: "You can review once both sides have confirmed the deal." };
+  if (!deal) return { error: "Receipt not found." };
   if (userId !== deal.buyerId && userId !== deal.sellerId) return { error: "You weren't part of this deal." };
+  // Kiosk Assistant: os dois confirmaram, o admin confirmou, ou (só o comprador) o vendedor ficou 7 dias sem responder.
+  const verifiedBy = canReview(deal, userId);
+  if (!verifiedBy) return { error: "You can review once both sides have confirmed the deal." };
 
   const rating = Number(form.get("rating"));
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: "Choose 1 to 5 stars." };
@@ -51,7 +55,7 @@ export async function submitReview(_: FormState, form: FormData): Promise<FormSt
   if (existing?.removedAt) return { error: "This review was removed for breaking our community guidelines and can't be edited. Contact us if you think that's a mistake." };
   const data = { rating, title, comment, photos };
   if (existing) await db.review.update({ where: key, data: { ...data, editedAt: new Date() } });
-  else await db.review.create({ data: { ...data, dealId: deal.id, adId: deal.adId, authorId: userId, targetId, forSeller } });
+  else await db.review.create({ data: { ...data, dealId: deal.id, adId: deal.adId, authorId: userId, targetId, forSeller, verifiedBy } });
 
   revalidatePath(`/receipt/${code}`);
   await refreshReviewPages(targetId, deal.adId);

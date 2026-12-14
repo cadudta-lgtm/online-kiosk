@@ -6,7 +6,6 @@ import { z } from "zod";
 import { db } from "./db";
 import { currentUserId, isAdmin, signIn, signOut } from "./auth";
 import { MAX_PHOTOS, MIN_PHOTOS, STORE_PALETTE } from "./categories";
-import { evidenceHash, newDealCode } from "./deals";
 import { slugify } from "./format";
 import { isOwnIdFile, isOwnListingPhoto } from "./storage";
 import { BOOST_DAYS, DEAL_HOURS, MAX_ACTIVE_BOOSTS, isBoosted } from "./promo";
@@ -248,52 +247,7 @@ export async function startConversation(adId: string) {
 
 // ---------- Recibo (negócio fechado) ----------
 
-export async function createDeal(_: FormState, form: FormData): Promise<FormState> {
-  const conversationId = String(form.get("conversationId"));
-  const userId = await requireUser(`/messages/${conversationId}`);
-  const conv = await db.conversation.findUnique({
-    where: { id: conversationId },
-    include: { ad: true, messages: { orderBy: { createdAt: "asc" } } },
-  });
-  if (!conv || (conv.buyerId !== userId && conv.sellerId !== userId)) return { error: "Conversation not found." };
-  const price = String(form.get("amount") ?? "").replace(/[\s,$]/g, "");
-  const amountCents = Math.round(Number(price) * 100);
-  if (!Number.isFinite(amountCents) || amountCents <= 0) return { error: "Enter the agreed amount." };
-
-  // Evidência mínima de negociação: as duas partes precisam ter conversado pela plataforma.
-  const fromBuyer = conv.messages.filter((m) => m.senderId === conv.buyerId).length;
-  const fromSeller = conv.messages.filter((m) => m.senderId === conv.sellerId).length;
-  if (fromBuyer < 1 || fromSeller < 1 || conv.messages.length < 3)
-    return { error: "To create a receipt, the buyer and seller must have chatted here first." };
-
-  const open = await db.deal.findFirst({ where: { conversationId, OR: [{ buyerConfirmedAt: null }, { sellerConfirmedAt: null }] } });
-  if (open) redirect(`/receipt/${open.code}`);
-
-  const deal = await db.deal.create({
-    data: {
-      code: newDealCode(),
-      conversationId,
-      adId: conv.adId,
-      buyerId: conv.buyerId,
-      sellerId: conv.sellerId,
-      amountCents,
-      messageCount: conv.messages.length,
-      evidenceHash: evidenceHash(conv.messages),
-      // Quem gera o recibo já confirma o seu lado.
-      ...(userId === conv.buyerId ? { buyerConfirmedAt: new Date() } : { sellerConfirmedAt: new Date() }),
-    },
-  });
-  redirect(`/receipt/${deal.code}`);
-}
-
-export async function confirmDeal(code: string) {
-  const userId = await requireUser(`/receipt/${code}`);
-  const deal = await db.deal.findUnique({ where: { code } });
-  if (!deal) redirect("/verify");
-  if (userId === deal.buyerId && !deal.buyerConfirmedAt) await db.deal.update({ where: { code }, data: { buyerConfirmedAt: new Date() } });
-  if (userId === deal.sellerId && !deal.sellerConfirmedAt) await db.deal.update({ where: { code }, data: { sellerConfirmedAt: new Date() } });
-  revalidatePath(`/receipt/${code}`);
-}
+// Recibos: o Kiosk Assistant (dealCheckActions.ts) cria e confirma os recibos.
 
 // Avaliações: ver reviewActions.ts
 

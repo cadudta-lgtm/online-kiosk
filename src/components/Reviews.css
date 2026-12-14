@@ -86,3 +86,4 @@
 .admin-review { display: flex; flex-direction: column; gap: 8px; }
 .admin-review blockquote { margin: 0; padding: 10px 14px; background: var(--paper-2); border-radius: 10px; white-space: pre-line; }
 .admin-reports { margin: 0; padding-left: 18px; font-size: 14px; }
+.cr-verified.cr-buyer-only { color: #8a5a00; }

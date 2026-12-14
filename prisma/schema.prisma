@@ -254,10 +254,30 @@ model Deal {
   amountCents       Int
   messageCount      Int
   evidenceHash      String
-  buyerConfirmedAt  DateTime?
-  sellerConfirmedAt DateTime?
+  buyerConfirmedAt  DateTime?    // quando o comprador respondeu "Sim, aconteceu"
+  sellerConfirmedAt DateTime?    // quando o vendedor respondeu "Sim, aconteceu"
   createdAt         DateTime     @default(now())
   reviews           Review[]
+
+  // Kiosk Assistant: pergunta a cada lado, em separado, "a negociação aconteceu?".
+  // Cada lado vê a resposta do outro (antifraude). Só "Sim" dos dois lados conta para ranking.
+  offerId           String?      // proposta aceita no chat que pré-preencheu o recibo
+  handover          String?      // pickup | meetup | courier (da proposta)
+  place             String?
+  agreedWhen        String?      // dia/horário combinados na proposta (texto livre)
+  buyerAnswer       String?      // YES | NO | NOT_YET
+  sellerAnswer      String?
+  buyerAnsweredAt   DateTime?
+  sellerAnsweredAt  DateTime?
+  buyerAmountCents  Int?         // valor final segundo o comprador (corrige o da proposta)
+  sellerAmountCents Int?
+  buyerDealDate     DateTime?    // data em que o negócio aconteceu, segundo cada lado
+  sellerDealDate    DateTime?
+  buyerNote         String?
+  sellerNote        String?
+  resolution        String?      // decisão do admin numa divergência: HAPPENED | DID_NOT_HAPPEN
+  resolutionNote    String?
+  resolvedAt        DateTime?
 
   @@index([sellerId, sellerConfirmedAt])
 }
@@ -273,6 +293,9 @@ model Review {
   comment   String?
   photos    String[] @default([]) // até 5, /photo/reviews/<autor>/...
   forSeller Boolean  @default(true) // true = comprador avaliando o vendedor; false = vendedor avaliando o comprador
+  // Como o negócio foi comprovado: BOTH (os dois confirmaram), BUYER_CHAT (só o comprador, com provas do chat,
+  // vendedor não respondeu em 7 dias) ou ADMIN (equipe do Kiosk decidiu). BUYER_CHAT não entra no ranking.
+  verifiedBy String @default("BOTH")
   helpfulCount  Int       @default(0)
   sellerReply   String?   // resposta pública de quem foi avaliado
   sellerReplyAt DateTime?

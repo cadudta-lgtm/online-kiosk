@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/auth";
 import { chatReasonLabel, flagLabel } from "@/lib/chatSafety";
 import { closeConversationCase, dismissReport, unblockUser } from "@/lib/safetyActions";
 import { formatPrice } from "@/lib/format";
+import { dealState } from "@/lib/dealCheck";
 import { AdminNav } from "../../AdminNav";
 import { BlockForm } from "../BlockForm";
 
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 const when = (d: Date) => d.toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /**
- * Lê uma conversa. Só abre conversas que foram denunciadas ou que têm alerta automático
+ * Lê uma conversa. Só abre conversas que foram denunciadas, que têm alerta automático ou divergência no recibo
  * (o admin não navega por conversas normais: é o que a Privacy Policy promete).
  */
 export default async function AdminSafetyConversation({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
@@ -28,12 +29,14 @@ export default async function AdminSafetyConversation({ params, searchParams }: 
       seller: { select: { id: true, name: true, email: true, createdAt: true, blockedAt: true, blockedReason: true, store: { select: { name: true, slug: true } }, _count: { select: { chatReportsAgainst: true, safetyAlerts: true } } } },
       messages: { orderBy: { createdAt: "asc" } },
       reports: { include: { reporter: { select: { name: true } } }, orderBy: { createdAt: "desc" } },
-      deals: { select: { code: true } },
+      deals: { select: { code: true, buyerConfirmedAt: true, sellerConfirmedAt: true, buyerAnswer: true, sellerAnswer: true, resolution: true } },
       _count: { select: { alerts: true } },
     },
   });
   if (!conv) notFound();
-  if (conv.reports.length === 0 && conv._count.alerts === 0) notFound(); // conversa sem denúncia nem alerta: privada
+  // Conversa sem denúncia, alerta ou divergência de recibo: privada.
+  const dealCase = conv.deals.some((d) => d.resolution || dealState(d) === "DISPUTED");
+  if (conv.reports.length === 0 && conv._count.alerts === 0 && !dealCase) notFound();
   const openAlerts = await db.safetyAlert.count({ where: { conversationId: id, status: "OPEN" } });
   const openReports = conv.reports.filter((r) => r.status === "OPEN");
   const back = `/admin/safety/${id}`;
