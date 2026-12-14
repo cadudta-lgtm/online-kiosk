@@ -558,7 +558,6 @@ header { background: #fff; box-shadow: 0 1px 0 var(--line); }
 .announce { background: var(--ink); color: #fff; display: flex; justify-content: center; gap: 48px; padding: 7px 16px; font-size: 12.5px; font-weight: 500; }
 .announce span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .announce svg { color: var(--gold); }
-html.scrolled .announce { display: none; }
 .mainbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 12px 32px; background: #fff; border-bottom: 1px solid var(--line); }
 .mainbar .logo { color: var(--ink); font-size: 28px; }
 .mainbar-logo { justify-self: start; }
@@ -598,3 +597,7 @@ html.scrolled .announce { display: none; }
 .footer-inner.footer-inner-4 { grid-template-columns: 2fr 1fr 1fr 1fr; }
 @media (max-width: 900px) { .footer-inner.footer-inner-4 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .footer-inner.footer-inner-4 { grid-template-columns: 1fr; } }
+
+/* v4.5: a faixa de avisos sai de cena rolando, sem mudar a altura da página (evitava a tela tremendo) */
+.announce { height: 34px; padding-top: 0; padding-bottom: 0; align-items: center; box-sizing: border-box; overflow: hidden; }
+header { top: -34px; }
