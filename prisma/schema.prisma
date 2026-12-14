@@ -78,6 +78,8 @@ model Store {
   cardUrl     String?  // business card próprio (imagem) aprovado pelo admin
   cardPhone   String?  // contato que aparece no business card digital
   cardEmail   String?
+  cardTheme   String   @default("classic") // estilo do business card: classic, minimal, bold, night, market
+  cardTagline String?  // frase curta no cartão (ex.: "Wedding & portrait photographer")
   brandAssets BrandAsset[]
   segment     String?  // slug da categoria principal (para o ranking por segmento)
   color       String   @default("#0F3B47") // cor principal (uma das 30 da paleta ou a cor do logo)
@@ -241,7 +243,7 @@ enum BrandKind {
   CARD
 }
 
-// Logo ou business card enviado pelo vendedor. Só aparece na loja depois que o admin aprova.
+// Logo ou business card enviado pelo vendedor. Vai para a loja na hora; o admin pode tirar do ar depois.
 // "source": UPLOAD (arquivo próprio), EDITOR (criado no Kiosk) ou CANVA (feito no Canva e enviado).
 // A imagem fica guardada no próprio banco (PNG/JPEG/WEBP, já reduzida no navegador) e é servida em /logo/<id>.
 model BrandAsset {

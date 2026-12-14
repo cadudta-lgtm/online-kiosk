@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "./db";
 import { currentUserId, isAdmin } from "./auth";
 import type { FormState } from "./actions";
+import { isCardTheme } from "./cardThemes";
 
 /** Tamanho máximo da imagem já decodificada. O navegador reduz antes de enviar. */
 const MAX_BYTES = 1.5 * 1024 * 1024;
@@ -66,6 +67,8 @@ export async function removeBrandImage(kind: "LOGO" | "CARD") {
 }
 
 const contactSchema = z.object({
+  cardTheme: z.string().refine(isCardTheme, "Pick a card style."),
+  cardTagline: z.string().trim().max(60, "Keep the tagline under 60 characters.").optional().transform((v) => v || null),
   cardPhone: z.string().trim().max(30).optional().transform((v) => v || null),
   cardEmail: z.string().trim().max(120).optional().transform((v) => v || null).refine((v) => v === null || z.string().email().safeParse(v).success, "Invalid email."),
 });
@@ -77,7 +80,8 @@ export async function updateCardDetails(_: FormState, form: FormData): Promise<F
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
   await db.store.update({ where: { id: store.id }, data: parsed.data });
   revalidatePath(`/store/${store.slug}/card`);
-  return { ok: "Card details saved." };
+  revalidatePath("/store/branding");
+  return { ok: "Card saved. It's live now." };
 }
 
 /** Admin tira do ar um logo/cartão impróprio (a loja volta para as iniciais). */

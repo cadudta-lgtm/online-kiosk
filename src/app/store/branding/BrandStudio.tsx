@@ -92,7 +92,7 @@ export function Uploader({ kind, source, cta }: { kind: Kind; source: Source; ct
   );
 }
 
-const SHAPES = [["circle", "Circle"], ["rounded", "Rounded"], ["square", "Square"], ["awning", "Market awning"], ["none", "No background"]] as const;
+const SHAPES = [["circle", "Circle"], ["ring", "Ring"], ["rounded", "Rounded"], ["badge", "Framed badge"], ["square", "Square"], ["awning", "Market awning"], ["none", "No background"]] as const;
 type Shape = (typeof SHAPES)[number][0];
 const LIGHTS = ["#FFFFFF", "#F6F0E6", "#FCE7A8", "#FBE2D8", "#E0EDE4", "#DCEBFA"];
 
@@ -108,10 +108,15 @@ function draw(ctx: CanvasRenderingContext2D, d: Design) {
   // Fundo
   ctx.fillStyle = d.bg;
   ctx.beginPath();
-  if (d.shape === "circle") ctx.arc(SIZE / 2, SIZE / 2, SIZE / 2 - 4, 0, Math.PI * 2);
-  else if (d.shape === "rounded" || d.shape === "awning") ctx.roundRect(4, 4, SIZE - 8, SIZE - 8, 110);
+  if (d.shape === "circle" || d.shape === "ring") ctx.arc(SIZE / 2, SIZE / 2, SIZE / 2 - 4, 0, Math.PI * 2);
+  else if (d.shape === "rounded" || d.shape === "awning" || d.shape === "badge") ctx.roundRect(4, 4, SIZE - 8, SIZE - 8, 110);
   else if (d.shape === "square") ctx.rect(0, 0, SIZE, SIZE);
   if (d.shape !== "none") ctx.fill();
+  // Contorno interno, para um acabamento de selo
+  ctx.strokeStyle = d.fg;
+  ctx.lineWidth = 8;
+  if (d.shape === "ring") { ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, SIZE / 2 - 34, 0, Math.PI * 2); ctx.stroke(); }
+  if (d.shape === "badge") { ctx.beginPath(); ctx.roundRect(30, 30, SIZE - 60, SIZE - 60, 86); ctx.stroke(); }
   if (d.shape === "awning") {
     // Toldo listrado com recorte em ondas, como o do Kiosk
     ctx.save();
@@ -134,7 +139,7 @@ function draw(ctx: CanvasRenderingContext2D, d: Design) {
   const hasTag = d.tagline.trim().length > 0;
   const top = d.shape === "awning" ? 130 : 0;
   const area = SIZE - top;
-  const maxW = d.shape === "circle" ? SIZE * 0.66 : SIZE * 0.78;
+  const maxW = d.shape === "circle" || d.shape === "ring" ? SIZE * 0.62 : d.shape === "badge" ? SIZE * 0.7 : SIZE * 0.78;
   const iconSize = icon ? (hasText ? 150 : 280) : 0;
   let textSize = 0;
   if (hasText) {
@@ -175,6 +180,33 @@ function draw(ctx: CanvasRenderingContext2D, d: Design) {
   }
 }
 
+/** Modelos prontos: um clique preenche o editor, e o vendedor ajusta o resto. */
+function templates(name: string, color: string): { label: string; d: Design }[] {
+  const ini = initials(name);
+  return [
+    { label: "Monogram", d: { text: ini, tagline: name, font: "classic", icon: "none", shape: "ring", bg: color, fg: "#FFFFFF" } },
+    { label: "Market stall", d: { text: ini, tagline: name, font: "bold", icon: "store", shape: "awning", bg: color, fg: "#FFFFFF" } },
+    { label: "Clean studio", d: { text: name.split(/\s+/)[0].slice(0, 10), tagline: "", font: "clean", icon: "none", shape: "none", bg: "#FFFFFF", fg: color } },
+    { label: "Poster", d: { text: name.split(/\s+/)[0].slice(0, 9).toUpperCase(), tagline: "Est. " + new Date().getFullYear(), font: "tall", icon: "none", shape: "square", bg: "#111111", fg: "#FCE7A8" } },
+    { label: "Handmade", d: { text: name.split(/\s+/)[0].slice(0, 10), tagline: "handmade", font: "script", icon: "heart", shape: "badge", bg: "#F6F0E6", fg: color } },
+    { label: "Tradie", d: { text: ini, tagline: "Services", font: "bold", icon: "tool", shape: "rounded", bg: "#F2B441", fg: "#111111" } },
+    { label: "Garden", d: { text: ini, tagline: name, font: "classic", icon: "leaf", shape: "circle", bg: "#1F5B3F", fg: "#E0EDE4" } },
+    { label: "Typewriter", d: { text: ini, tagline: name, font: "mono", icon: "none", shape: "badge", bg: "#FFFFFF", fg: "#111111" } },
+  ];
+}
+
+/** Miniatura de um modelo (o mesmo desenho do editor, só que pequeno). */
+function TemplateThumb({ d, ready, label, onPick }: { d: Design; ready: boolean; label: string; onPick: () => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { const ctx = ref.current?.getContext("2d"); if (ctx) draw(ctx, d); }, [d, ready]);
+  return (
+    <button type="button" className="template" onClick={onPick} title={`Start from “${label}”`}>
+      <canvas ref={ref} width={SIZE} height={SIZE} aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
 function initials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [name.slice(0, 2)]).join("").toUpperCase();
@@ -197,8 +229,10 @@ export function LogoMaker({ storeName, storeColor }: { storeName: string; storeC
   const [d, setD] = useState<Design>({ text: initials(storeName), tagline: storeName, font: "bold", icon: "none", shape: "circle", bg: storeColor, fg: "#FFFFFF" });
   const [ready, setReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [png, setPng] = useState<string | null>(null);
   const { send, pending, feedback } = useSend();
   const set = <K extends keyof Design>(k: K, v: Design[K]) => setD((p) => ({ ...p, [k]: v }));
+  const tpls = templates(storeName, storeColor);
 
   // Espera as fontes carregarem para o desenho sair certo.
   useEffect(() => {
@@ -206,14 +240,28 @@ export function LogoMaker({ storeName, storeColor }: { storeName: string; storeC
   }, []);
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
-    if (ctx) draw(ctx, d);
+    if (ctx) { draw(ctx, d); setPng(canvas.current!.toDataURL("image/png")); }
   }, [d, ready]);
 
   return (
+    <div className="maker-wrap">
+    <div className="templates" role="list" aria-label="Ready-made templates">
+      <strong>Start from a template</strong>
+      <div className="template-row">
+        {tpls.map((t) => <TemplateThumb key={t.label} label={t.label} d={t.d} ready={ready} onPick={() => setD(t.d)} />)}
+      </div>
+    </div>
     <div className="maker">
       <div className="maker-preview">
         <canvas ref={canvas} width={SIZE} height={SIZE} aria-label="Logo preview" />
         <small className="muted">This is exactly how your logo will look.</small>
+        {png && (
+          <div className="mockups" aria-label="How it looks on Kiosk">
+            <div className="mock-store" style={{ background: storeColor }}><img src={png} alt="" /><b>{storeName}</b></div>
+            <div className="mock-row"><span className="mock-avatar"><img src={png} alt="" /></span><span><b>{storeName}</b><small>Top seller · 5.0 ★</small></span></div>
+          </div>
+        )}
+        {png && <a className="btn-line" href={png} download={`${storeName.replace(/[^\w]+/g, "-").toLowerCase()}-logo.png`}>Download PNG</a>}
       </div>
       <div className="maker-controls form">
         <div className="row">
@@ -245,6 +293,7 @@ export function LogoMaker({ storeName, storeColor }: { storeName: string; storeC
           {pending ? "Sending…" : "Use this logo"}
         </button>
       </div>
+    </div>
     </div>
   );
 }
