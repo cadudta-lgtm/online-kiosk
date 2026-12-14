@@ -53,6 +53,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
           ) : firstAd ? (
             <Link href={`/listing/${firstAd.id}`} className="store-btn">Chat with us</Link>
           ) : null}
+          <Link href={`/store/${store.slug}/card`} className="store-btn-outline">Business card</Link>
           {store.website && <a href={externalUrl(store.website)!} target="_blank" rel="noopener noreferrer" className="store-btn-outline">Official website</a>}
         </div>
       </section>
