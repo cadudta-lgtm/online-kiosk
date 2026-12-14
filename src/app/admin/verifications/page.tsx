@@ -25,7 +25,7 @@ export default async function AdminVerifications() {
           <span>Address: {v.address}</span>
           <div className="row">
             <a href={docLink(v.docFrontUrl)} target="_blank" rel="noopener noreferrer">ID (front)</a>
-            <a href={docLink(v.docBackUrl)} target="_blank" rel="noopener noreferrer">ID (back)</a>
+            {v.docBackUrl && <a href={docLink(v.docBackUrl)} target="_blank" rel="noopener noreferrer">ID (back)</a>}
             <a href={docLink(v.selfieUrl)} target="_blank" rel="noopener noreferrer">Selfie</a>
           </div>
           <div className="row">

@@ -2,6 +2,7 @@
 
 import "./PhotoUpload.css";
 import { useEffect, useRef, useState } from "react";
+import { readDraft } from "@/lib/formDraft";
 
 type Kind = "listing" | "id";
 type Item = { key: string; preview: string; url?: string; error?: string; progress: boolean };
@@ -97,6 +98,11 @@ function DropZone({ onFiles, multiple, capture, label, hint }: {
 export function PhotoUploader({ name, min, max, initial = [] }: { name: string; min: number; max: number; initial?: string[] }) {
   const [items, setItems] = useState<Item[]>(() => initial.map((u, i) => ({ key: `init${i}`, preview: u, url: u, progress: false })));
   const [note, setNote] = useState("");
+  // Volta as fotos já enviadas se a página recarregou por causa de uma atualização do site.
+  useEffect(() => {
+    const saved = readDraft()?.[name]?.[0];
+    if (saved) setItems(saved.split("\n").filter(Boolean).map((u, i) => ({ key: `draft${i}`, preview: u, url: u, progress: false })));
+  }, [name]);
   useEffect(() => () => items.forEach((i) => i.preview.startsWith("blob:") && URL.revokeObjectURL(i.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const add = async (files: File[]) => {
@@ -159,6 +165,10 @@ export function PhotoUploader({ name, min, max, initial = [] }: { name: string; 
 /** Uma foto (frente/verso do documento, selfie). Guarda o caminho privado no campo `name`. */
 export function SingleUpload({ name, label, hint, selfie = false }: { name: string; label: string; hint?: string; selfie?: boolean }) {
   const [item, setItem] = useState<Item | null>(null);
+  useEffect(() => {
+    const saved = readDraft()?.[name]?.[0];
+    if (saved) setItem({ key: "draft", preview: "", url: saved, progress: false });
+  }, [name]);
   const add = async (files: File[]) => {
     const f = files[0];
     if (!f) return;
@@ -176,7 +186,7 @@ export function SingleUpload({ name, label, hint, selfie = false }: { name: stri
       {item ? (
         <div className={`single-preview${item.error ? " bad" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.preview} alt={label} />
+          {item.preview ? <img src={item.preview} alt={label} /> : <span className="single-placeholder">✓</span>}
           <div>
             <strong>{label}</strong>
             <small className={item.error ? "error-text" : item.url ? "ok-text" : "muted"}>
@@ -190,5 +200,29 @@ export function SingleUpload({ name, label, hint, selfie = false }: { name: stri
       )}
       <input type="hidden" name={name} value={item?.url ?? ""} />
     </div>
+  );
+}
+
+/** Fotos do documento. Passaporte não tem verso: só a página da foto + selfie. */
+export function IdUploads() {
+  const [passport, setPassport] = useState(false);
+  useEffect(() => {
+    const sel = document.querySelector<HTMLSelectElement>('select[name="idType"]');
+    if (!sel) return;
+    const on = () => setPassport(sel.value === "PASSPORT");
+    on();
+    sel.addEventListener("change", on);
+    return () => sel.removeEventListener("change", on);
+  }, []);
+  return (
+    <>
+      <SingleUpload
+        name="docFrontUrl"
+        label={passport ? "Passport – photo page" : "Driver licence – front"}
+        hint={passport ? "Open the passport at the page with your photo. All corners visible, no glare." : "Place it on a dark surface, all 4 corners visible, no glare."}
+      />
+      {!passport && <SingleUpload name="docBackUrl" label="Driver licence – back" />}
+      <SingleUpload name="selfieUrl" label={`Selfie holding your ${passport ? "passport" : "licence"}`} hint="Your face and the document must both be clear." selfie />
+    </>
   );
 }
