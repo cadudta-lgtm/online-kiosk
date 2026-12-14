@@ -8,6 +8,7 @@ import { currentUserId, isAdmin, signIn, signOut } from "./auth";
 import { MAX_PHOTOS, MIN_PHOTOS, STORE_PALETTE } from "./categories";
 import { evidenceHash, newDealCode } from "./deals";
 import { slugify } from "./format";
+import { BOOST_DAYS, DEAL_HOURS, MAX_ACTIVE_BOOSTS, isBoosted } from "./promo";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -111,6 +112,9 @@ const storeSchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Invalid colour."),
   darkText: z.string().optional().transform((v) => v === "on"),
   website: handle, instagram: handle, facebook: handle, whatsapp: handle, tiktok: handle, youtube: handle, linkedin: handle,
+  couponCode: z.string().trim().toUpperCase().optional().transform((v) => v || null)
+    .refine((v) => v === null || /^[A-Z0-9]{3,15}$/.test(v), "Coupon code: 3 to 15 letters or numbers (e.g. SAVE10)."),
+  couponText: z.string().trim().max(80, "Keep the coupon description under 80 characters.").optional().transform((v) => v || null),
 });
 
 export async function updateStore(_: FormState, form: FormData): Promise<FormState> {
@@ -121,7 +125,9 @@ export async function updateStore(_: FormState, form: FormData): Promise<FormSta
   const parsed = storeSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
   if (raw.palette && raw.palette !== "custom" && !STORE_PALETTE.includes(raw.palette as never)) return { error: "Invalid colour." };
+  if (parsed.data.couponCode && !parsed.data.couponText) return { error: "Say what the coupon gives (e.g. 10% off orders over $50)." };
   const store = await db.store.update({ where: { userId }, data: { ...parsed.data, description: parsed.data.description ?? null } });
+  revalidatePath("/");
   revalidatePath(`/store/${store.slug}`);
   return { ok: "Store updated." };
 }
@@ -247,4 +253,59 @@ export async function submitReview(_: FormState, form: FormData): Promise<FormSt
   });
   revalidatePath(`/receipt/${code}`);
   return { ok: "Thanks for your review!" };
+}
+
+// ---------- Ferramentas de venda ----------
+
+async function ownAd(adId: string) {
+  const userId = await requireUser(`/listing/${adId}`);
+  const ad = await db.ad.findUnique({ where: { id: adId } });
+  if (!ad || ad.sellerId !== userId) redirect(`/listing/${adId}`);
+  return { userId, ad };
+}
+
+/** Impulsionar: o anúncio aparece primeiro nas buscas e na vitrine "Featured" por 7 dias (grátis por enquanto). */
+export async function boostAd(adId: string, _: FormState): Promise<FormState> {
+  const { userId, ad } = await ownAd(adId);
+  const now = new Date();
+  if (isBoosted(ad, now)) return { error: `Already boosted until ${ad.boostedUntil!.toLocaleDateString("en-NZ")}.` };
+  const active = await db.ad.count({ where: { sellerId: userId, boostedUntil: { gt: now } } });
+  if (active >= MAX_ACTIVE_BOOSTS) return { error: `You can boost up to ${MAX_ACTIVE_BOOSTS} listings at a time.` };
+  await db.ad.update({ where: { id: adId }, data: { boostedUntil: new Date(now.getTime() + BOOST_DAYS * 864e5) } });
+  revalidatePath(`/listing/${adId}`);
+  return { ok: `Boosted for ${BOOST_DAYS} days. It now shows first in search and in Featured.` };
+}
+
+const dealSchema = z.object({
+  price: z.string().transform((v) => v.replace(/[\s,$]/g, "")).pipe(z.string().regex(/^\d+(\.\d{1,2})?$/, "Invalid deal price (e.g. 99.00).")),
+  hours: z.coerce.number().refine((h) => (DEAL_HOURS as readonly number[]).includes(h), "Pick 24, 48 or 72 hours."),
+});
+
+/** Oferta relâmpago: preço com desconto por tempo limitado (até 72h), com contagem regressiva na vitrine. */
+export async function setFlashDeal(adId: string, _: FormState, form: FormData): Promise<FormState> {
+  const { ad } = await ownAd(adId);
+  const parsed = dealSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the deal." };
+  const dealPriceCents = Math.round(Number(parsed.data.price) * 100);
+  if (dealPriceCents <= 0 || dealPriceCents > ad.priceCents * 0.95) return { error: "The deal price must be at least 5% below the normal price." };
+  await db.ad.update({ where: { id: adId }, data: { dealPriceCents, dealEndsAt: new Date(Date.now() + parsed.data.hours * 36e5) } });
+  revalidatePath(`/listing/${adId}`);
+  return { ok: `Flash deal is live for ${parsed.data.hours} hours.` };
+}
+
+export async function endFlashDeal(adId: string) {
+  await ownAd(adId);
+  await db.ad.update({ where: { id: adId }, data: { dealPriceCents: null, dealEndsAt: null } });
+  revalidatePath(`/listing/${adId}`);
+}
+
+/** Favoritar / desfavoritar (coração). */
+export async function toggleFavorite(adId: string, back: string) {
+  const userId = await requireUser(back.startsWith("/") ? back : "/");
+  const key = { userId_adId: { userId, adId } };
+  const fav = await db.favorite.findUnique({ where: key });
+  if (fav) await db.favorite.delete({ where: key });
+  else await db.favorite.create({ data: { userId, adId } });
+  revalidatePath(back.startsWith("/") ? back : "/");
+  revalidatePath("/saved");
 }

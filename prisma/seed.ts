@@ -40,6 +40,7 @@ async function main() {
       userId: seller.id, slug: "studio-lumen", name: "Studio Lumen Photography", segment: "services", color: "#6B3FA0",
       description: "Event, portrait and product photography. Ask for a quote in chat.",
       website: "https://example.com", instagram: "https://instagram.com/", whatsapp: "https://wa.me/64210000000",
+      couponCode: "LUMEN10", couponText: "10% off any shoot booked this month",
     },
   });
 
@@ -51,13 +52,35 @@ async function main() {
         city: "Auckland", images: photos("ensaio"), sellerId: seller.id, categoryId: await cat("services"),
       },
     });
+    const hour = 36e5;
     await db.ad.create({
       data: {
+        boostedUntil: new Date(Date.now() + 7 * 24 * hour), dealPriceCents: 119000, dealEndsAt: new Date(Date.now() + 47 * hour),
         kind: "PRODUCT", title: "Smartphone 128 GB, like new, boxed", priceCents: 145000,
         description: "One year old, always kept in a case with a screen protector. Comes with box, cable and receipt.",
         city: "Auckland", images: photos("phone"), sellerId: seller.id, categoryId: await cat("electronics"),
       },
     });
+
+    // Mais anúncios de exemplo (alguns impulsionados e com oferta relâmpago) para a vitrine.
+    const extras: [string, number, string, string, number?, boolean?][] = [
+      ["Road bike, 54 cm, recently serviced", 89000, "sports", "Wellington", 69000, true],
+      ["Three-seater linen sofa, oatmeal", 120000, "home", "Christchurch", undefined, true],
+      ["Console bundle with two controllers", 52000, "gaming", "Hamilton", 42000],
+      ["Wool coat, size 10, barely worn", 18000, "women", "Dunedin", 12500],
+      ["Kids' balance bike", 6000, "kids", "Tauranga"],
+      ["Handmade ceramic mug set (4)", 9000, "handmade", "Nelson", undefined, true],
+    ];
+    for (const [title, priceCents, slug, city, deal, boost] of extras) {
+      await db.ad.create({
+        data: {
+          kind: "PRODUCT", title, priceCents, city, images: photos(slug + title.length), sellerId: seller.id, categoryId: await cat(slug),
+          description: `${title}. Well looked after, pick up in ${city} or chat about courier options.`,
+          ...(deal ? { dealPriceCents: deal, dealEndsAt: new Date(Date.now() + (12 + title.length) * hour) } : {}),
+          ...(boost ? { boostedUntil: new Date(Date.now() + 5 * 24 * hour) } : {}),
+        },
+      });
+    }
 
     // Conversa + recibo confirmado + avaliação 5 estrelas (para o ranking da página inicial).
     const conv = await db.conversation.create({ data: { adId: service.id, buyerId: buyer.id, sellerId: seller.id } });
