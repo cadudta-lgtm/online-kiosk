@@ -1,5 +1,6 @@
 "use server";
 
+import { scanMessage } from "./chatSafety";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -61,13 +62,21 @@ export async function makeOffer(_: FormState, form: FormData): Promise<FormState
   const open = await db.offer.findMany({ where: { conversationId, status: "PENDING" } });
   const counter = open.some((o) => o.fromId !== userId);
   const isCounter = counter ? "Counter-offer" : "Offer";
+  // Segurança do chat: não manda proposta para conta bloqueada; o texto livre (local e nota) passa pelo detector de golpe.
+  const other = await db.user.findUnique({ where: { id: conv.buyerId === userId ? conv.sellerId : conv.buyerId }, select: { blockedAt: true } });
+  if (other?.blockedAt) return { error: "This account has been suspended. Don't send money or personal details." };
+  const flags = scanMessage(`${place ?? ""}\n${note ?? ""}`);
   const body = `💬 ${isCounter}: ${summary({ amountCents, handover, place, when })}${note ? `\nNote: ${note}` : ""}`;
-  await db.$transaction([
+  const results = await db.$transaction([
     ...open.map((o) => db.offer.update({ where: { id: o.id }, data: { status: o.fromId === userId ? "WITHDRAWN" : "DECLINED", respondedAt: new Date() } })),
     db.offer.create({ data: { conversationId, fromId: userId, amountCents, handover, place, when, note } }),
-    db.message.create({ data: { conversationId, senderId: userId, body } }),
+    db.message.create({ data: { conversationId, senderId: userId, body, flags } }),
     db.conversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } }),
   ]);
+  if (flags.length) {
+    const message = results[results.length - 2] as { id: string };
+    await db.safetyAlert.create({ data: { messageId: message.id, conversationId, senderId: userId, flags } });
+  }
   revalidatePath(`/messages/${conversationId}`);
   return { ok: counter ? "Counter-offer sent. It's saved in this chat." : "Offer sent. It's saved in this chat." };
 }

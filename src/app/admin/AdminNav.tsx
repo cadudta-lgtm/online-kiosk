@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 
-/** Abas do admin: painel, verificações e logos/cartões (com o número de pendências). */
-export async function AdminNav({ active }: { active: "dashboard" | "verifications" | "branding" | "reviews" }) {
-  const [v, r] = await Promise.all([
+/** Abas do admin: painel, verificações, segurança do chat, avaliações e logos/cartões (com o número de pendências). */
+export async function AdminNav({ active }: { active: "dashboard" | "verifications" | "safety" | "reviews" | "branding" }) {
+  const [v, reports, alerts, reviews] = await Promise.all([
     db.sellerVerification.count({ where: { status: "PENDING" } }),
+    db.chatReport.count({ where: { status: "OPEN" } }),
+    db.safetyAlert.count({ where: { status: "OPEN" } }),
     db.review.count({ where: { reports: { some: { status: "OPEN" } } } }),
   ]);
   const tab = (id: typeof active, href: string, label: string, n?: number) => (
@@ -16,8 +18,9 @@ export async function AdminNav({ active }: { active: "dashboard" | "verification
     <nav className="adm-tabs" aria-label="Admin">
       {tab("dashboard", "/admin", "Dashboard")}
       {tab("verifications", "/admin/verifications", "Seller verifications", v)}
+      {tab("safety", "/admin/safety", "Chat safety", reports + alerts)}
+      {tab("reviews", "/admin/reviews", "Reported reviews", reviews)}
       {tab("branding", "/admin/branding", "Logos & cards")}
-      {tab("reviews", "/admin/reviews", "Reported reviews", r)}
     </nav>
   );
 }

@@ -40,10 +40,7 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
   return (
     <div className="narrow">
       <AdminNav active="reviews" />
-      <div className="row-between">
-        <h1>Reported reviews ({open.length})</h1>
-        <Link href="/admin/verifications">Seller verifications →</Link>
-      </div>
+      <h1>Reported reviews ({open.length})</h1>
       <p className="review-rules">
         <b>Before removing:</b> under the Fair Trading Act, Kiosk must not hide honest negative reviews. Keep a review if it describes a real
         experience, even if the seller disagrees (they can reply publicly). Remove only reviews that are fake or paid for, abusive, share
