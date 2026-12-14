@@ -77,8 +77,6 @@ model Store {
   cardUrl     String?  // business card próprio (imagem) aprovado pelo admin
   cardPhone   String?  // contato que aparece no business card digital
   cardEmail   String?
-  couponCode  String?  // TEMP (vem do outro thread)
-  couponText  String?  // TEMP
   brandAssets BrandAsset[]
   segment     String?  // slug da categoria principal (para o ranking por segmento)
   color       String   @default("#0F3B47") // cor principal (uma das 30 da paleta ou a cor do logo)
