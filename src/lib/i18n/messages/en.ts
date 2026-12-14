@@ -346,6 +346,28 @@ export const en = {
   "reviews.reason.WRONG": "It's about a different seller or item",
   "reviews.reason.OTHER": "Something else",
   "reviews.cardTitle": "Seller rating: {avg} out of 5 from {n} verified deals",
+  // Segurança do chat
+  "login.blocked": "This account has been suspended for breaking Kiosk's rules. If you think this is a mistake, contact us through the Contact page.",
+  "chat.privacy": "To keep you safe, messages are checked automatically for common scams, and our team may read a conversation if it is reported.",
+  "chat.warn.payment": "This message mentions paying outside Kiosk or in advance. Never pay before you see the item.",
+  "chat.warn.link": "This message has a link to another website. Don't enter passwords or card details.",
+  "chat.warn.contact": "This person wants to move to WhatsApp, phone or email. Scammers often do this: keep the chat on Kiosk.",
+  "chat.blockedOther": "This account has been suspended by Kiosk's safety team. Don't send money or personal details.",
+  "chat.report.title": "Report this conversation",
+  "chat.report.info": "Our safety team will read this conversation to check what happened. We don't tell the other person who reported it.",
+  "chat.report.reason": "What's wrong?",
+  "chat.report.reason.SCAM": "Scam or fraud",
+  "chat.report.reason.PAYMENT": "Asked me to pay outside Kiosk or in advance",
+  "chat.report.reason.FAKE_ITEM": "Fake, stolen or prohibited item",
+  "chat.report.reason.HARASSMENT": "Threats, harassment or offensive messages",
+  "chat.report.reason.SPAM": "Spam",
+  "chat.report.reason.OTHER": "Something else",
+  "chat.report.details": "Tell us more (optional)",
+  "chat.report.send": "Send report",
+  "chat.report.sent": "Thanks. Our team will review this conversation.",
+  "chat.report.already": "You've already reported this conversation. We're looking into it.",
+  "chat.report.pickReason": "Choose what's wrong.",
+  "chat.report.error": "This conversation couldn't be reported.",
 } as const;
 
 export type MessageKey = keyof typeof en;

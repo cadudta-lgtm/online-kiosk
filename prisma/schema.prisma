@@ -39,6 +39,13 @@ model User {
   reviewsReceived Review[] @relation("ReviewTarget")
   reviewVotes     ReviewVote[]
   reviewReports   ReviewReport[]
+
+  // Segurança do chat: conta bloqueada pelo admin (não entra, não manda mensagens, anúncios pausados).
+  blockedAt     DateTime?
+  blockedReason String?
+  chatReportsMade     ChatReport[]  @relation("ChatReporter")
+  chatReportsAgainst  ChatReport[]  @relation("ChatReported")
+  safetyAlerts        SafetyAlert[]
 }
 
 enum VerificationStatus {
@@ -179,6 +186,8 @@ model Conversation {
   updatedAt DateTime  @updatedAt
   messages  Message[]
   deals     Deal[]
+  reports   ChatReport[]
+  alerts    SafetyAlert[]
 
   @@unique([adId, buyerId])
   @@index([sellerId, updatedAt])
@@ -194,6 +203,9 @@ model Message {
   body           String
   readAt         DateTime?
   createdAt      DateTime     @default(now())
+  // Sinais automáticos de golpe (ex.: "payment", "link", "contact"). Vazio = mensagem normal.
+  flags          String[]     @default([])
+  alerts         SafetyAlert[]
 
   @@index([conversationId, createdAt])
 }
@@ -377,4 +389,49 @@ model SiteEvent {
 
   @@index([type, createdAt])
   @@index([createdAt])
+}
+
+// ---------- Segurança do chat ----------
+enum SafetyStatus {
+  OPEN
+  DISMISSED // admin olhou e estava tudo bem
+  ACTIONED  // admin tomou uma providência (ex.: bloqueou alguém)
+}
+
+/** Denúncia de uma conversa feita por quem participa dela. Só conversas denunciadas ou com alerta podem ser lidas pelo admin. */
+model ChatReport {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  reporterId     String
+  reporter       User         @relation("ChatReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedId     String
+  reported       User         @relation("ChatReported", fields: [reportedId], references: [id], onDelete: Cascade)
+  reason         String
+  details        String?
+  status         SafetyStatus @default(OPEN)
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+  resolution     String?
+
+  @@index([status, createdAt])
+  @@index([conversationId])
+}
+
+/** Alerta automático: uma mensagem com sinais de golpe (pagamento fora do site, link, troca de contato). */
+model SafetyAlert {
+  id             String       @id @default(cuid())
+  messageId      String
+  message        Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  flags          String[]
+  status         SafetyStatus @default(OPEN)
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+
+  @@index([status, createdAt])
+  @@index([conversationId])
 }

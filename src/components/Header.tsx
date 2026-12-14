@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Bell, ChevronDown, Heart, Menu, MessageCircle, Search, ShieldCheck, Tag, User, Zap } from "lucide-react";
-import { auth, isAdmin } from "@/lib/auth";
+import { auth, currentUserId, isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { logout } from "@/lib/actions";
 import { CATEGORIES } from "@/lib/categories";
@@ -23,9 +23,9 @@ const NAV: { href: string; label: MessageKey }[] = [
 const ic = { size: 21, strokeWidth: 1.7, "aria-hidden": true } as const;
 
 export async function Header() {
-  const session = await auth();
+  const me = await currentUserId(); // null também para conta bloqueada
+  const session = me ? await auth() : null;
   const { t } = await getI18n();
-  const me = session?.user?.id;
   const admin = me ? await isAdmin() : false;
   // Mensagens não lidas (de outra pessoa, em conversas minhas).
   const unread = me

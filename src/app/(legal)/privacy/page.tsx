@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <tbody>
           <tr><td>Name, email address and profile picture</td><td>Google, when you choose &ldquo;Continue with Google&rdquo;. We never receive your Google password.</td><td>To create your account and log you in.</td></tr>
           <tr><td>Listings, photos, prices, store page, logo, business card, coupons and flash deals</td><td>You</td><td>To publish them on Kiosk.</td></tr>
-          <tr><td>Chat messages</td><td>You and the people you chat with</td><td>To deliver your messages, create receipts, and investigate fraud or abuse reports.</td></tr>
+          <tr><td>Chat messages</td><td>You and the people you chat with</td><td>To deliver your messages, create receipts, check for scams automatically, and investigate reports (see section 4A).</td></tr>
           <tr><td>Seller verification: full legal name, date of birth, address, NZ mobile number, photo ID type and number, photos of your ID and a selfie, optional NZBN</td><td>You, when you apply to sell</td><td>To confirm sellers are real adults, reduce scams and identify traders. Required by our <Link href="/seller-policy">Seller verification policy</Link>.</td></tr>
           <tr><td>Receipts, anti-fraud codes, reviews and ratings</td><td>You and the other person in the deal</td><td>To record deals, let anyone check a receipt and show seller ratings.</td></tr>
           <tr><td>Saved listings, invitation code used, boosts and deals you run</td><td>Your use of Kiosk</td><td>To provide those features and invitation rewards.</td></tr>
@@ -45,12 +45,23 @@ export default function PrivacyPage() {
       <h2>4. Who can see it</h2>
       <ul>
         <li><strong>Everyone:</strong> your public name and picture, listings, store page, logo, business card, ratings and reviews, and whether you are a verified seller.</li>
-        <li><strong>Only the people in a chat:</strong> your messages. Receipts show the item, the date, the names of both people and the anti-fraud code; anyone with the code can check that a receipt is genuine.</li>
+        <li><strong>The people in a chat:</strong> your messages. Kiosk&rsquo;s safety staff can also read a conversation, but only when it has been reported or flagged by our automatic scam check (see section 4A). Receipts show the item, the date, the names of both people and the anti-fraud code; anyone with the code can check that a receipt is genuine.</li>
         <li><strong>Kiosk staff only:</strong> verification documents, your date of birth, address and phone number. These are never shown on the site.</li>
         <li><strong>Service providers</strong> who help us run Kiosk and process data only on our behalf: Vercel Inc. (hosting, USA and global edge network), Supabase Inc. (database, servers in Australia), and Google LLC (login).</li>
         <li><strong>Authorities:</strong> the Police, courts, the Commerce Commission, Netsafe or other agencies, where the law requires or allows it, for example to prevent or investigate a crime or a serious threat to someone&rsquo;s safety.</li>
         <li><strong>A buyer of our business</strong>, if Kiosk is sold or restructured, under the same protections.</li>
       </ul>
+
+      <h2 id="chat-safety">4A. Chat safety: automatic checks and reported conversations</h2>
+      <p>Scams in online classifieds often start in the chat. To protect buyers and sellers:</p>
+      <ul>
+        <li><strong>Automatic check:</strong> every message is checked by software (not a person) for common scam signs, such as asking to pay outside Kiosk or in advance, links to other websites, or asking to move to WhatsApp, phone or email. If a message has one of these signs, the person who receives it sees a safety warning, and the message is marked for our safety staff.</li>
+        <li><strong>When staff read a conversation:</strong> only when someone in the conversation reports it, or when a message was marked by the automatic check. Staff do not browse other conversations.</li>
+        <li><strong>What we may do:</strong> close the report, warn a user, remove content, or suspend (block) an account under our <Link href="/terms">Terms of use</Link>. A suspended account cannot log in or send messages, and its listings are paused. If your account is suspended you can ask us to review the decision.</li>
+        <li><strong>Who knows about a report:</strong> we do not tell the other person who made a report, unless the law requires it (for example, a request from the Police).</li>
+        <li>Reports, alerts and the related messages are kept as described in section 7 under &ldquo;Reports and fraud records&rdquo;.</li>
+      </ul>
+      <p>We do this to prevent fraud and keep Kiosk safe (Information Privacy Principles 1, 3 and 10 of the Privacy Act 2020). You are told about it here and in the chat itself.</p>
 
       <h2>5. Sending information overseas</h2>
       <p>Some of our service providers store or process information outside New Zealand (mainly Australia and the United States). Under Information Privacy Principle 12 we only do this where the provider is subject to privacy laws or contractual safeguards that give comparable protection to the Privacy Act 2020.</p>

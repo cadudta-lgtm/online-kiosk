@@ -50,7 +50,7 @@ export default function TermsPage() {
       <ul>
         <li>Use the chat to arrange your deal. Do not send spam, unsolicited commercial messages, threats, harassment or anything that breaks the Harmful Digital Communications Act 2015 or the Unsolicited Electronic Messages Act 2007.</li>
         <li>Do not use contact details you learn on Kiosk to send marketing to people who have not agreed to it.</li>
-        <li>We may automatically or manually review messages to prevent fraud and abuse, and when investigating a report. See the <Link href="/privacy">Privacy policy</Link>.</li>
+        <li>Messages are checked automatically for common scam signs, and our safety staff may read a conversation when it is reported or flagged by that check. We may suspend accounts that scam, harass or break these terms. See <Link href="/privacy#chat-safety">Chat safety in the Privacy policy</Link>.</li>
       </ul>
 
       <h2>6. Receipts, reviews and ratings</h2>

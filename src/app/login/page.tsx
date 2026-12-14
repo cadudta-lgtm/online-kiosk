@@ -3,14 +3,15 @@ import { devLoginEnabled } from "@/lib/auth";
 import { loginDev, loginGoogle } from "@/lib/actions";
 import { getI18n } from "@/lib/i18n/server";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; blocked?: string; error?: string }> }) {
+  const { next, blocked, error } = await searchParams;
   const { t } = await getI18n();
   const safeNext = next?.startsWith("/") ? next : "/";
   return (
     <div className="narrow">
       <div className="box stack">
         <h1>{t("login.title")}</h1>
+        {(blocked || error === "AccessDenied") && <p className="error" role="alert">{t("login.blocked")}</p>}
         <p className="muted">{t("login.sub")}</p>
         <form action={loginGoogle}>
           <input type="hidden" name="next" value={safeNext} />

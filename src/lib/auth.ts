@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import type { Provider } from "next-auth/providers";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { db } from "./db";
 
 // Login oficial: Google. Configure AUTH_GOOGLE_ID e AUTH_GOOGLE_SECRET no .env.
@@ -29,6 +30,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login" },
   providers,
   callbacks: {
+    // Conta bloqueada pelo admin (segurança do chat) não consegue entrar.
+    async signIn({ user }) {
+      if (!user?.email) return true;
+      const u = await db.user.findUnique({ where: { email: user.email.toLowerCase() }, select: { blockedAt: true } });
+      return u?.blockedAt ? "/login?blocked=1" : true;
+    },
     async jwt({ token, user, profile }) {
       // Primeiro login: cria ou atualiza o usuário no banco e guarda o id dele no token.
       if (user?.email) {
@@ -58,11 +65,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
 });
 
-/** Retorna o id do usuário logado ou null. */
-export async function currentUserId() {
+/** Retorna o id do usuário logado ou null. Conta bloqueada conta como deslogada (vale para sessões já abertas). */
+export const currentUserId = cache(async () => {
   const s = await auth();
-  return s?.user?.id ?? null;
-}
+  const id = s?.user?.id;
+  if (!id) return null;
+  const u = await db.user.findUnique({ where: { id }, select: { blockedAt: true } });
+  return u && !u.blockedAt ? id : null;
+});
 
 /** E-mails com acesso à moderação de vendedores (separados por vírgula em ADMIN_EMAILS). */
 export async function isAdmin() {
