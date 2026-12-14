@@ -1,8 +1,13 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
-import { confirmDeal, submitReview } from "@/lib/actions";
+import { confirmDeal } from "@/lib/actions";
+import { submitReview } from "@/lib/reviewActions";
+import { MAX_REVIEW_PHOTOS, REVIEW_TEXT_MAX, REVIEW_TITLE_MAX } from "@/lib/reviews";
+import { PhotoUploader } from "@/components/PhotoUpload";
+import "@/components/Reviews.css";
 import { dealStatus } from "@/lib/deals";
 import { formatPrice } from "@/lib/format";
 import { ActionForm } from "@/components/ActionForm";
@@ -60,19 +65,50 @@ export default async function ReceiptPage({ params }: { params: Promise<{ code: 
         <small className="muted">Kiosk records the agreement between the parties but does not process payments or guarantee delivery.</small>
       </div>
 
-      {isParty && confirmed && (
-        <ActionForm action={submitReview} submit={myReview ? "Update review" : "Submit review"}>
-          <strong>Review the {me === deal.buyerId ? "seller" : "buyer"}</strong>
-          <input type="hidden" name="code" value={deal.code} />
-          <fieldset className="inline-group">
-            <legend>Rating</legend>
-            {[5, 4, 3, 2, 1].map((n) => (
-              <label key={n} className="inline"><input type="radio" name="rating" value={n} defaultChecked={(myReview?.rating ?? 5) === n} /> {"★".repeat(n)}</label>
-            ))}
-          </fieldset>
-          <label>Comment<textarea name="comment" rows={3} defaultValue={myReview?.comment ?? ""} /></label>
-        </ActionForm>
-      )}
+      {isParty && confirmed && (() => {
+        const aboutSeller = me === deal.buyerId;
+        const who = aboutSeller ? (deal.seller.store?.name ?? deal.seller.name.split(" ")[0]) : deal.buyer.name.split(" ")[0];
+        if (myReview?.removedAt) {
+          return (
+            <div className="box">
+              <strong>Your review was removed</strong>
+              <p className="muted">It broke our <Link href="/guidelines">community guidelines</Link>{myReview.removedReason ? `: ${myReview.removedReason}` : "."} If you think this is a mistake, <Link href="/contact">contact us</Link>.</p>
+            </div>
+          );
+        }
+        return (
+          <ActionForm action={submitReview} submit={myReview ? "Update review" : "Submit review"} pendingLabel="Saving…">
+            <h2 style={{ margin: 0 }}>{myReview ? "Edit your review" : aboutSeller ? `How was your deal with ${who}?` : `Review ${who} as a buyer`}</h2>
+            <input type="hidden" name="code" value={deal.code} />
+            <strong>Overall rating</strong>
+            <fieldset className="star-pick" aria-label="Overall rating">
+              {[5, 4, 3, 2, 1].map((n) => (
+                <Fragment key={n}>
+                  <input type="radio" id={`star${n}`} name="rating" value={n} required defaultChecked={myReview?.rating === n} />
+                  <label htmlFor={`star${n}`} title={`${n} ${n === 1 ? "star" : "stars"}`} aria-label={`${n} ${n === 1 ? "star" : "stars"}`}>★</label>
+                </Fragment>
+              ))}
+            </fieldset>
+            <label>
+              Add a headline
+              <input name="title" required minLength={3} maxLength={REVIEW_TITLE_MAX} defaultValue={myReview?.title ?? ""} placeholder="What's most important to know?" />
+            </label>
+            <label>
+              Add a written review
+              <textarea name="comment" rows={5} maxLength={REVIEW_TEXT_MAX} defaultValue={myReview?.comment ?? ""}
+                placeholder={aboutSeller ? "Was the item as described? How was the communication, pick-up or delivery?" : "Was the buyer friendly, on time and clear?"} />
+            </label>
+            <PhotoUploader name="photos" kind="review" min={0} max={MAX_REVIEW_PHOTOS} initial={myReview?.photos ?? []}
+              label={`Add photos (optional, up to ${MAX_REVIEW_PHOTOS})`} hint="Show the item you received or the work that was done. No faces or personal details, please." />
+            <ul className="review-rules">
+              <li>Describe your own experience with this deal, honestly.</li>
+              <li>Don&apos;t accept money, discounts or gifts for a review, and don&apos;t ask for one: it&apos;s against our rules and the Fair Trading Act.</li>
+              <li>No personal details, phone numbers or links. Your review shows your first name and last initial.</li>
+            </ul>
+            {myReview && <small className="muted">You posted this review on {myReview.createdAt.toLocaleDateString("en-NZ")}. You can update it at any time.</small>}
+          </ActionForm>
+        );
+      })()}
     </div>
   );
 }

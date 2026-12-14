@@ -1,21 +1,21 @@
 // Arquivos enviados (fotos dos anúncios e documentos da verificação).
 // Produção: Vercel Blob num armazenamento PRIVADO (BLOB_READ_WRITE_TOKEN, criado ao ligar o store ao projeto).
-//  - Fotos de anúncio: servidas a todos por /photo/listings/... (com cache longo na CDN).
+//  - Fotos de anúncio e de avaliação: servidas a todos por /photo/listings/... (com cache longo na CDN).
 //  - Documentos e selfies: só o admin vê, por /admin/doc/ids/... (checa ADMIN_EMAILS a cada pedido).
 // Sem token (testes locais): grava em .uploads/ no disco.
 import { get, put } from "@vercel/blob";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export type UploadKind = "listing" | "id";
-export const FOLDER: Record<UploadKind, string> = { listing: "listings", id: "ids" };
+export type UploadKind = "listing" | "id" | "review";
+export const FOLDER: Record<UploadKind, string> = { listing: "listings", id: "ids", review: "reviews" };
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // a Vercel aceita até 4,5 MB por pedido
 
 const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const LOCAL_DIR = path.join(process.cwd(), ".uploads");
 
 /** Caminho seguro: pasta/usuário/arquivo.ext, só letras, números, - e _. */
-export const SAFE_PATH = /^(listings|ids)\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/;
+export const SAFE_PATH = /^(listings|ids|reviews)\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/;
 
 export function sniffImage(buf: Uint8Array): { ext: "jpg" | "png" | "webp"; type: string } | null {
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
@@ -56,5 +56,7 @@ export async function readFileStream(pathname: string): Promise<{ body: Readable
 export const photoUrl = (pathname: string) => `/photo/${pathname}`;
 export const isOwnListingPhoto = (url: string, userId: string) =>
   url.startsWith(`/photo/listings/${userId}/`) && SAFE_PATH.test(url.slice("/photo/".length));
+export const isOwnReviewPhoto = (url: string, userId: string) =>
+  url.startsWith(`/photo/reviews/${userId}/`) && SAFE_PATH.test(url.slice("/photo/".length));
 export const isOwnIdFile = (pathname: string, userId: string) =>
   pathname.startsWith(`ids/${userId}/`) && SAFE_PATH.test(pathname);

@@ -99,7 +99,7 @@ async function main() {
       },
     });
     await db.review.create({
-      data: { dealId: deal.id, adId: service.id, authorId: buyer.id, targetId: seller.id, rating: 5, comment: "Beautiful photos, delivered early!" },
+      data: { dealId: deal.id, adId: service.id, authorId: buyer.id, targetId: seller.id, rating: 5, title: "Beautiful photos, delivered early", comment: "Aroha made us feel relaxed and the photos arrived two days early. Highly recommend!" },
     });
   }
 }

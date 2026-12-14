@@ -19,7 +19,7 @@ Site de classificados: vendedores e prestadores de serviço publicam anúncios e
 | Anúncio de **serviço** leva o cliente direto para a loja do prestador | `src/components/AdCard.tsx` |
 | Mínimo de **5 fotos** por anúncio (máx. 12) e descrição com 30+ caracteres | `createAd` em `src/lib/actions.ts` |
 | Recibo: só pode ser gerado se comprador e vendedor conversaram no chat. Recebe código `KSK-XXXX-XXXX` e uma impressão digital (SHA-256) das mensagens. Os dois confirmam. | `/recibo/[código]`, conferir em `/verificar` |
-| Avaliações: só quem tem recibo confirmado pelos dois pode avaliar | `submitReview` |
+| Avaliações estilo Amazon: só quem tem recibo confirmado pelos dois avalia (selo "Verified deal"). Título, texto, até 5 fotos, histograma 5→1, filtros, "Helpful", resposta pública do vendedor, denúncia moderada em `/admin/reviews`. Fair Trading Act: review negativa honesta nunca é removida | `src/lib/reviews.ts`, `src/lib/reviewActions.ts`, `src/components/ReviewList.tsx` |
 | Página inicial: banner + **Mais bem avaliados** (nota ≥ 4,8, vendedor verificado), com filtro por segmento e métricas (negócios confirmados, avaliações, % que recomendam) | `src/app/page.tsx`, `src/lib/ranking.ts` |
 
 ## Páginas
