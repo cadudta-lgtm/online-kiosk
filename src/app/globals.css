@@ -1120,3 +1120,11 @@ header { top: -34px; }
 .sf-close { margin-top: 18px; }
 .form .chat-report-reasons label { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; font-weight: 400; }
 .form .chat-report-reasons input[type=radio] { width: 18px; height: 18px; margin: 0; flex: none; }
+/* Aviso "Before you close the deal" (anúncio e chat) */
+.deal-safety { background: #fff8e6; border: 1px solid #f3d68a; border-radius: var(--r); padding: 14px 18px; margin: 0 0 16px; color: #5c4210; font-size: 14px; line-height: 1.5; }
+.deal-safety summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #7a5413; }
+.deal-safety p { margin: 10px 0; }
+.deal-safety ul { margin: 6px 0 0; padding-left: 18px; }
+.deal-safety li { margin: 4px 0; }
+.deal-safety-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.deal-safety a { font-weight: 600; }

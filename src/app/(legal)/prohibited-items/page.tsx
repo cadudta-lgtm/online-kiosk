@@ -42,17 +42,17 @@ export default function ProhibitedPage() {
         <thead><tr><th>Item</th><th>Conditions</th></tr></thead>
         <tbody>
           <tr><td>Knives, bows, crossbows, slingshots, air guns that do not need a firearms licence</td><td>Sell only to people 18+. Arrange in-person handover and check the buyer&rsquo;s photo ID. Must be lawful to own.</td></tr>
-          <tr><td>Motor vehicles</td><td>Must be legally yours (no money owing: check a PPSR search), with true odometer reading. Motor vehicle traders must be registered and display a Consumer Information Notice (Motor Vehicle Sales Act 2003).</td></tr>
+          <tr><td>Motor vehicles</td><td>Must be legally yours (no money owing: check a PPSR search), with true odometer reading. Plate number required. Motor vehicle traders must be registered (Motor Vehicle Sales Act 2003), show their registration number and display a Consumer Information Notice (Consumer Information Standards (Used Motor Vehicles) Regulations 2008). Private sellers: no more than 6 vehicles in 12 months.</td></tr>
           <tr><td>Animals and pets</td><td>Must meet the Animal Welfare Act 1999 and codes of welfare. No pest species, no animals under minimum weaning age, puppies and kittens must be at least 8 weeks. Dogs must be microchipped and registered as required by law.</td></tr>
           <tr><td>Plants, seeds and bulbs</td><td>No pest plants. Must meet Biosecurity Act rules.</td></tr>
           <tr><td>Food and homemade food</td><td>Must follow the Food Act 2014 (registration where required), be correctly labelled, and be safe. No raw milk unless by a registered supplier selling directly to consumers.</td></tr>
-          <tr><td>Cosmetics and supplements</td><td>Unopened, in date, with no therapeutic claims.</td></tr>
+          <tr><td>Cosmetics and supplements</td><td>Unopened, in date, with no therapeutic claims. Supplements must follow the Dietary Supplements Regulations 1985.</td></tr>
           <tr><td>Hazardous substances (gas bottles, chemicals, batteries, fuel)</td><td>Must be in original, labelled containers, legally stored and transported. No shipping of dangerous goods by post.</td></tr>
           <tr><td>Tickets to events</td><td>Seller must actually hold the ticket and follow the event&rsquo;s resale conditions. Tickets to declared major events cannot be resold above the original price (Major Events Management Act 2007).</td></tr>
           <tr><td>Children&rsquo;s products (cots, car seats, toys)</td><td>Must meet the mandatory safety standards. Car seats must meet an approved standard and have no crash history.</td></tr>
           <tr><td>Second-hand electrical goods</td><td>Must be electrically safe (Electricity (Safety) Regulations 2010).</td></tr>
           <tr><td>Professional and trade services (electrical, plumbing, gas, building, legal, health, immigration advice, real estate)</td><td>Only by people holding the licence or registration required by law. State your licence number in the listing.</td></tr>
-          <tr><td>Rentals and flatmates</td><td>Must follow the Residential Tenancies Act 1986 and Human Rights Act 1993 (no discrimination). No letting fees.</td></tr>
+          <tr><td>Rentals and flatmates</td><td>Must follow the Residential Tenancies Act 1986 and Human Rights Act 1993 (no discrimination). The listing must state the rent, and you must not invite offers above it (rental bidding). No letting fees.</td></tr>
           <tr><td>Jobs</td><td>Must be lawful, pay at least the minimum wage and follow employment and Human Rights Act rules. No fees to apply.</td></tr>
         </tbody>
       </table>

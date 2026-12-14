@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { getI18n } from "@/lib/i18n/server";
 import { reportConversation } from "@/lib/safetyActions";
 import { CHAT_REPORT_REASONS } from "@/lib/chatSafety";
+import { DealSafety } from "@/components/DealSafety";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         </Link>
       ))}
       {otherUser.blockedAt && <p className="box chat-blocked" role="alert">{t("chat.blockedOther")}</p>}
+      <DealSafety open={conv.messages.length < 4} />
       <ChatBox
         conversationId={conv.id}
         me={me}
