@@ -8,6 +8,7 @@ import { currentUserId, isAdmin, signIn, signOut } from "./auth";
 import { MAX_PHOTOS, MIN_PHOTOS, STORE_PALETTE } from "./categories";
 import { evidenceHash, newDealCode } from "./deals";
 import { slugify } from "./format";
+import { isOwnIdFile, isOwnListingPhoto } from "./storage";
 import { BOOST_DAYS, DEAL_HOURS, MAX_ACTIVE_BOOSTS, isBoosted } from "./promo";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -64,9 +65,9 @@ const verificationSchema = z.object({
     return age >= 18 && age < 120;
   }, "You must be 18 or older."),
   address: z.string().trim().min(10, "Enter your full address.").refine((a) => /\b\d{4}\b/.test(a), "Include your 4-digit postcode."),
-  docFrontUrl: z.string().url("Upload the front of your ID."),
-  docBackUrl: z.string().url("Upload the back of your ID."),
-  selfieUrl: z.string().url("Upload a selfie holding your ID."),
+  docFrontUrl: z.string().min(1, "Upload a photo of the front of your ID."),
+  docBackUrl: z.string().min(1, "Upload a photo of the back of your ID."),
+  selfieUrl: z.string().min(1, "Upload a selfie holding your ID."),
   storeName: z.string().trim().min(2, "Give your store a name."),
   segment: z.string().optional(),
 });
@@ -76,6 +77,9 @@ export async function submitVerification(_: FormState, form: FormData): Promise<
   const parsed = verificationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
   const { storeName, segment, ...v } = parsed.data;
+  // Só aceita arquivos enviados por este usuário (armazenamento privado).
+  if (![v.docFrontUrl, v.docBackUrl, v.selfieUrl].every((p) => isOwnIdFile(p, userId)))
+    return { error: "Please upload your ID photos again." };
   const taken = await db.sellerVerification.findFirst({ where: { idType: v.idType, document: v.document, userId: { not: userId }, status: { not: "REJECTED" } } });
   if (taken) return { error: "This ID is already linked to another account." };
 
@@ -151,8 +155,8 @@ export async function createAd(_: FormState, form: FormData): Promise<FormState>
   if (v?.status !== "APPROVED") redirect("/seller/verify");
   const data = adSchema.safeParse(Object.fromEntries(form));
   if (!data.success) return { error: data.error.issues[0]?.message ?? "Please check the listing details." };
-  // TODO: trocar por upload real (ex.: Supabase Storage). Por enquanto, uma URL de foto por linha.
-  const images = data.data.images.split("\n").map((s) => s.trim()).filter((s) => /^https?:\/\//.test(s));
+  // Fotos enviadas pelo próprio vendedor (/api/upload), uma por linha, na ordem escolhida.
+  const images = [...new Set(data.data.images.split("\n").map((s) => s.trim()).filter((s) => isOwnListingPhoto(s, userId)))];
   if (images.length < MIN_PHOTOS) return { error: `Add at least ${MIN_PHOTOS} photos (you added ${images.length}).` };
   const ad = await db.ad.create({
     data: {

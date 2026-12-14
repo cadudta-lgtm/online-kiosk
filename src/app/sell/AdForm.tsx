@@ -1,13 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { createAd } from "@/lib/actions";
 import { MAX_PHOTOS, MIN_PHOTOS } from "@/lib/categories";
 import { ActionForm } from "@/components/ActionForm";
+import { PhotoUploader } from "@/components/PhotoUpload";
 
 export function AdForm({ categories }: { categories: { id: string; name: string }[] }) {
-  const [photos, setPhotos] = useState("");
-  const count = photos.split("\n").filter((l) => /^https?:\/\//.test(l.trim())).length;
   return (
     <ActionForm action={createAd} submit="Publish listing" pendingLabel="Publishing…">
       <fieldset className="inline-group">
@@ -26,11 +24,7 @@ export function AdForm({ categories }: { categories: { id: string; name: string 
         <select name="condition"><option value="USED">Used</option><option value="NEW">New</option></select>
       </label>
       <label>Description (at least 30 characters)<textarea name="description" rows={6} required minLength={30} /></label>
-      <label>
-        Photos: one URL per line (at least {MIN_PHOTOS}, up to {MAX_PHOTOS})
-        <textarea name="images" rows={6} value={photos} onChange={(e) => setPhotos(e.target.value)} />
-        <small className={count >= MIN_PHOTOS ? "ok-text" : "muted"}>{count} of {MIN_PHOTOS} required photos</small>
-      </label>
+      <PhotoUploader name="images" min={MIN_PHOTOS} max={MAX_PHOTOS} />
       <label>Town / city<input name="city" required placeholder="e.g. Auckland" /></label>
     </ActionForm>
   );
