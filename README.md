@@ -17,7 +17,7 @@ Site de classificados: vendedores e prestadores de serviço publicam anúncios e
 | Para vender: verificação rígida (CPF/CNPJ válido, celular, maior de 18, endereço, documento com foto e selfie). Só vendedor aprovado anuncia. | `/vender/verificacao`, aprovação em `/admin/verificacoes` |
 | Cada vendedor ganha uma loja personalizada (logo, 30 cores ou a cor exata do logo, redes sociais e site oficial) | `/loja/[slug]`, editar em `/painel/loja` |
 | Anúncio de **serviço** leva o cliente direto para a loja do prestador | `src/components/AdCard.tsx` |
-| Mínimo de **6 fotos** por anúncio (máx. 12) e descrição com 30+ caracteres | `createAd` em `src/lib/actions.ts` |
+| Mínimo de **5 fotos** por anúncio (máx. 12) e descrição com 30+ caracteres | `createAd` em `src/lib/actions.ts` |
 | Recibo: só pode ser gerado se comprador e vendedor conversaram no chat. Recebe código `KSK-XXXX-XXXX` e uma impressão digital (SHA-256) das mensagens. Os dois confirmam. | `/recibo/[código]`, conferir em `/verificar` |
 | Avaliações: só quem tem recibo confirmado pelos dois pode avaliar | `submitReview` |
 | Página inicial: banner + **Mais bem avaliados** (nota ≥ 4,8, vendedor verificado), com filtro por segmento e métricas (negócios confirmados, avaliações, % que recomendam) | `src/app/page.tsx`, `src/lib/ranking.ts` |

@@ -38,5 +38,5 @@ export const STORE_PALETTE = [
   "#00796B", "#00838F", "#0E7490", "#37474F", "#455A64", "#263238", "#3E2723", "#4A148C", "#880E4F", "#111111",
 ] as const;
 
-export const MIN_PHOTOS = 6;
+export const MIN_PHOTOS = 5; // regra do Carlos (14/dez): todo anúncio com no mínimo 5 fotos
 export const MAX_PHOTOS = 12;
