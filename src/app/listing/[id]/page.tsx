@@ -12,6 +12,9 @@ import { sellerMetrics } from "@/lib/ranking";
 import { formatPrice } from "@/lib/format";
 import { Stars, VerifiedBadge } from "@/components/Stars";
 import { ReviewList } from "@/components/ReviewList";
+import { DealerCin, PriceGuideBox, PrivateSaleNote, VehicleCheck, VehicleHighlights, VehicleSpecs } from "@/components/VehicleSections";
+import { priceGuides } from "@/lib/vehicleData";
+import { maskPlate } from "@/lib/vehicles";
 import { getI18n } from "@/lib/i18n/server";
 import { catLabel } from "@/lib/i18n/translate";
 import { ShareListing } from "./ShareListing";
@@ -23,7 +26,7 @@ export default async function AdPage({ params, searchParams }: { params: Promise
   const { new: isNew, updated } = await searchParams;
   const ad = await db.ad.findUnique({
     where: { id },
-    include: { category: true, seller: { include: { store: true, verification: { select: { status: true } } } } },
+    include: { category: true, vehicle: true, seller: { include: { store: true, verification: { select: { status: true } } } } },
   });
   if (!ad) notFound();
   const me = await currentUserId();
@@ -38,6 +41,9 @@ export default async function AdPage({ params, searchParams }: { params: Promise
   const saved = (await savedIds()).has(ad.id);
   const coupon = ad.seller.store?.couponCode ? ad.seller.store : null;
   const sellerHref = ad.seller.store ? `/store/${ad.seller.store.slug}` : `/seller/${ad.sellerId}`;
+  // Placa e VIN só vão para a página de quem entrou (nem escondidos no HTML para visitantes).
+  const v = ad.vehicle && (me ? ad.vehicle : { ...ad.vehicle, plate: maskPlate(ad.vehicle.plate), vin: null });
+  const guide = v ? (await priceGuides([{ adId: ad.id, make: v.make, model: v.model, year: v.year, priceCents: ad.priceCents }])).get(ad.id) ?? null : null;
 
   return (
     <>
@@ -64,17 +70,19 @@ export default async function AdPage({ params, searchParams }: { params: Promise
         </div>
       )}
       {!isOwner && ad.status !== "ACTIVE" && <p className="notice">{ad.status === "SOLD" ? "This item has been sold." : "This listing is not available right now."}</p>}
-      <nav className="muted crumbs"><Link href="/">{t("nav.home")}</Link> › <Link href={`/category/${ad.category.slug}`}>{catLabel(t, ad.category.slug, ad.category.name)}</Link></nav>
+      <nav className="muted crumbs"><Link href="/">{t("nav.home")}</Link> › {v ? <Link href="/vehicles">{t("cat.vehicles")}</Link> : <Link href={`/category/${ad.category.slug}`}>{catLabel(t, ad.category.slug, ad.category.name)}</Link>}{v && <> › <Link href={`/vehicles?make=${encodeURIComponent(v.make)}`}>{v.make}</Link> › <Link href={`/vehicles?make=${encodeURIComponent(v.make)}&model=${encodeURIComponent(v.model)}`}>{v.model}</Link></>}</nav>
       <div className="with-aside">
         <section>
           <div className="gallery">
             {ad.images.map((src, i) => <img key={src + i} src={src} alt={t("listing.photo", { i: i + 1, n: ad.images.length })} />)}
           </div>
+          {v && <VehicleSpecs v={v} />}
+          {v && <DealerCin v={v} />}
           <div className="box">
             <h2>{t("listing.description")}</h2>
             <p style={{ whiteSpace: "pre-line" }}>{ad.description}</p>
             <p className="muted">
-              {ad.kind === "SERVICE" ? t("listing.service") : t("listing.condition", { c: ad.condition === "NEW" ? t("search.new") : t("search.used") })} · {t("listing.listedOn", { date: date(ad.createdAt) })} · {t("listing.ref", { id: ad.id.slice(-6) })}
+              {v ? t("cat.vehicles") : ad.kind === "SERVICE" ? t("listing.service") : t("listing.condition", { c: ad.condition === "NEW" ? t("search.new") : t("search.used") })} · {t("listing.listedOn", { date: date(ad.createdAt) })} · {t("listing.ref", { id: ad.id.slice(-6) })}
             </p>
           </div>
           <div className="box">
@@ -97,7 +105,11 @@ export default async function AdPage({ params, searchParams }: { params: Promise
               {deal && <s className="muted">{formatPrice(ad.priceCents)}</s>}
             </div>
             {deal && <Countdown until={deal.endsAt.toISOString()} />}
+            {v && <PriceGuideBox guide={guide} />}
+            {v && <VehicleHighlights v={v} />}
             <span className="muted">{ad.city}</span>
+            {v && <PrivateSaleNote v={v} />}
+            {v?.sellerType === "TRADER" && <a href="#cin" className="muted" style={{ fontSize: 13 }}>Registered trader {v.traderNumber} · see the Consumer Information Notice ↓</a>}
             {coupon && (
               <div className="coupon-inline">
                 <span>{t("listing.coupon")} <b>{coupon.couponText}</b></span>
@@ -116,6 +128,7 @@ export default async function AdPage({ params, searchParams }: { params: Promise
             <small className="muted">{t("listing.noPayments")} <Link href="/safety">{t("listing.safety")}</Link></small>
             {!isOwner && <Link href={`/report?listing=${ad.id}`} className="muted" style={{ fontSize: 13 }}>{t("listing.report")}</Link>}
           </div>
+          {v && <VehicleCheck v={v} signedIn={!!me} adId={ad.id} />}
           {isOwner && (
             <div className="box stack promote">
               <h2>{t("listing.sellFaster")}</h2>

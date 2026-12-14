@@ -1,6 +1,7 @@
 // Categorias exibidas na barra de ícones. O seed cria as mesmas no banco.
 // "d" é o desenho do ícone (SVG 24x24, só contorno).
 export const CATEGORIES = [
+  { name: "Vehicles", slug: "vehicles", d: "M5 17h14M3 13l2-5h14l2 5v4H3zM7 17v2M17 17v2" },
   { name: "Services", slug: "services", d: "M4 8h16v11H4zM9 8V5h6v3M4 13h16" },
   { name: "Women", slug: "women", d: "M9 3h6l-1 5 4 13H6l4-13z" },
   { name: "Men", slug: "men", d: "M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-5 2-8 0z" },
