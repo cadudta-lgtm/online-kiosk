@@ -3,8 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
-import { removeBrandImage, updateCardDetails, withdrawBrandAsset } from "@/lib/branding";
-import { ActionForm } from "@/components/ActionForm";
+import { removeBrandImage, withdrawBrandAsset } from "@/lib/branding";
+import QRCode from "qrcode";
+import { loadCard } from "@/lib/storeCard";
+import { CardEditor } from "./CardEditor";
 import { LogoTabs, Uploader } from "./BrandStudio";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +49,8 @@ export default async function BrandingPage() {
     take: 20,
     orderBy: { createdAt: "desc" },
   });
+  const card = (await loadCard(store.slug))!;
+  const qr = await QRCode.toString(card.storeUrl, { type: "svg", margin: 0, color: { dark: "#17130e", light: "#0000" } });
   // O mais recente de cada tipo: se foi tirado do ar pelo admin, avisamos o vendedor.
   const find = (kind: string, status: string) => {
     const latest = assets.find((a) => a.kind === kind);
@@ -69,14 +73,9 @@ export default async function BrandingPage() {
 
       <section className="box stack">
         <h2>Business card</h2>
-        <p className="muted">Kiosk makes a digital business card for you automatically, with your logo, contact and coupon. Share the link or print it. If you already have a printed card, upload a photo of it too.</p>
-        <ActionForm action={updateCardDetails} submit="Save card details" className="form">
-          <div className="row">
-            <label>Phone shown on the card<input name="cardPhone" defaultValue={store.cardPhone ?? ""} placeholder="021 123 4567" /></label>
-            <label>Email shown on the card<input name="cardEmail" type="email" defaultValue={store.cardEmail ?? ""} placeholder="hello@mystore.co.nz" /></label>
-          </div>
-          <small className="muted">Leave empty to keep them private: buyers can always chat with you on Kiosk. Your coupon is set in <Link href="/store/settings">Customise my store</Link>.</small>
-        </ActionForm>
+        <p className="muted">Your digital business card uses your logo, colour, contact and coupon. Pick a style and see it change live. Anyone who taps the card goes straight to your store.</p>
+        <CardEditor card={card} phone={store.cardPhone ?? ""} email={store.cardEmail ?? ""} qrSvg={qr} />
+        <p className="muted">Share it with a link, a QR code or a card button on other websites: <Link href={`/store/${store.slug}/card`}>open my card and sharing options →</Link></p>
         <h3>My own business card (optional)</h3>
         <Status live={store.cardUrl} pending={find("CARD", "PENDING")} rejected={find("CARD", "REJECTED")} what="business card" kind="CARD" />
         <Uploader kind="CARD" source="UPLOAD" cta="Use this business card" />
