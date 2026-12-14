@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Bell, ChevronDown, Heart, Menu, MessageCircle, Search, ShieldCheck, Tag, User, Zap } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { auth, isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { logout } from "@/lib/actions";
 import { CATEGORIES } from "@/lib/categories";
@@ -21,6 +21,7 @@ const ic = { size: 21, strokeWidth: 1.7, "aria-hidden": true } as const;
 export async function Header() {
   const session = await auth();
   const me = session?.user?.id;
+  const admin = me ? await isAdmin() : false;
   // Mensagens não lidas (de outra pessoa, em conversas minhas).
   const unread = me
     ? await db.message.count({ where: { readAt: null, senderId: { not: me }, conversation: { OR: [{ buyerId: me }, { sellerId: me }] } } })
@@ -75,6 +76,8 @@ export async function Header() {
                 <Link href="/messages">Messages</Link>
                 <Link href="/saved">Saved</Link>
                 <Link href="/invite">Invite friends</Link>
+                {admin && <Link href="/admin/verifications">Admin: seller approvals</Link>}
+                {admin && <Link href="/admin/branding">Admin: logos &amp; cards</Link>}
                 <form action={logout}><button className="link">Log out</button></form>
               </div>
             </details>
