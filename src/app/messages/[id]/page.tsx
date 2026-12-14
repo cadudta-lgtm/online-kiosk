@@ -9,6 +9,7 @@ import { ChatBox } from "@/components/ChatBox";
 import { ActionForm } from "@/components/ActionForm";
 import { getI18n } from "@/lib/i18n/server";
 import { DealSafety } from "@/components/DealSafety";
+import { OfferPanel } from "@/components/OfferPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +24,14 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       ad: true, buyer: true, seller: { include: { store: true } },
       messages: { orderBy: { createdAt: "asc" }, take: 200 },
       deals: { orderBy: { createdAt: "desc" } },
+      offers: { orderBy: { createdAt: "desc" }, take: 20 },
     },
   });
   if (!conv || (conv.buyerId !== me && conv.sellerId !== me)) notFound();
   await db.message.updateMany({ where: { conversationId: conv.id, senderId: { not: me }, readAt: null }, data: { readAt: new Date() } });
   const other = conv.buyerId === me ? (conv.seller.store?.name ?? conv.seller.name) : conv.buyer.name;
   const openDeal = conv.deals.find((d) => dealStatus(d) === "PENDING");
+  const accepted = conv.offers.find((o) => o.status === "ACCEPTED");
 
   return (
     <div className="narrow">
@@ -42,6 +45,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         </Link>
       ))}
       <DealSafety open={conv.messages.length < 4} />
+      <OfferPanel conversationId={conv.id} me={me} isBuyer={conv.buyerId === me} offers={conv.offers}
+        listPriceCents={conv.ad.priceCents} sold={conv.ad.status === "SOLD"} />
       <ChatBox
         conversationId={conv.id}
         me={me}
@@ -53,7 +58,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           <p className="muted">{t("msg.receiptInfo")}</p>
           <ActionForm action={createDeal} submit={t("msg.createReceipt")} className="form" pendingLabel={t("msg.creating")}>
             <input type="hidden" name="conversationId" value={conv.id} />
-            <label>{t("msg.amount")}<input name="amount" required inputMode="decimal" defaultValue={(conv.ad.priceCents / 100).toFixed(2)} /></label>
+            <label>{t("msg.amount")}<input name="amount" required inputMode="decimal" defaultValue={((accepted?.amountCents ?? conv.ad.priceCents) / 100).toFixed(2)} /></label>
           </ActionForm>
         </details>
       )}
