@@ -24,12 +24,12 @@ export function Operator() {
 
 export function LegalHeader({ title, intro }: { title: string; intro?: React.ReactNode }) {
   return (
-    <header className="legal-head">
+    <div className="legal-head">
       <span className="kicker">Kiosk policies</span>
       <h1>{title}</h1>
       <p className="muted">Last updated: {LEGAL_UPDATED}</p>
       {intro ? <p className="legal-intro">{intro}</p> : null}
-    </header>
+    </div>
   );
 }
 

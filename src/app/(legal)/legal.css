@@ -1,6 +1,6 @@
 /* Páginas legais (Terms, Privacy, etc.) */
 .legal-wrap { max-width: 1120px; margin: 24px auto 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
-.legal-nav { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 18px; font-size: 14px; }
+.legal-nav { position: sticky; top: 210px; display: flex; flex-direction: column; gap: 18px; font-size: 14px; }
 .legal-nav nav { display: flex; flex-direction: column; gap: 8px; }
 .legal-nav strong { font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 .legal-nav a { color: var(--ink); }
