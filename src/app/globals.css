@@ -528,3 +528,14 @@ body { overflow-x: clip; }
 .sponsored-small h2 { font-size: clamp(24px, 2.2vw, 30px); }
 .sponsored-small .sponsored-mark { font-size: 34px; } .sponsored-small .sponsored-copy { padding-top: 14px; }
 @media (max-width: 760px) { .sponsored-row { grid-template-columns: 1fr; } .sponsored, .sponsored-small { grid-template-columns: 1fr; padding: 40px 24px 28px; } .sponsored-art { display: none; } }
+
+/* v4.2: 4 cartões por linha e menos branco nas laterais */
+.container { max-width: 1760px; padding-left: 28px; padding-right: 28px; }
+.stalls { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stalls .stall { padding: 22px 20px 0; }
+.stalls .stall h2 { font-size: clamp(32px, 3vw, 48px); margin: 4px 0 8px; }
+.stalls .stall-sub { font-size: 12.5px; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.hero-copy { padding-left: max(28px, calc(50vw - 880px + 28px)); }
+@media (max-width: 1100px) { .stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .stalls { grid-template-columns: none; } }

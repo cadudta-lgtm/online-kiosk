@@ -28,6 +28,7 @@ export const FEATURED = [
   { slug: "gaming", title: "Gaming", subtitle: "Consoles, games and accessories", bg: "linear-gradient(160deg, #FFE1D2, #FFB59A)" },
   { slug: "home", title: "Home", subtitle: "Furniture, decor and homeware", bg: "linear-gradient(160deg, #FFF1C7, #FFD666)" },
   { slug: "women", title: "Women", subtitle: "Clothing, shoes and accessories", bg: "linear-gradient(160deg, #D5F5EF, #8FE0D4)" },
+  { slug: "electronics", title: "Tech", subtitle: "Phones, laptops and gadgets", bg: "linear-gradient(160deg, #E4DCFF, #B9A5FF)" },
 ];
 
 // Paleta de 30 cores para a página da loja.
