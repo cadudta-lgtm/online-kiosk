@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { logout } from "@/lib/actions";
 import { CATEGORIES } from "@/lib/categories";
 import { CategoryBar } from "./CategoryBar";
+import { CategoryBarGate } from "./CategoryBarGate";
 import { Logo } from "./Logo";
 
 const NAV = [
@@ -90,7 +91,7 @@ export async function Header() {
           </details>
         </div>
       </div>
-      <CategoryBar />
+      <CategoryBarGate><CategoryBar /></CategoryBarGate>
     </header>
   );
 }
