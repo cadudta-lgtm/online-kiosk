@@ -1,0 +1,23 @@
+/* Envio de fotos (anúncios e verificação) */
+.uploader { display: flex; flex-direction: column; gap: 10px; }
+.dropzone { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 22px 16px; border: 2px dashed var(--line-2); border-radius: 16px; background: #fffaf3; transition: border-color .15s, background .15s; }
+.dropzone.over { border-color: var(--awning); background: #fff1e8; }
+.dropzone strong { font-size: 15px; color: var(--ink); }
+.dropzone-buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
+.dropzone-buttons button { padding: 12px 18px; }
+@media (hover: none) { .dropzone-drag { display: none; } }
+.thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.thumbs li { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #f3efe8; border: 1px solid var(--line); }
+.thumbs li.bad { border-color: #d33; }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-tag { position: absolute; top: 6px; left: 6px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+.thumb-state { position: absolute; inset: auto 0 0 0; background: rgba(20,20,20,.72); color: #fff; font-size: 11.5px; padding: 5px 6px; text-align: center; }
+.thumbs li.bad .thumb-state { background: rgba(190,30,30,.9); }
+.thumb-actions { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
+.thumb-actions button { border: 0; background: rgba(255,255,255,.92); color: var(--ink); border-radius: 99px; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; cursor: pointer; }
+.single-preview { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.single-preview.bad { border-color: #d33; }
+.single-preview img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; flex: none; }
+.single-preview > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.single-preview .btn-line { padding: 8px 14px; font-size: 13.5px; }
+.error-text { color: #c0262d; font-weight: 600; }

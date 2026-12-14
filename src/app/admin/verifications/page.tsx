@@ -6,6 +6,9 @@ import { reviewVerification } from "@/lib/actions";
 
 export const dynamic = "force-dynamic";
 
+// Arquivos novos ficam no armazenamento privado e abrem por /admin/doc (só admin). Links antigos (https) abrem direto.
+const docLink = (p: string) => (/^https?:\/\//.test(p) ? p : `/admin/doc/${p}`);
+
 export default async function AdminVerifications() {
   if (!(await isAdmin())) redirect("/");
   const pending = await db.sellerVerification.findMany({ where: { status: "PENDING" }, include: { user: true }, orderBy: { createdAt: "asc" } });
@@ -21,9 +24,9 @@ export default async function AdminVerifications() {
           <span>{v.idType === "PASSPORT" ? "Passport" : "Driver licence"}: {v.document}{v.nzbn ? ` · NZBN ${v.nzbn}` : ""} · Mobile: {v.phone} · Date of birth: {v.birthDate.toLocaleDateString("en-NZ")}</span>
           <span>Address: {v.address}</span>
           <div className="row">
-            <a href={v.docFrontUrl} target="_blank">ID (front)</a>
-            <a href={v.docBackUrl} target="_blank">ID (back)</a>
-            <a href={v.selfieUrl} target="_blank">Selfie</a>
+            <a href={docLink(v.docFrontUrl)} target="_blank" rel="noopener noreferrer">ID (front)</a>
+            <a href={docLink(v.docBackUrl)} target="_blank" rel="noopener noreferrer">ID (back)</a>
+            <a href={docLink(v.selfieUrl)} target="_blank" rel="noopener noreferrer">Selfie</a>
           </div>
           <div className="row">
             <form action={reviewVerification.bind(null, v.id, true)}><button className="btn-accent wide">Approve</button></form>

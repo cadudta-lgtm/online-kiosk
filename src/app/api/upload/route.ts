@@ -1,0 +1,40 @@
+import { randomBytes } from "node:crypto";
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { currentUserId } from "@/lib/auth";
+import { FOLDER, MAX_UPLOAD_BYTES, photoUrl, saveFile, sniffImage, type UploadKind } from "@/lib/storage";
+
+export const runtime = "nodejs";
+
+// Recebe UMA imagem já reduzida no navegador e guarda no armazenamento.
+// kind=listing → foto de anúncio (só vendedor aprovado); kind=id → documento/selfie da verificação.
+export async function POST(req: Request) {
+  const userId = await currentUserId();
+  if (!userId) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
+
+  const form = await req.formData().catch(() => null);
+  const kind = form?.get("kind") as UploadKind | null;
+  const file = form?.get("file");
+  if (!form || (kind !== "listing" && kind !== "id") || !(file instanceof Blob))
+    return NextResponse.json({ error: "No photo received." }, { status: 400 });
+  if (file.size > MAX_UPLOAD_BYTES) return NextResponse.json({ error: "This photo is too big (max 4 MB)." }, { status: 413 });
+
+  if (kind === "listing") {
+    const v = await db.sellerVerification.findUnique({ where: { userId }, select: { status: true } });
+    if (v?.status !== "APPROVED") return NextResponse.json({ error: "Only verified sellers can upload listing photos." }, { status: 403 });
+  }
+
+  const data = new Uint8Array(await file.arrayBuffer());
+  const img = sniffImage(data);
+  if (!img) return NextResponse.json({ error: "That file isn't a photo (use JPG, PNG or WEBP)." }, { status: 415 });
+
+  const pathname = `${FOLDER[kind]}/${userId}/${Date.now().toString(36)}-${randomBytes(9).toString("base64url")}.${img.ext}`;
+  try {
+    await saveFile(pathname, data, img.type);
+  } catch (e) {
+    console.error("upload failed", e);
+    return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 502 });
+  }
+  // Foto de anúncio: devolve o endereço público. Documento: só o caminho (fica privado).
+  return NextResponse.json(kind === "listing" ? { url: photoUrl(pathname) } : { url: pathname });
+}
