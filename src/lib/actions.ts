@@ -160,6 +160,9 @@ export async function createAd(_: FormState, form: FormData): Promise<FormState>
   // Fotos enviadas pelo próprio vendedor (/api/upload), uma por linha, na ordem escolhida.
   const images = [...new Set(data.data.images.split("\n").map((s) => s.trim()).filter((s) => isOwnListingPhoto(s, userId)))];
   if (images.length < MIN_PHOTOS) return { error: `Add at least ${MIN_PHOTOS} photos (you added ${images.length}).` };
+  const cat = await db.category.findUnique({ where: { id: data.data.categoryId }, select: { slug: true } });
+  if (!cat) return { error: "Choose a category." };
+  if (cat.slug === "vehicles") return { error: "Vehicles have their own form with the plate and specs: go to Sell a vehicle." };
   const ad = await db.ad.create({
     data: {
       kind: data.data.kind,

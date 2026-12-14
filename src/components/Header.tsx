@@ -10,6 +10,7 @@ import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/", label: "Home" },
+  { href: "/vehicles", label: "Vehicles" },
   { href: "/#deals", label: "Deals" },
   { href: "/category/services", label: "Services" },
   { href: "/sell", label: "Sell" },
@@ -45,7 +46,7 @@ export async function Header() {
           <details className="dropdown">
             <summary>Categories <ChevronDown size={15} aria-hidden="true" /></summary>
             <div className="dropdown-panel cat-panel">
-              {CATEGORIES.map((c) => <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>)}
+              {CATEGORIES.map((c) => <Link key={c.slug} href={c.slug === "vehicles" ? "/vehicles" : `/category/${c.slug}`}>{c.name}</Link>)}
               <Link href="/search" className="dropdown-all">View all listings →</Link>
             </div>
           </details>

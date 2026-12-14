@@ -1,13 +1,13 @@
 import Link from "next/link";
 import {
-  Backpack, Baby, BookOpen, BriefcaseBusiness, Camera, Flower2, Gamepad2, Handbag, LayoutGrid, PawPrint,
+  Backpack, Baby, CarFront, BookOpen, BriefcaseBusiness, Camera, Flower2, Gamepad2, Handbag, LayoutGrid, PawPrint,
   Printer, Puzzle, Scissors, Shirt, Smartphone, Sofa, Tent, Volleyball, Wrench, type LucideIcon,
 } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 
 // Ícones de linha fina (biblioteca Lucide, licença ISC) dentro de círculos em tons pastel.
 const ICONS: Record<string, LucideIcon> = {
-  services: BriefcaseBusiness, women: Handbag, men: Shirt, electronics: Smartphone, toys: Puzzle, gaming: Gamepad2,
+  vehicles: CarFront, services: BriefcaseBusiness, women: Handbag, men: Shirt, electronics: Smartphone, toys: Puzzle, gaming: Gamepad2,
   bags: Backpack, home: Sofa, vintage: Camera, beauty: Flower2, kids: Baby, sports: Volleyball, handmade: Scissors,
   office: Printer, pets: PawPrint, outdoor: Tent, tools: Wrench, books: BookOpen,
 };
@@ -24,7 +24,7 @@ function Item({ href, name, Icon }: { href: string; name: string; Icon: LucideIc
 export function CategoryBar() {
   return (
     <nav className="catbar" aria-label="Categories">
-      {CATEGORIES.map((c) => <Item key={c.slug} href={`/category/${c.slug}`} name={c.name} Icon={ICONS[c.slug] ?? LayoutGrid} />)}
+      {CATEGORIES.map((c) => <Item key={c.slug} href={c.slug === "vehicles" ? "/vehicles" : `/category/${c.slug}`} name={c.name} Icon={ICONS[c.slug] ?? LayoutGrid} />)}
       <Item href="/search" name="View all" Icon={LayoutGrid} />
     </nav>
   );

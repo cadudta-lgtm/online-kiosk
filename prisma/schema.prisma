@@ -145,6 +145,7 @@ model Ad {
   favorites     Favorite[]
   deals         Deal[]
   reviews       Review[]
+  vehicle       Vehicle?   // só anúncios da seção Vehicles
 
   @@index([categoryId, status, createdAt])
   @@index([sellerId])
@@ -261,4 +262,48 @@ model BrandAsset {
 
   @@index([status, createdAt])
   @@index([storeId, kind, createdAt])
+}
+
+// Ficha técnica de um anúncio de veículo (seção Vehicles, estilo Webmotors / Trade Me Motors).
+// A placa (plate) é obrigatória. Ela só aparece para quem entrou com o Google, para rodar o
+// "free vehicle check" nos sites oficiais (NZTA, Polícia, PPSR...). O Kiosk nunca consulta nem mostra
+// dados do dono do carro (Privacy Act 2020).
+model Vehicle {
+  id           String    @id @default(cuid())
+  adId         String    @unique
+  ad           Ad        @relation(fields: [adId], references: [id], onDelete: Cascade)
+  plate        String    // placa NZ em maiúsculas, sem espaços (ex.: ABC123)
+  vin          String?   // VIN ou número do chassi (opcional)
+  make         String    // marca (ex.: Toyota)
+  model        String    // modelo (ex.: Corolla)
+  variant      String?   // versão (ex.: GX Hybrid)
+  year         Int
+  odometerKm   Int
+  bodyType     String    // HATCHBACK, SEDAN, SUV, UTE, ...
+  transmission String    // AUTOMATIC, MANUAL
+  fuel         String    // PETROL, DIESEL, HYBRID, PLUGIN_HYBRID, ELECTRIC, LPG
+  drive        String?   // 2WD, 4WD, AWD
+  engineCc     Int?
+  doors        Int?
+  seats        Int?
+  colour       String?
+  rangeKm      Int?      // autonomia (elétricos)
+  fuelEconomy  Float?    // L/100km
+  importHistory String   @default("NZ_NEW") // NZ_NEW ou IMPORTED
+  owners       Int?      // número de donos na NZ (informado pelo vendedor)
+  wofExpiry    DateTime? // WoF/CoF válido até (informado pelo vendedor; o comprador confere na NZTA)
+  regoExpiry   DateTime? // registro (rego) válido até
+  serviceHistory Boolean @default(false)
+  features     String[]
+  region       String    // região da NZ (ex.: AUCKLAND)
+  sellerType   String    @default("PRIVATE") // PRIVATE ou TRADER
+  traderNumber String?   // nº de registered motor vehicle trader (ex.: M123456), obrigatório para TRADER
+  cinImages    String[]  // Consumer Information Notice (e etiqueta de consumo EECA), obrigatório para TRADER
+  createdAt    DateTime  @default(now())
+
+  @@index([make, model])
+  @@index([year])
+  @@index([odometerKm])
+  @@index([region])
+  @@index([plate])
 }
