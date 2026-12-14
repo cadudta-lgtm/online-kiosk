@@ -114,7 +114,7 @@ export async function loadMetrics(p: Period) {
     adsNew, active, paused, soldCur, soldPrev, vehiclesNew, avgPrice,
     convos, messages, favs, shareListing, shareCard, cardClicks, qrScans,
     dealsNew, dealsConfirmed, dealValue, reviewsNew, ratingAgg, lowRatings,
-    boosts, flash, coupons, brandNew,
+    boosts, flash, coupons, brandNew, reportVisits,
   ] = await Promise.all([
     dailyEvents(p, Prisma.sql`type = 'pageview'`),
     dailyEvents(p, Prisma.sql`type = 'pageview'`, true),
@@ -155,6 +155,7 @@ export async function loadMetrics(p: Period) {
     db.ad.count({ where: { dealEndsAt: { gt: now }, status: "ACTIVE" } }),
     db.store.count({ where: { couponCode: { not: null } } }),
     both((r) => db.brandAsset.count({ where: { createdAt: r } })),
+    both(ev("pageview", { path: "/report" })),
   ]);
 
   const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
@@ -206,6 +207,7 @@ export async function loadMetrics(p: Period) {
       { id: "flash", label: "Flash deals live", value: flash, hint: "Right now" },
       { id: "coupons", label: "Stores with a coupon", value: coupons, hint: "Right now" },
       { id: "brandNew", label: "New logos & cards", value: brandNew[0], prev: brandNew[1], hint: "They go live straight away: check them in Logos & cards.", href: "/admin/branding" },
+      { id: "reportVisits", label: "Report page opened", value: reportVisits[0], prev: reportVisits[1], goodWhenDown: true, hint: "Reports themselves arrive by email: this counts how often someone opened “Report this listing / store”." },
     ] },
   ];
 
