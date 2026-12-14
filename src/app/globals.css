@@ -601,3 +601,12 @@ header { background: #fff; box-shadow: 0 1px 0 var(--line); }
 /* v4.5: a faixa de avisos sai de cena rolando, sem mudar a altura da página (evitava a tela tremendo) */
 .announce { height: 34px; padding-top: 0; padding-bottom: 0; align-items: center; box-sizing: border-box; overflow: hidden; }
 header { top: -34px; }
+
+/* v4.6: caixa "Add a listing" para o dono da loja */
+.add-listing { display: flex; align-items: center; gap: 16px; justify-content: space-between; padding: 16px 20px; margin: 16px 0; border-left: 4px solid var(--awning); }
+.add-listing > div { display: flex; flex-direction: column; gap: 2px; }
+.add-listing-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.add-listing-wait { border-left-color: var(--gold); justify-content: flex-start; }
+.add-listing-wait > div { flex: 1; }
+.add-listing-wait > svg { color: #b7791f; flex: none; }
+@media (max-width: 640px) { .add-listing { flex-wrap: wrap; } }

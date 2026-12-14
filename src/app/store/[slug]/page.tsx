@@ -8,6 +8,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { AMBASSADOR_INVITES } from "@/lib/promo";
 import { Stars, VerifiedBadge } from "@/components/Stars";
 import { ReviewList } from "@/components/ReviewList";
+import { AddListingCta } from "@/components/AddListingCta";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,10 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         </div>
         <div className="store-actions">
           {me === store.userId ? (
-            <Link href="/store/settings" className="store-btn">Customise page</Link>
+            <>
+              {store.user.verification?.status === "APPROVED" && <Link href="/sell" className="store-btn">+ Add a listing</Link>}
+              <Link href="/store/settings" className={store.user.verification?.status === "APPROVED" ? "store-btn-outline" : "store-btn"}>Customise page</Link>
+            </>
           ) : firstAd ? (
             <Link href={`/listing/${firstAd.id}`} className="store-btn">Chat with us</Link>
           ) : null}
@@ -59,6 +63,8 @@ export default async function StorePage({ params, searchParams }: { params: Prom
           {store.website && <a href={externalUrl(store.website)!} target="_blank" rel="noopener noreferrer" className="store-btn-outline">Official website</a>}
         </div>
       </section>
+
+      {me === store.userId && <AddListingCta status={store.user.verification?.status} count={ads.length} />}
 
       {store.couponCode && (
         <div className="coupon-banner">

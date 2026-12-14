@@ -6,6 +6,7 @@ import { currentUserId } from "@/lib/auth";
 import { updateStore } from "@/lib/actions";
 import { CATEGORIES, STORE_PALETTE } from "@/lib/categories";
 import { ActionForm } from "@/components/ActionForm";
+import { AddListingCta } from "@/components/AddListingCta";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,10 @@ export default async function StoreSettings() {
   if (!userId) redirect("/login?next=/store/settings");
   const store = await db.store.findUnique({ where: { userId } });
   if (!store) redirect("/seller/verify");
+  const [verification, adCount] = await Promise.all([
+    db.sellerVerification.findUnique({ where: { userId } }),
+    db.ad.count({ where: { sellerId: userId, status: "ACTIVE" } }),
+  ]);
   const inPalette = (STORE_PALETTE as readonly string[]).includes(store.color);
 
   return (
@@ -27,6 +32,7 @@ export default async function StoreSettings() {
         <h1>Customise my store</h1>
         <Link href={`/store/${store.slug}`}>View my store →</Link>
       </div>
+      <AddListingCta status={verification?.status} count={adCount} />
       <Link href="/store/branding" className="box brand-cta">
         <span className="brand-cta-logo" style={{ background: store.color }}>{store.logoUrl ? <img src={store.logoUrl} alt="" /> : store.name.slice(0, 2).toUpperCase()}</span>
         <span><strong>Logo &amp; business card</strong><small className="muted">Upload your logo, create one here or in Canva, and get a shareable business card.</small></span>
