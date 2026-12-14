@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/format";
 import { ChatBox } from "@/components/ChatBox";
 import { ActionForm } from "@/components/ActionForm";
 import { getI18n } from "@/lib/i18n/server";
+import { DealSafety } from "@/components/DealSafety";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           {t("msg.receipt")} <strong>{d.code}</strong> · {formatPrice(d.amountCents)} · {dealStatus(d) === "CONFIRMED" ? t("msg.confirmedBoth") : t("msg.awaiting")}
         </Link>
       ))}
+      <DealSafety open={conv.messages.length < 4} />
       <ChatBox
         conversationId={conv.id}
         me={me}

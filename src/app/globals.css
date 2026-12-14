@@ -1005,3 +1005,12 @@ header { top: -34px; }
   .msort a { flex: none; }
 }
 @media (max-width: 900px) { .mrow-link { grid-template-columns: minmax(0, 1fr); } .msort > span { flex: none; } .mtile h3, .mrow h3 { font-size: 17px; } }
+
+/* Aviso "Before you close the deal" (anúncio e chat) */
+.deal-safety { background: #fff8e6; border: 1px solid #f3d68a; border-radius: var(--r); padding: 14px 18px; margin: 0 0 16px; color: #5c4210; font-size: 14px; line-height: 1.5; }
+.deal-safety summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #7a5413; }
+.deal-safety p { margin: 10px 0; }
+.deal-safety ul { margin: 6px 0 0; padding-left: 18px; }
+.deal-safety li { margin: 4px 0; }
+.deal-safety-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.deal-safety a { font-weight: 600; }
