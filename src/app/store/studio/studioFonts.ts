@@ -1,5 +1,5 @@
 import {
-  Abril_Fatface, Alfa_Slab_One, Amatic_SC, Anton, Archivo, Archivo_Black, Audiowide, Baloo_2, Bangers, Barlow, Barlow_Condensed, Bebas_Neue, Black_Ops_One, Bodoni_Moda, Bricolage_Grotesque, Caveat, Chakra_Petch, Cinzel, Comfortaa, Cormorant_Garamond, Courier_Prime, DM_Sans, DM_Serif_Display, Dancing_Script, EB_Garamond, Fjalla_One, Fredoka, Gloock, Great_Vibes, IBM_Plex_Mono, Indie_Flower, Inter, Josefin_Sans, Kanit, Kaushan_Script, Lato, Lexend, Libre_Baskerville, Lobster, Lora, Luckiest_Guy, Manrope, Merriweather, Monoton, Montserrat, Nunito, Open_Sans, Orbitron, Oswald, Outfit, Pacifico, Permanent_Marker, Philosopher, Playfair_Display, Playfair_Display_SC, Plus_Jakarta_Sans, Poppins, Prata, Press_Start_2P, Quicksand, Raleway, Righteous, Roboto, Roboto_Slab, Rubik, Russo_One, Sacramento, Satisfy, Shadows_Into_Light, Sora, Space_Grotesk, Space_Mono, Syne, Teko, Unbounded, Urbanist, Work_Sans, Yeseva_One, Zilla_Slab,
+  Abril_Fatface, Arvo, Alfa_Slab_One, Amatic_SC, Anton, Archivo, Archivo_Black, Audiowide, Baloo_2, Bangers, Barlow, Barlow_Condensed, Bebas_Neue, Black_Ops_One, Bodoni_Moda, Bricolage_Grotesque, Caveat, Chakra_Petch, Cinzel, Comfortaa, Cormorant_Garamond, Courier_Prime, DM_Sans, DM_Serif_Display, Dancing_Script, EB_Garamond, Fjalla_One, Fredoka, Gloock, Great_Vibes, IBM_Plex_Mono, Indie_Flower, Inter, Josefin_Sans, Kanit, Kaushan_Script, Lato, Lexend, Libre_Baskerville, Lobster, Lora, Luckiest_Guy, Manrope, Crimson_Pro, Monoton, Montserrat, Nunito, Open_Sans, Orbitron, Oswald, Outfit, Pacifico, Permanent_Marker, Philosopher, Playfair_Display, Playfair_Display_SC, Plus_Jakarta_Sans, Poppins, Prata, Press_Start_2P, Quicksand, Raleway, Righteous, Roboto, Rubik, Russo_One, Sacramento, Satisfy, Shadows_Into_Light, Sora, Space_Grotesk, Space_Mono, Syne, Teko, Unbounded, Urbanist, Work_Sans, Yeseva_One, Zilla_Slab,
 } from "next/font/google";
 
 // Fontes do Design Studio (Google Fonts, hospedadas pelo próprio site via next/font; só carregam nesta página).
@@ -35,7 +35,7 @@ const f_syne = Syne({ subsets: ["latin"], weight: ["400", "700", "800"], display
 const f_philosopher = Philosopher({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 const f_playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "700", "900"], display: "swap" });
 const f_lora = Lora({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
-const f_merriweather = Merriweather({ subsets: ["latin"], weight: ["400", "700", "900"], display: "swap" });
+const f_crimsonpro = Crimson_Pro({ subsets: ["latin"], weight: ["400", "700", "900"], display: "swap" });
 const f_librebaskerville = Libre_Baskerville({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 const f_cormorantgaramond = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 const f_ebgaramond = EB_Garamond({ subsets: ["latin"], weight: ["400", "700", "800"], display: "swap" });
@@ -43,7 +43,7 @@ const f_dmserifdisplay = DM_Serif_Display({ subsets: ["latin"], weight: ["400"],
 const f_cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "700", "900"], display: "swap" });
 const f_prata = Prata({ subsets: ["latin"], weight: ["400"], display: "swap" });
 const f_bodonimoda = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "700", "900"], display: "swap" });
-const f_robotoslab = Roboto_Slab({ subsets: ["latin"], weight: ["400", "700", "900"], display: "swap" });
+const f_arvo = Arvo({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 const f_zillaslab = Zilla_Slab({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 const f_yesevaone = Yeseva_One({ subsets: ["latin"], weight: ["400"], display: "swap" });
 const f_gloock = Gloock({ subsets: ["latin"], weight: ["400"], display: "swap" });
@@ -116,7 +116,7 @@ export const STUDIO_FONTS: { id: string; label: string; group: string; weights: 
   { id: "philosopher", label: "Philosopher", group: "Sans", weights: [400, 700], family: f_philosopher.style.fontFamily },
   { id: "playfair", label: "Playfair Display", group: "Serif", weights: [400, 700, 900], family: f_playfair.style.fontFamily },
   { id: "lora", label: "Lora", group: "Serif", weights: [400, 700], family: f_lora.style.fontFamily },
-  { id: "merriweather", label: "Merriweather", group: "Serif", weights: [400, 700, 900], family: f_merriweather.style.fontFamily },
+  { id: "crimsonpro", label: "Crimson Pro", group: "Serif", weights: [400, 700, 900], family: f_crimsonpro.style.fontFamily },
   { id: "librebaskerville", label: "Libre Baskerville", group: "Serif", weights: [400, 700], family: f_librebaskerville.style.fontFamily },
   { id: "cormorantgaramond", label: "Cormorant Garamond", group: "Serif", weights: [400, 700], family: f_cormorantgaramond.style.fontFamily },
   { id: "ebgaramond", label: "EB Garamond", group: "Serif", weights: [400, 700, 800], family: f_ebgaramond.style.fontFamily },
@@ -124,7 +124,7 @@ export const STUDIO_FONTS: { id: string; label: string; group: string; weights: 
   { id: "cinzel", label: "Cinzel", group: "Serif", weights: [400, 700, 900], family: f_cinzel.style.fontFamily },
   { id: "prata", label: "Prata", group: "Serif", weights: [400], family: f_prata.style.fontFamily },
   { id: "bodonimoda", label: "Bodoni Moda", group: "Serif", weights: [400, 700, 900], family: f_bodonimoda.style.fontFamily },
-  { id: "robotoslab", label: "Roboto Slab", group: "Serif", weights: [400, 700, 900], family: f_robotoslab.style.fontFamily },
+  { id: "arvo", label: "Arvo", group: "Serif", weights: [400, 700], family: f_arvo.style.fontFamily },
   { id: "zillaslab", label: "Zilla Slab", group: "Serif", weights: [400, 700], family: f_zillaslab.style.fontFamily },
   { id: "yesevaone", label: "Yeseva One", group: "Serif", weights: [400], family: f_yesevaone.style.fontFamily },
   { id: "gloock", label: "Gloock", group: "Serif", weights: [400], family: f_gloock.style.fontFamily },
