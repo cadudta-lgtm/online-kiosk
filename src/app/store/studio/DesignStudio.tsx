@@ -7,8 +7,18 @@ import {
   Italic, LayoutTemplate, Lock, Paintbrush, Redo2, Shapes, Smile, Trash2, Type, Undo2, Unlock,
 } from "lucide-react";
 import { submitBrandAsset } from "@/lib/branding";
-import { STUDIO_FONTS, fontFamily } from "./studioFonts";
-import { FORMATS, blank, cardTemplates, logoTemplates, shapePath, uid, type Design, type El, type Format, type Shape, type StoreInfo } from "./model";
+import { FONT_GROUPS, STUDIO_FONTS, fontFamily } from "./studioFonts";
+import { FORMATS, INDUSTRIES, allTemplates, blank, shapePath, uid, type Design, type El, type Format, type Shape, type StoreInfo } from "./model";
+
+/** Troca o peso do texto pelo mais próximo que a fonte realmente tem. */
+function fixWeights(d: Design): Design {
+  return { ...d, els: d.els.map((e) => {
+    if (e.t !== "text") return e;
+    const ws = STUDIO_FONTS.find((f) => f.id === e.font)?.weights ?? [400];
+    const w = ws.reduce((a, b) => (Math.abs(b - (e.weight ?? 400)) < Math.abs(a - (e.weight ?? 400)) ? b : a), ws[0]);
+    return { ...e, weight: w };
+  }) };
+}
 
 const MAX_CHARS = 1_900_000; // ~1,4 MB depois de decodificar (limite do servidor: 1,5 MB)
 const KEY = (f: Format) => `kiosk-studio-v1-${f}`;
@@ -204,9 +214,10 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [state, dispatch, saving] = useActionState(submitBrandAsset, undefined);
 
-  const logos = useMemo(() => logoTemplates(store), [store]);
-  const cards = useMemo(() => cardTemplates(store), [store]);
-  const templates = format === "LOGO" ? logos : cards;
+  const [tplGroup, setTplGroup] = useState("all");
+  const logos = useMemo(() => allTemplates("LOGO", store).map((t) => ({ ...t, d: fixWeights(t.d) })), [store]);
+  const cards = useMemo(() => allTemplates("CARD", store).map((t) => ({ ...t, d: fixWeights(t.d) })), [store]);
+  const templates = (format === "LOGO" ? logos : cards).filter((t) => tplGroup === "all" || t.group === tplGroup);
 
   // Carrega o rascunho salvo neste navegador (ou o primeiro modelo).
   useEffect(() => {
@@ -458,7 +469,12 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
           <div className="st-panel">
             {tab === "templates" && (
               <>
-                <p className="muted">Start from a design made with your store name, then change anything.</p>
+                <p className="muted">{(format === "LOGO" ? logos : cards).length} designs made with your store name. Pick one and change anything.</p>
+                <select value={tplGroup} onChange={(e) => setTplGroup(e.target.value)} aria-label="Type of business">
+                  <option value="all">All types of business</option>
+                  <option value="general">General</option>
+                  {INDUSTRIES.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
+                </select>
                 <div className="st-grid">
                   {templates.map((t) => <Thumb key={t.label} d={t.d} label={t.label} onPick={() => { commit(structuredClone(t.d)); setSel(null); }} />)}
                 </div>
@@ -583,7 +599,11 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
                 <>
                   <textarea ref={textRef} rows={2} value={selected.text} onChange={(e) => patch({ text: e.target.value }, "text")} />
                   <select value={selected.font} onChange={(e) => { const f = STUDIO_FONTS.find((x) => x.id === e.target.value)!; patch({ font: f.id, weight: f.weights.includes(selected.weight ?? 0) ? selected.weight : f.weights.at(-1) }); }}>
-                    {STUDIO_FONTS.map((f) => <option key={f.id} value={f.id} style={{ fontFamily: f.family }}>{f.label}</option>)}
+                    {FONT_GROUPS.map((g) => (
+                      <optgroup key={g} label={g}>
+                        {STUDIO_FONTS.filter((f) => f.group === g).map((f) => <option key={f.id} value={f.id} style={{ fontFamily: f.family }}>{f.label}</option>)}
+                      </optgroup>
+                    ))}
                   </select>
                   <div className="st-row">
                     <select value={selected.weight} onChange={(e) => patch({ weight: Number(e.target.value) })} aria-label="Weight">

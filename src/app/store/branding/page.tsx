@@ -68,7 +68,7 @@ export default async function BrandingPage() {
       <section className="brand-studio-cta">
         <div>
           <h2>Design Studio</h2>
-          <p>Drag-and-drop editor with templates, 16 fonts, 2,000+ icons, shapes and your own photos. Make a logo or a business card in minutes.</p>
+          <p>Drag-and-drop editor with 80+ templates for 18 types of business, 79 fonts, 2,000+ icons, shapes and your own photos. Make a logo or a business card in minutes.</p>
         </div>
         <div className="row">
           <Link href="/store/studio" className="btn-accent">Design a logo</Link>

@@ -167,3 +167,134 @@ export function shapePath(shape: Shape, w: number, h: number): string {
     default: return "";
   }
 }
+
+/* ---------- Modelos por ramo de negócio ---------- */
+
+type Industry = { id: string; label: string; icon: string; c1: string; c2: string; ink: string; paper: string; fh: string; fb: string; tag: string; hw?: number };
+
+export const INDUSTRIES: Industry[] = [
+  { id: "cafe", label: "Café & bakery", icon: "Coffee", c1: "#6F4E37", c2: "#E9B872", ink: "#2B1D14", paper: "#FBF4EA", fh: "playfair", fb: "lato", tag: "Fresh coffee daily" },
+  { id: "food", label: "Restaurant & food", icon: "UtensilsCrossed", c1: "#C0392B", c2: "#F4D03F", ink: "#1E1E1E", paper: "#FFF8F0", fh: "alfaslabone", fb: "opensans", tag: "Made with love" },
+  { id: "beauty", label: "Beauty & nails", icon: "Sparkles", c1: "#C2185B", c2: "#F8BBD0", ink: "#3A1C2B", paper: "#FFF5F8", fh: "greatvibes", fb: "raleway", tag: "Beauty studio" },
+  { id: "hair", label: "Hair & barber", icon: "Scissors", c1: "#1C1C1C", c2: "#C9A227", ink: "#111111", paper: "#F5F1E8", fh: "bebas", fb: "barlow", tag: "Cuts · Shaves · Style" },
+  { id: "auto", label: "Mechanic & auto", icon: "Wrench", c1: "#B71C1C", c2: "#263238", ink: "#111111", paper: "#ECEFF1", fh: "russoone", fb: "roboto", tag: "Servicing & WOF repairs" },
+  { id: "build", label: "Builder & construction", icon: "HardHat", c1: "#F9A825", c2: "#212121", ink: "#212121", paper: "#FFFDF5", fh: "archivoblack", fb: "barlow", tag: "Licensed building practitioner" },
+  { id: "trades", label: "Plumber & electrician", icon: "Zap", c1: "#1565C0", c2: "#FFB300", ink: "#0D1B2A", paper: "#F3F7FC", fh: "teko", fb: "rubik", tag: "Fast, reliable, local", hw: 400 },
+  { id: "clean", label: "Cleaning", icon: "SprayCan", c1: "#00A896", c2: "#B2F7EF", ink: "#05445E", paper: "#F2FFFD", fh: "fredoka", fb: "nunito", tag: "Spotless every time" },
+  { id: "garden", label: "Garden & landscaping", icon: "Sprout", c1: "#2E7D32", c2: "#C5E1A5", ink: "#1B3A1D", paper: "#F6FBF0", fh: "dmserifdisplay", fb: "worksans", tag: "Lawns · Hedges · Design" },
+  { id: "fitness", label: "Fitness & coaching", icon: "Dumbbell", c1: "#FF5A1F", c2: "#14213D", ink: "#14213D", paper: "#FFF6F1", fh: "anton", fb: "outfit", tag: "Train hard. Live well." },
+  { id: "photo", label: "Photo & events", icon: "Camera", c1: "#111111", c2: "#D4AF37", ink: "#111111", paper: "#FAFAFA", fh: "cormorantgaramond", fb: "montserrat", tag: "Weddings · Portraits · Events" },
+  { id: "fashion", label: "Fashion & boutique", icon: "Shirt", c1: "#6B3FA0", c2: "#E1BEE7", ink: "#2A1840", paper: "#FBF7FF", fh: "bodonimoda", fb: "josefinsans", tag: "New season in store" },
+  { id: "pets", label: "Pets & grooming", icon: "PawPrint", c1: "#FF8F00", c2: "#4E342E", ink: "#3E2723", paper: "#FFF8EC", fh: "luckiestguy", fb: "quicksand", tag: "Happy pets, happy homes", hw: 400 },
+  { id: "tech", label: "Tech & phone repair", icon: "Smartphone", c1: "#2D6BFF", c2: "#00E5FF", ink: "#0B1026", paper: "#F2F6FF", fh: "orbitron", fb: "spacegrotesk", tag: "Screens · Batteries · Data" },
+  { id: "home", label: "Real estate & rentals", icon: "House", c1: "#0F3B47", c2: "#F2A93B", ink: "#0F3B47", paper: "#F7F4EE", fh: "cinzel", fb: "lato", tag: "Your next home" },
+  { id: "kids", label: "Kids & tutoring", icon: "GraduationCap", c1: "#7B1FA2", c2: "#FFD54F", ink: "#2B1040", paper: "#FFFBEA", fh: "baloo2", fb: "nunito", tag: "Learning made fun" },
+  { id: "craft", label: "Handmade & crafts", icon: "Palette", c1: "#8D6E63", c2: "#FFCCBC", ink: "#3E2723", paper: "#FBF3EC", fh: "amaticsc", fb: "lora", tag: "Handmade in Aotearoa" },
+  { id: "florist", label: "Florist & gifts", icon: "Flower2", c1: "#AD1457", c2: "#A5D6A7", ink: "#3B0D24", paper: "#FFF7FA", fh: "sacramento", fb: "cormorantgaramond", tag: "Flowers for every moment", hw: 400 },
+];
+
+// O peso pedido é ajustado para o maior que a fonte tem (fixWeights, no editor).
+const weightOf = (_font: string) => 900;
+
+function logoLayout(k: number, s: StoreInfo, n: Industry): Design {
+  const W = 1000, name = s.name, tag = s.tagline || n.tag, hw = n.hw ?? weightOf(n.fh);
+  const none: Bg = { type: "none", c1: "#ffffff", c2: "#ffffff", angle: 0 };
+  const els: El[] = [];
+  let bg = none;
+  switch (k % 5) {
+    case 0: // selo redondo
+      els.push(S({ shape: "ellipse", x: 120, y: 120, w: 760, h: 760, color: n.c1 }),
+        S({ shape: "ellipse", x: 155, y: 155, w: 690, h: 690, color: "#00000000", stroke: n.c2, strokeW: 8 }),
+        I({ icon: n.icon, x: 410, y: 240, w: 180, h: 180, color: n.c2, iconW: 1.6 }),
+        cx(T({ text: name, y: 460, w: 600, size: 88, font: n.fh, weight: hw, color: "#ffffff" }), W),
+        cx(T({ text: tag.toUpperCase(), y: 610, w: 500, size: 28, font: n.fb, weight: 700, spacing: 4, color: n.c2 }), W));
+      break;
+    case 1: // ícone + nome lado a lado
+      els.push(S({ shape: "rect", x: 90, y: 380, w: 240, h: 240, color: n.c1, radius: 60 }),
+        I({ icon: n.icon, x: 140, y: 430, w: 140, h: 140, color: "#ffffff", iconW: 2 }),
+        T({ text: name, x: 370, y: 395, w: 560, size: 104, font: n.fh, weight: hw, align: "left", color: n.ink }),
+        T({ text: tag, x: 374, y: 530, w: 560, size: 34, font: n.fb, weight: 400, align: "left", color: n.c1 }));
+      break;
+    case 2: // ícone de app
+      els.push(S({ shape: "rect", x: 330, y: 140, w: 340, h: 340, color: n.c1, radius: 90 }),
+        S({ shape: "ellipse", x: 520, y: 150, w: 140, h: 140, color: n.c2, op: 0.55 }),
+        I({ icon: n.icon, x: 400, y: 210, w: 200, h: 200, color: "#ffffff", iconW: 1.8 }),
+        cx(T({ text: name, y: 540, w: 700, size: 96, font: n.fh, weight: hw, color: n.ink }), W),
+        cx(T({ text: tag, y: 680, w: 600, size: 34, font: n.fb, weight: 400, color: "#666666" }), W));
+      break;
+    case 3: // emblema hexagonal
+      bg = { type: "solid", c1: n.paper, c2: n.paper, angle: 0 };
+      els.push(S({ shape: "hexagon", x: 300, y: 120, w: 400, h: 350, color: "#00000000", stroke: n.c1, strokeW: 14 }),
+        I({ icon: n.icon, x: 410, y: 205, w: 180, h: 180, color: n.c1, iconW: 1.8 }),
+        cx(T({ text: name.toUpperCase(), y: 540, w: 800, size: 84, font: n.fh, weight: hw, spacing: 3, color: n.ink }), W),
+        S({ shape: "line", x: 200, y: 680, w: 160, h: 6, color: n.c1, radius: 3 }),
+        S({ shape: "line", x: 640, y: 680, w: 160, h: 6, color: n.c1, radius: 3 }),
+        cx(T({ text: tag, y: 662, w: 260, size: 30, font: n.fb, weight: 400, color: n.ink }), W));
+      break;
+    default: // marca nominativa
+      bg = { type: "solid", c1: n.c1, c2: n.c1, angle: 0 };
+      els.push(I({ icon: n.icon, x: 440, y: 230, w: 120, h: 120, color: n.c2, iconW: 2 }),
+        cx(T({ text: name, y: 390, w: 800, size: 130, font: n.fh, weight: hw, color: "#ffffff" }), W),
+        S({ shape: "line", x: 400, y: 580, w: 200, h: 10, color: n.c2, radius: 5 }),
+        cx(T({ text: tag, y: 620, w: 700, size: 36, font: n.fb, weight: 400, color: "#ffffff", op: 0.9 }), W));
+  }
+  return { format: "LOGO", w: W, h: 1000, bg, els };
+}
+
+function cardLayout(k: number, s: StoreInfo, n: Industry): Design {
+  const W = 1050, name = s.name, tag = s.tagline || n.tag, hw = n.hw ?? weightOf(n.fh);
+  const lines = [s.phone, s.email, s.website || s.url].filter(Boolean);
+  const info = (x: number, y: number, color: string, align: "left" | "center" = "left", size = 28) =>
+    lines.map((t, i) => T({ text: t, x, y: y + i * (size + 20), w: 440, size, font: n.fb, weight: 400, align, color }));
+  const qr = (x: number, y: number, z: number): El[] => s.qr ? [{ id: uid(), t: "image", x, y, w: z, h: z, rot: 0, op: 1, src: s.qr, fit: "contain" }] : [];
+  let bg: Bg = { type: "solid", c1: n.paper, c2: n.paper, angle: 0 };
+  const els: El[] = [];
+  switch (k % 4) {
+    case 0: // faixa lateral
+      els.push(S({ shape: "rect", x: 0, y: 0, w: 380, h: 600, color: n.c1 }),
+        I({ icon: n.icon, x: 120, y: 190, w: 140, h: 140, color: n.c2, iconW: 1.8 }),
+        T({ text: name, x: 440, y: 90, w: 560, size: 60, font: n.fh, weight: hw, align: "left", color: n.ink }),
+        T({ text: tag, x: 442, y: 175, w: 560, size: 28, font: n.fb, weight: 400, align: "left", color: n.c1 }),
+        ...info(442, 330, n.ink));
+      break;
+    case 1: // cor cheia com ícone gigante
+      bg = { type: "gradient", c1: n.c1, c2: n.ink, angle: 135 };
+      els.push(I({ icon: n.icon, x: 640, y: 120, w: 460, h: 460, color: "#ffffff", iconW: 1.2, op: 0.12, rot: -12 }),
+        T({ text: name, x: 70, y: 90, w: 700, size: 76, font: n.fh, weight: hw, align: "left", color: "#ffffff" }),
+        T({ text: tag, x: 72, y: 190, w: 700, size: 30, font: n.fb, weight: 400, align: "left", color: n.c2 }),
+        ...info(72, 360, "#ffffff"));
+      break;
+    case 2: // centralizado com faixa no topo
+      els.push(S({ shape: "rect", x: 0, y: 0, w: W, h: 26, color: n.c1 }),
+        S({ shape: "ellipse", x: 465, y: 70, w: 120, h: 120, color: n.c1 }),
+        I({ icon: n.icon, x: 495, y: 100, w: 60, h: 60, color: "#ffffff", iconW: 2 }),
+        cx(T({ text: name, y: 215, w: 800, size: 66, font: n.fh, weight: hw, color: n.ink }), W),
+        cx(T({ text: tag, y: 310, w: 700, size: 28, font: n.fb, weight: 400, color: n.c1 }), W),
+        cx(T({ text: lines.slice(0, 2).join("   ·   ") || s.url, y: 450, w: 900, size: 26, font: n.fb, weight: 400, color: n.ink }), W),
+        cx(T({ text: lines[2] ?? "", y: 500, w: 700, size: 24, font: n.fb, weight: 400, color: "#777777" }), W));
+      break;
+    default: // escuro com QR
+      bg = { type: "solid", c1: "#121212", c2: "#121212", angle: 0 };
+      els.push(S({ shape: "rect", x: 60, y: 60, w: 10, h: 480, color: n.c2 }),
+        T({ text: name, x: 110, y: 80, w: 620, size: 64, font: n.fh, weight: hw, align: "left", color: "#ffffff" }),
+        I({ icon: n.icon, x: 110, y: 190, w: 54, h: 54, color: n.c2, iconW: 2 }),
+        T({ text: tag, x: 180, y: 198, w: 560, size: 28, font: n.fb, weight: 400, align: "left", color: "#d0d0d0" }),
+        ...info(110, 340, "#ffffff"),
+        ...qr(790, 320, 190));
+  }
+  return { format: "CARD", w: W, h: 600, bg, els };
+}
+
+export type Template = { label: string; group: string; d: Design };
+
+/** Todos os modelos: os gerais + 2 de logo e 2 de cartão por ramo de negócio. */
+export function allTemplates(format: Format, s: StoreInfo): Template[] {
+  const general = (format === "LOGO" ? logoTemplates(s) : cardTemplates(s)).map((t) => ({ ...t, group: "general" }));
+  const byIndustry = INDUSTRIES.flatMap((n, i) =>
+    (format === "LOGO" ? [i, i + 2] : [i, i + 1]).map((k, j) => ({
+      label: `${n.label} ${j + 1}`,
+      group: n.id,
+      d: format === "LOGO" ? logoLayout(k, s, n) : cardLayout(k, s, n),
+    })));
+  return [...general, ...byIndustry];
+}
