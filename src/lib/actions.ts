@@ -67,7 +67,9 @@ const verificationSchema = z.object({
   docFrontUrl: z.string().min(1, "Upload a photo of the front of your ID."),
   docBackUrl: z.string().optional().transform((v) => v ?? ""), // passaporte não tem verso
   selfieUrl: z.string().min(1, "Upload a selfie holding your ID."),
-  storeName: z.string().trim().min(2, "Give your store a name."),
+  // Pessoa física vende pelo painel (perfil simples, tipo Facebook); só empresa/profissional ganha página de loja.
+  sellerType: z.enum(["PRIVATE", "BUSINESS"]).default("PRIVATE"),
+  storeName: z.string().trim().optional().transform((v) => v || ""),
   segment: z.string().optional(),
 });
 
@@ -75,7 +77,9 @@ export async function submitVerification(_: FormState, form: FormData): Promise<
   const userId = await requireUser("/seller/verify");
   const parsed = verificationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
-  const { storeName, segment, ...v } = parsed.data;
+  const { storeName, segment, sellerType, ...v } = parsed.data;
+  const existingStore = await db.store.findUnique({ where: { userId }, select: { id: true } });
+  if (sellerType === "BUSINESS" && !existingStore && storeName.length < 2) return { error: "Give your store or business a name." };
   // Só aceita arquivos enviados por este usuário (armazenamento privado).
   if (v.idType === "PASSPORT") v.docBackUrl = "";
   else if (!v.docBackUrl) return { error: "Upload a photo of the back of your driver licence." };
@@ -91,13 +95,26 @@ export async function submitVerification(_: FormState, form: FormData): Promise<
     create: { ...v, userId, status: autoApprove ? "APPROVED" : "PENDING", reviewedAt: autoApprove ? new Date() : null },
   });
 
-  const existing = await db.store.findUnique({ where: { userId } });
-  if (!existing) {
-    let slug = slugify(storeName);
-    if (await db.store.findUnique({ where: { slug } })) slug = `${slug}-${userId.slice(-5)}`;
-    await db.store.create({ data: { userId, slug, name: storeName, segment: segment || null } });
-  }
+  if (sellerType === "BUSINESS" && !existingStore) await createStoreFor(userId, storeName, segment);
   redirect("/seller/verify");
+}
+
+async function createStoreFor(userId: string, name: string, segment?: string | null) {
+  let slug = slugify(name);
+  if (await db.store.findUnique({ where: { slug } })) slug = `${slug}-${userId.slice(-5)}`;
+  return db.store.create({ data: { userId, slug, name, segment: segment || null } });
+}
+
+// Pessoa física que virou profissional: abre a página de loja depois (precisa estar verificado).
+const openStoreSchema = z.object({ storeName: z.string().trim().min(2, "Give your store or business a name.").max(60), segment: z.string().optional() });
+export async function openStore(_: FormState, form: FormData): Promise<FormState> {
+  const userId = await requireUser("/store/open");
+  const v = await db.sellerVerification.findUnique({ where: { userId }, select: { status: true } });
+  if (v?.status !== "APPROVED") redirect("/seller/verify");
+  const parsed = openStoreSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the details." };
+  if (!(await db.store.findUnique({ where: { userId }, select: { id: true } }))) await createStoreFor(userId, parsed.data.storeName, parsed.data.segment);
+  redirect("/store/settings");
 }
 
 export async function reviewVerification(id: string, approve: boolean) {
@@ -164,6 +181,8 @@ export async function createAd(_: FormState, form: FormData): Promise<FormState>
   const cat = await db.category.findUnique({ where: { id: data.data.categoryId }, select: { slug: true } });
   if (!cat) return { error: "Choose a category." };
   if (cat.slug === "vehicles") return { error: "Vehicles have their own form with the plate and specs: go to Sell a vehicle." };
+  if (data.data.kind === "SERVICE" && !(await db.store.findUnique({ where: { userId }, select: { id: true } })))
+    return { error: "Services are for business and professional accounts. Open your store page first (Dashboard → Open a business store)." };
   const ad = await db.ad.create({
     data: {
       kind: data.data.kind,
@@ -194,6 +213,8 @@ export async function updateAd(adId: string, _: FormState, form: FormData): Prom
   if (!target) return { error: "Choose a category." };
   if (isVehicle && target.slug !== "vehicles") data.data.categoryId = ad.categoryId;
   if (!isVehicle && target.slug === "vehicles") return { error: "Vehicles have their own form with the plate and specs: go to Sell a vehicle." };
+  if (data.data.kind === "SERVICE" && ad.kind !== "SERVICE" && !(await db.store.findUnique({ where: { userId }, select: { id: true } })))
+    return { error: "Services are for business and professional accounts. Open your store page first (Dashboard → Open a business store)." };
   await db.ad.update({
     where: { id: adId },
     data: {

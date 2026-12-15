@@ -7,14 +7,19 @@ import { PhotoUploader } from "@/components/PhotoUpload";
 
 type Existing = { id: string; kind: string; title: string; categoryId: string; priceCents: number; condition: string; description: string; images: string[]; city: string };
 
-export function AdForm({ categories, ad }: { categories: { id: string; name: string }[]; ad?: Existing }) {
+// canSellServices: só contas profissionais (com página de loja) anunciam serviços; pessoa física anuncia produtos.
+export function AdForm({ categories, ad, canSellServices = false }: { categories: { id: string; name: string }[]; ad?: Existing; canSellServices?: boolean }) {
   const action = ad ? updateAd.bind(null, ad.id) : createAd;
   return (
     <ActionForm action={action} submit={ad ? "Save changes" : "Publish listing"} pendingLabel={ad ? "Saving…" : "Publishing…"}>
       <fieldset className="inline-group">
         <legend>What are you listing?</legend>
         <label className="inline"><input type="radio" name="kind" value="PRODUCT" defaultChecked={!ad || ad.kind === "PRODUCT"} /> Product</label>
-        <label className="inline"><input type="radio" name="kind" value="SERVICE" defaultChecked={ad?.kind === "SERVICE"} /> Service (customers go to your store page)</label>
+        {canSellServices || ad?.kind === "SERVICE" ? (
+          <label className="inline"><input type="radio" name="kind" value="SERVICE" defaultChecked={ad?.kind === "SERVICE"} /> Service (customers go to your store page)</label>
+        ) : (
+          <small className="muted">Offering a service or running a business? <a href="/store/open">Open a business store</a> first.</small>
+        )}
       </fieldset>
       <label>Title<input name="title" defaultValue={ad?.title} required maxLength={120} placeholder="e.g. 128 GB smartphone, like new" /></label>
       <div className="row">
