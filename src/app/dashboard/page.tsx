@@ -80,7 +80,7 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
     { icon: Eye, label: "Views", value: `${views}`, href: "#listings" },
     { icon: MessageCircle, label: "Unread messages", value: `${unread}`, href: "/messages", hot: unread > 0 },
     { icon: Heart, label: "Saved by buyers", value: `${saves}`, href: "#listings" },
-    { icon: Star, label: "Rating", value: m.reviews ? `${m.avg.toFixed(1)} ★` : "—", sub: m.reviews ? `${m.reviews} review${m.reviews === 1 ? "" : "s"}` : "No reviews yet", href: store ? `/store/${store.slug}` : "#" },
+    { icon: Star, label: "Rating", value: m.reviews ? `${m.avg.toFixed(1)} ★` : "—", sub: m.reviews ? `${m.reviews} review${m.reviews === 1 ? "" : "s"}` : "No reviews yet", href: store ? `/store/${store.slug}` : `/seller/${userId}` },
     { icon: Receipt, label: "Confirmed deals", value: `${m.deals}`, href: "#receipts" },
   ];
 
@@ -92,7 +92,7 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
           <h1>Hi{user.name ? `, ${user.name.split(" ")[0]}` : ""}! Here&apos;s your shop at a glance.</h1>
         </div>
         <div className="dash-head-actions">
-          {store && <Link href={`/store/${store.slug}`} className="btn-line">View my store</Link>}
+          {store ? <Link href={`/store/${store.slug}`} className="btn-line">View my store</Link> : status === "APPROVED" && <Link href={`/seller/${userId}`} className="btn-line">View my profile</Link>}
           {status === "APPROVED" && <Link href="/sell" className="btn-sell">+ Add a listing</Link>}
         </div>
       </header>
@@ -167,7 +167,13 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
               <li><Link href={`/store/${store.slug}/card`}><IdCard size={16} aria-hidden="true" /> Share my business card</Link></li>
               <li><a href={`/store/${store.slug}/qr`} target="_blank" rel="noopener noreferrer"><QrCode size={16} aria-hidden="true" /> My store QR code</a></li>
             </ul>
-          ) : <p className="muted">Your store is created when your identity check is approved.</p>}
+          ) : (
+            <>
+              <p className="muted">You sell as a <b>private seller</b>: you manage everything here and your listings show on your <Link href={`/seller/${userId}`}>seller profile</Link>, like a marketplace.</p>
+              <p className="muted">Running a shop, a trade or offering services? A business store page adds your logo, business card, QR code and services.</p>
+              {status === "APPROVED" && <Link href="/store/open" className="btn-line">Open a business store</Link>}
+            </>
+          )}
         </section>
 
         <section id="receipts" className="box dash-card">

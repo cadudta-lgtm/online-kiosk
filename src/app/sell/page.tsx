@@ -11,6 +11,7 @@ export default async function NewAdPage() {
   if (!userId) redirect("/login?next=/sell");
   const v = await db.sellerVerification.findUnique({ where: { userId } });
   if (v?.status !== "APPROVED") redirect("/seller/verify");
+  const hasStore = !!(await db.store.findUnique({ where: { userId }, select: { id: true } }));
   const categories = await db.category.findMany({ where: { slug: { not: "vehicles" } }, orderBy: { name: "asc" } });
   return (
     <div className="narrow">
@@ -20,7 +21,7 @@ export default async function NewAdPage() {
         <b>Selling a car, ute or van?</b>
         <span className="muted">Use the vehicle form: plate, specs and a free vehicle check for buyers. →</span>
       </Link>
-      <AdForm categories={categories} />
+      <AdForm categories={categories} canSellServices={hasStore} />
     </div>
   );
 }

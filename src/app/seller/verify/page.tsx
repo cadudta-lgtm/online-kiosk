@@ -20,8 +20,12 @@ export default async function VerificationPage({ searchParams }: { searchParams:
     return (
       <div className="narrow box stack">
         <h1>You're a verified seller ✓</h1>
-        <p className="muted">Your badge shows on your listings and your store.</p>
-        <div className="row"><Link href="/sell" className="btn-accent">Create a listing</Link><Link href="/store/settings" className="btn-dark">Customise my store</Link></div>
+        <p className="muted">Your badge shows on your listings{store ? " and your store" : " and your seller profile"}.</p>
+        <div className="row">
+          <Link href="/sell" className="btn-accent">Create a listing</Link>
+          {store ? <Link href="/store/settings" className="btn-dark">Customise my store</Link> : <Link href="/dashboard" className="btn-dark">My seller dashboard</Link>}
+        </div>
+        {!store && <p className="muted">Selling as a business or offering services? <Link href="/store/open">Open a business store page</Link>.</p>}
       </div>
     );
   if (v?.status === "PENDING")
@@ -36,6 +40,11 @@ export default async function VerificationPage({ searchParams }: { searchParams:
       <p className="muted">Every seller goes through this check before listing. It earns you the “Verified seller” badge and gives buyers peace of mind. Your address and documents are never shown on the site.</p>
       {v?.status === "REJECTED" && <p className="error">Your previous application wasn't approved{v.notes ? `: ${v.notes}` : ""}. Please fix it and send it again.</p>}
       <ActionForm action={submitVerification} submit="Submit for review" pendingLabel="Submitting…">
+        <fieldset className="stack">
+          <legend>How will you sell on Kiosk?</legend>
+          <label className="inline"><input type="radio" name="sellerType" value="PRIVATE" defaultChecked={!store} /> <span><b>Private seller</b>: selling my own things. I manage my listings from my seller dashboard and they show on a simple seller profile.</span></label>
+          <label className="inline"><input type="radio" name="sellerType" value="BUSINESS" defaultChecked={!!store} /> <span><b>Business or professional</b>: a shop, trade or service provider. I get my own store page with logo, business card and services.</span></label>
+        </fieldset>
         <label>Full legal name<input name="fullName" required /></label>
         <div className="row">
           <label>Photo ID
@@ -56,7 +65,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
         <label>Full address<input name="address" required placeholder="e.g. 12 Queen Street, Auckland Central, Auckland 1010" /></label>
         {/* Fotos vão para o armazenamento privado: só o admin vê (ver src/lib/storage.ts). */}
         <IdUploads />
-        <label>Store / brand name<input name="storeName" required defaultValue={store?.name} /></label>
+        <label>Store / business name (business or professional only)<input name="storeName" defaultValue={store?.name} placeholder="Leave blank if you're a private seller" /></label>
         <small className="muted">By submitting you confirm you are 18 or older, that these details and documents are true and your own, and you agree to the <Link href="/seller-policy">Seller verification policy</Link>, the <Link href="/terms">Terms of use</Link> and the <Link href="/prohibited-items">Prohibited items</Link> list. If you sell as a business or regularly resell, you must say so in your listings (Fair Trading Act).</small>
       </ActionForm>
     </div>

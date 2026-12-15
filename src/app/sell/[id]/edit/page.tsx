@@ -13,13 +13,14 @@ export default async function EditAdPage({ params }: { params: Promise<{ id: str
   const ad = await db.ad.findUnique({ where: { id } });
   if (!ad || ad.sellerId !== userId) notFound();
   const categories = await db.category.findMany({ orderBy: { name: "asc" } });
+  const hasStore = !!(await db.store.findUnique({ where: { userId }, select: { id: true } }));
   return (
     <div className="narrow">
       <div className="row-between">
         <h1>Edit listing</h1>
         <Link href="/dashboard#listings">← Seller dashboard</Link>
       </div>
-      <AdForm categories={categories} ad={ad} />
+      <AdForm categories={categories} ad={ad} canSellServices={hasStore} />
     </div>
   );
 }
