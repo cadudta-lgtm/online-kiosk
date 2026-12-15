@@ -1,0 +1,553 @@
+// Modelo de dados do Kiosk.
+// A plataforma só conecta pessoas: não há carrinho nem pagamentos.
+// Negócios fechados são registrados pelo recibo (Deal), confirmado pelos dois lados.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  image     String?
+  city      String?
+  createdAt DateTime @default(now())
+
+  // Programa de indicação: cada pessoa tem um código; quem entrou pelo link guarda quem indicou.
+  referralCode String? @unique
+  referredById String?
+  referredBy   User?   @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals    User[]  @relation("Referrals")
+
+  store        Store?
+  verification SellerVerification?
+  ads          Ad[]
+  favorites    Favorite[]
+  buying       Conversation[] @relation("Buyer")
+  selling      Conversation[] @relation("Seller")
+  messages     Message[]
+  dealsAsBuyer  Deal[] @relation("DealBuyer")
+  dealsAsSeller Deal[] @relation("DealSeller")
+  reviewsGiven    Review[] @relation("ReviewAuthor")
+  reviewsReceived Review[] @relation("ReviewTarget")
+  reviewVotes     ReviewVote[]
+  reviewReports   ReviewReport[]
+
+  // Segurança do chat: conta bloqueada pelo admin (não entra, não manda mensagens, anúncios pausados).
+  blockedAt     DateTime?
+  blockedReason String?
+  chatReportsMade     ChatReport[]  @relation("ChatReporter")
+  chatReportsAgainst  ChatReport[]  @relation("ChatReported")
+  safetyAlerts        SafetyAlert[]
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Cadastro mais rígido de quem vende. Só vendedor APROVADO publica anúncios.
+model SellerVerification {
+  id          String             @id @default(cuid())
+  userId      String             @unique
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  idType      String             // "DRIVER_LICENCE" (NZ) ou "PASSPORT"
+  document    String             // número do documento de identidade, em maiúsculas
+  nzbn        String?            // NZ Business Number (13 dígitos), opcional para quem vende como empresa
+  phone       String             // celular da NZ no formato +64...
+  birthDate   DateTime
+  address     String             // nunca exibido publicamente
+  docFrontUrl String
+  docBackUrl  String
+  selfieUrl   String
+  status      VerificationStatus @default(PENDING)
+  notes       String?
+  createdAt   DateTime           @default(now())
+  reviewedAt  DateTime?
+}
+
+// Página personalizada do vendedor / prestador de serviço.
+model Store {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug        String   @unique
+  name        String
+  description String?
+  logoUrl     String?  // só logos APROVADOS pelo admin (ex.: /logo/<id>)
+  cardUrl     String?  // business card próprio (imagem) aprovado pelo admin
+  cardPhone   String?  // contato que aparece no business card digital
+  cardEmail   String?
+  cardTheme   String   @default("classic") // estilo do business card: classic, minimal, bold, night, market
+  cardTagline String?  // frase curta no cartão (ex.: "Wedding & portrait photographer")
+  brandAssets BrandAsset[]
+  segment     String?  // slug da categoria principal (para o ranking por segmento)
+  color       String   @default("#0F3B47") // cor principal (uma das 30 da paleta ou a cor do logo)
+  darkText    Boolean  @default(false)     // texto escuro sobre a cor principal
+  website     String?
+  instagram   String?
+  facebook    String?
+  whatsapp    String?
+  tiktok      String?
+  youtube     String?
+  linkedin    String?
+  couponCode  String?  // cupom da loja (ex.: SAVE10), mencionado no chat
+  couponText  String?  // o que o cupom dá (ex.: 10% off any order over $50)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+  ads  Ad[]
+}
+
+enum Condition {
+  NEW
+  USED
+}
+
+enum AdKind {
+  PRODUCT
+  SERVICE
+}
+
+enum AdStatus {
+  ACTIVE
+  PAUSED
+  SOLD
+}
+
+model Ad {
+  id          String     @id @default(cuid())
+  kind        AdKind     @default(PRODUCT)
+  title       String
+  description String
+  priceCents  Int
+  condition   Condition  @default(USED)
+  status      AdStatus   @default(ACTIVE)
+  city        String
+  images      String[]   // mínimo 6 (regra na criação do anúncio)
+  boostedUntil   DateTime? // impulsionado: aparece primeiro e em "Featured" até esta data
+  dealPriceCents Int?      // oferta relâmpago: preço com desconto
+  dealEndsAt     DateTime? // fim da oferta relâmpago (máx. 72h)
+  views          Int       @default(0) // visualizações por outras pessoas (o dono não conta)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  sellerId    String
+  seller      User       @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category   @relation(fields: [categoryId], references: [id])
+
+  conversations Conversation[]
+  favorites     Favorite[]
+  deals         Deal[]
+  reviews       Review[]
+  vehicle       Vehicle?   // só anúncios da seção Vehicles
+  fromDraftId   String?    // anúncio de serviço que veio de uma loja pronta (StoreDraft); fica pausado até o dono ser verificado
+
+  @@index([categoryId, status, createdAt])
+  @@index([sellerId])
+  @@index([boostedUntil])
+  @@index([dealEndsAt])
+}
+
+model Favorite {
+  userId    String
+  adId      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ad        Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@id([userId, adId])
+}
+
+// Uma conversa por anúncio + comprador.
+model Conversation {
+  id        String    @id @default(cuid())
+  adId      String
+  ad        Ad        @relation(fields: [adId], references: [id], onDelete: Cascade)
+  buyerId   String
+  buyer     User      @relation("Buyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  sellerId  String
+  seller    User      @relation("Seller", fields: [sellerId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+  deals     Deal[]
+  reports   ChatReport[]
+  alerts    SafetyAlert[]
+  offers    Offer[]
+
+  @@unique([adId, buyerId])
+  @@index([sellerId, updatedAt])
+  @@index([buyerId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+  // Sinais automáticos de golpe (ex.: "payment", "link", "contact"). Vazio = mensagem normal.
+  flags          String[]     @default([])
+  alerts         SafetyAlert[]
+
+  @@index([conversationId, createdAt])
+}
+
+// Proposta feita dentro do chat (preço + combinado de entrega). Fica registrada no site:
+// é a prova do que foi combinado, e o valor aceito já preenche o recibo.
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+
+model Offer {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  fromId         String       // quem propôs (comprador ou vendedor, numa contraproposta)
+  amountCents    Int
+  handover       String       // pickup | meetup | courier
+  place          String?      // local combinado (bairro / lugar público)
+  when           String?      // dia e horário combinados, em texto livre
+  note           String?
+  status         OfferStatus  @default(PENDING)
+  respondedAt    DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+// Recibo de compra e venda. Gerado a partir de uma conversa com mensagens dos dois lados.
+// "code" é o código antifraude (público, verificável em /verificar).
+// "evidenceHash" é um SHA-256 das mensagens no momento da geração: prova que a conversa não foi alterada.
+model Deal {
+  id                String       @id @default(cuid())
+  code              String       @unique
+  conversationId    String
+  conversation      Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  adId              String
+  ad                Ad           @relation(fields: [adId], references: [id], onDelete: Cascade)
+  buyerId           String
+  buyer             User         @relation("DealBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  sellerId          String
+  seller            User         @relation("DealSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  amountCents       Int
+  messageCount      Int
+  evidenceHash      String
+  buyerConfirmedAt  DateTime?    // quando o comprador respondeu "Sim, aconteceu"
+  sellerConfirmedAt DateTime?    // quando o vendedor respondeu "Sim, aconteceu"
+  createdAt         DateTime     @default(now())
+  reviews           Review[]
+
+  // Kiosk Assistant: pergunta a cada lado, em separado, "a negociação aconteceu?".
+  // Cada lado vê a resposta do outro (antifraude). Só "Sim" dos dois lados conta para ranking.
+  offerId           String?      // proposta aceita no chat que pré-preencheu o recibo
+  handover          String?      // pickup | meetup | courier (da proposta)
+  place             String?
+  agreedWhen        String?      // dia/horário combinados na proposta (texto livre)
+  buyerAnswer       String?      // YES | NO | NOT_YET
+  sellerAnswer      String?
+  buyerAnsweredAt   DateTime?
+  sellerAnsweredAt  DateTime?
+  buyerAmountCents  Int?         // valor final segundo o comprador (corrige o da proposta)
+  sellerAmountCents Int?
+  buyerDealDate     DateTime?    // data em que o negócio aconteceu, segundo cada lado
+  sellerDealDate    DateTime?
+  buyerNote         String?
+  sellerNote        String?
+  resolution        String?      // decisão do admin numa divergência: HAPPENED | DID_NOT_HAPPEN
+  resolutionNote    String?
+  resolvedAt        DateTime?
+
+  @@index([sellerId, sellerConfirmedAt])
+}
+
+// Só quem tem um Deal confirmado pelos dois lados pode avaliar (selo "Verified deal").
+// Avaliação no estilo Amazon: estrelas, título, texto, até 5 fotos, votos "Helpful",
+// resposta pública do vendedor e denúncia. Fair Trading Act (NZ): nada de review pago/falso,
+// e review negativa NUNCA é escondida por ser negativa; o admin só remove quem quebra as regras.
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int      // 1 a 5
+  title     String?  // título curto (obrigatório nas novas)
+  comment   String?
+  photos    String[] @default([]) // até 5, /photo/reviews/<autor>/...
+  forSeller Boolean  @default(true) // true = comprador avaliando o vendedor; false = vendedor avaliando o comprador
+  // Como o negócio foi comprovado: BOTH (os dois confirmaram), BUYER_CHAT (só o comprador, com provas do chat,
+  // vendedor não respondeu em 7 dias) ou ADMIN (equipe do Kiosk decidiu). BUYER_CHAT não entra no ranking.
+  verifiedBy String @default("BOTH")
+  helpfulCount  Int       @default(0)
+  sellerReply   String?   // resposta pública de quem foi avaliado
+  sellerReplyAt DateTime?
+  editedAt      DateTime?
+  removedAt     DateTime? // removida pelo admin por quebrar as regras (não aparece nem conta na nota)
+  removedReason String?
+  dealId    String
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  adId      String
+  ad        Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  targetId  String
+  target    User     @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  votes     ReviewVote[]
+  reports   ReviewReport[]
+
+  @@unique([dealId, authorId])
+  @@index([targetId])
+  @@index([targetId, forSeller, removedAt])
+}
+
+// Voto "Helpful" (uma pessoa, um voto por avaliação).
+model ReviewVote {
+  reviewId  String
+  userId    String
+  createdAt DateTime @default(now())
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reviewId, userId])
+}
+
+enum ReportStatus {
+  OPEN
+  KEPT
+  REMOVED
+}
+
+// Denúncia de avaliação. O admin decide em /admin/reviews.
+model ReviewReport {
+  id         String       @id @default(cuid())
+  reviewId   String
+  review     Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String
+  details    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  @@unique([reviewId, reporterId])
+  @@index([status, createdAt])
+}
+
+enum BrandKind {
+  LOGO
+  CARD
+}
+
+// Logo ou business card enviado pelo vendedor. Vai para a loja na hora; o admin pode tirar do ar depois.
+// "source": UPLOAD (arquivo próprio), EDITOR (criado no Kiosk) ou CANVA (feito no Canva e enviado).
+// A imagem fica guardada no próprio banco (PNG/JPEG/WEBP, já reduzida no navegador) e é servida em /logo/<id>.
+model BrandAsset {
+  id         String             @id @default(cuid())
+  storeId    String
+  store      Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind       BrandKind          @default(LOGO)
+  source     String
+  mime       String
+  data       Bytes
+  status     VerificationStatus @default(PENDING)
+  notes      String?            // motivo da recusa, mostrado ao vendedor
+  createdAt  DateTime           @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([storeId, kind, createdAt])
+}
+
+// Ficha técnica de um anúncio de veículo (seção Vehicles, estilo Webmotors / Trade Me Motors).
+// A placa (plate) é obrigatória. Ela só aparece para quem entrou com o Google, para rodar o
+// "free vehicle check" nos sites oficiais (NZTA, Polícia, PPSR...). O Kiosk nunca consulta nem mostra
+// dados do dono do carro (Privacy Act 2020).
+model Vehicle {
+  id           String    @id @default(cuid())
+  adId         String    @unique
+  ad           Ad        @relation(fields: [adId], references: [id], onDelete: Cascade)
+  plate        String    // placa NZ em maiúsculas, sem espaços (ex.: ABC123)
+  vin          String?   // VIN ou número do chassi (opcional)
+  make         String    // marca (ex.: Toyota)
+  model        String    // modelo (ex.: Corolla)
+  variant      String?   // versão (ex.: GX Hybrid)
+  year         Int
+  odometerKm   Int
+  bodyType     String    // HATCHBACK, SEDAN, SUV, UTE, ...
+  transmission String    // AUTOMATIC, MANUAL
+  fuel         String    // PETROL, DIESEL, HYBRID, PLUGIN_HYBRID, ELECTRIC, LPG
+  drive        String?   // 2WD, 4WD, AWD
+  engineCc     Int?
+  doors        Int?
+  seats        Int?
+  colour       String?
+  rangeKm      Int?      // autonomia (elétricos)
+  fuelEconomy  Float?    // L/100km
+  importHistory String   @default("NZ_NEW") // NZ_NEW ou IMPORTED
+  owners       Int?      // número de donos na NZ (informado pelo vendedor)
+  wofExpiry    DateTime? // WoF/CoF válido até (informado pelo vendedor; o comprador confere na NZTA)
+  regoExpiry   DateTime? // registro (rego) válido até
+  serviceHistory Boolean @default(false)
+  features     String[]
+  region       String    // região da NZ (ex.: AUCKLAND)
+  sellerType   String    @default("PRIVATE") // PRIVATE ou TRADER
+  traderNumber String?   // nº de registered motor vehicle trader (ex.: M123456), obrigatório para TRADER
+  cinImages    String[]  // Consumer Information Notice (e etiqueta de consumo EECA), obrigatório para TRADER
+  createdAt    DateTime  @default(now())
+
+  @@index([make, model])
+  @@index([year])
+  @@index([odometerKm])
+  @@index([region])
+  @@index([plate])
+}
+
+// Estatísticas próprias do site para o painel do admin (/admin).
+// Privacy Act 2020: só dados agregados. Não guarda IP, e-mail, nome nem id de usuário.
+// "visitor" é um código anônimo que muda todo dia (hash de IP + navegador + data + segredo),
+// serve só para contar visitantes únicos do dia e não permite identificar ninguém.
+model SiteEvent {
+  id        String   @id @default(cuid())
+  type      String   // pageview, share_listing, share_card, search
+  path      String?  // página (sem parâmetros), ex.: /listing/abc
+  ref       String?  // id do anúncio ou slug da loja, quando faz sentido
+  query     String?  // termo buscado (minúsculas, máx. 60 letras), só em "search"
+  source    String?  // de onde veio: site externo (só o domínio), qr, card
+  visitor   String   // código anônimo diário
+  device    String?  // mobile ou desktop
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([createdAt])
+}
+
+// ---------- Segurança do chat ----------
+enum SafetyStatus {
+  OPEN
+  DISMISSED // admin olhou e estava tudo bem
+  ACTIONED  // admin tomou uma providência (ex.: bloqueou alguém)
+}
+
+/** Denúncia de uma conversa feita por quem participa dela. Só conversas denunciadas ou com alerta podem ser lidas pelo admin. */
+model ChatReport {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  reporterId     String
+  reporter       User         @relation("ChatReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedId     String
+  reported       User         @relation("ChatReported", fields: [reportedId], references: [id], onDelete: Cascade)
+  reason         String
+  details        String?
+  status         SafetyStatus @default(OPEN)
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+  resolution     String?
+
+  @@index([status, createdAt])
+  @@index([conversationId])
+}
+
+/** Alerta automático: uma mensagem com sinais de golpe (pagamento fora do site, link, troca de contato). */
+model SafetyAlert {
+  id             String       @id @default(cuid())
+  messageId      String
+  message        Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  flags          String[]
+  status         SafetyStatus @default(OPEN)
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+
+  @@index([status, createdAt])
+  @@index([conversationId])
+}
+
+// ---------- Lojas prontas para fornecedores (o admin monta, o dono aceita) ----------
+// O admin (Carlos) monta a loja de uma empresa que disse "sim" por escrito. Ela fica como RASCUNHO, invisível.
+// O dono recebe um link único (guardamos só o hash), entra com o Google usando o MESMO e-mail (verificado pelo Google),
+// revisa e aceita. Só então a loja vira uma Store pública na conta dele. Sem aceite, nada fica público.
+enum StoreDraftStatus {
+  DRAFT     // montando; ainda não tem link
+  INVITED   // link gerado, esperando o dono
+  CLAIMED   // dono aceitou: virou uma Store na conta dele
+  DECLINED  // dono recusou (conteúdo apagado)
+  REVOKED   // admin cancelou o convite / apagou
+}
+
+model StoreDraft {
+  id          String           @id @default(cuid())
+  status      StoreDraftStatus @default(DRAFT)
+  ownerEmail  String           // e-mail do dono (minúsculas); só quem entra com ele, verificado, aceita
+  contactName String?          // nome de quem respondeu "sim" (para o convite)
+
+  // Conteúdo da loja (o mesmo da Store)
+  name        String
+  slug        String           // endereço reservado na hora do aceite; se estiver ocupado, ganha um sufixo
+  description String?
+  segment     String?
+  city        String?
+  color       String           @default("#0F3B47")
+  darkText    Boolean          @default(false)
+  logoUrl     String?          // foto enviada pelo admin (/photo/listings/...)
+  website     String?
+  instagram   String?
+  facebook    String?
+  whatsapp    String?
+  tiktok      String?
+  youtube     String?
+  linkedin    String?
+  cardPhone   String?
+  cardEmail   String?
+  cardTagline String?
+  services    Json             @default("[]") // [{ title, description, price, categoryId, photos[] }] → viram anúncios de serviço
+
+  // Consentimento da empresa ANTES do convite (Unsolicited Electronic Messages Act 2007)
+  consentMethod String?        // EMAIL, IN_PERSON, PHONE, OTHER
+  consentAt     DateTime?
+  consentNote   String?        // ex.: "Respondeu 'yes please' ao meu e-mail de 12/12"
+
+  // Convite: link com token aleatório; só o hash SHA-256 fica no banco
+  tokenHash   String?
+  invitedAt   DateTime?
+  expiresAt   DateTime?
+
+  // Aceite do dono
+  claimedById String?
+  claimedAt   DateTime?
+  storeId     String?          // a Store criada no aceite
+  ownerAgreedTerms Boolean     @default(false)
+
+  // Registro: quem fez o quê e quando (lista de { at, by, action })
+  history     Json             @default("[]")
+  createdBy   String           // e-mail do admin que criou
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([ownerEmail, status])
+  @@index([tokenHash])
+}

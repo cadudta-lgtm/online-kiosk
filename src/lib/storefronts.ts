@@ -1,0 +1,602 @@
+// Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
+// Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
+
+export type SubItem = { label: string; q: string };
+export type MenuItem = { label: string; items: SubItem[] };
+export type Feature = { icon: string; label: string };
+export type Storefront = {
+  kicker: string;        // linha pequena acima do título
+  headline: string;      // título padrão (o vendedor pode trocar pela descrição)
+  sub: string;           // frase de apoio
+  noun: string;          // "dishes", "products", "services"...
+  cta: string;           // botão principal do topo
+  features: Feature[];   // 4 destaques com ícone Phosphor
+  menus: MenuItem[];     // 2 menus com submenus
+  band: { kicker: string; title: string; button: string; badge: string };
+};
+
+const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
+
+const DEFAULT: Storefront = {
+  kicker: "Local business · Verified on Kiosk",
+  headline: "Quality you can count on",
+  sub: "Browse what we offer and chat with us straight here on Kiosk.",
+  noun: "listings",
+  cta: "Chat with us",
+  features: [
+    { icon: "SealCheck", label: "Verified seller" },
+    { icon: "ChatsCircle", label: "Fast replies" },
+    { icon: "MapPin", label: "Local to you" },
+    { icon: "Handshake", label: "Fair deals" },
+  ],
+  menus: [
+    { label: "Shop", items: [s("New in", "new"), s("Best sellers", "best"), s("On sale", "sale")] },
+    { label: "Services", items: [s("Book a service", "service"), s("Quotes", "quote")] },
+  ],
+  band: { kicker: "Make it easy", title: "Great service\nfor great people", button: "Start a chat", badge: "Verified\non Kiosk" },
+};
+
+export const STOREFRONTS: Record<string, Partial<Storefront>> = {
+  services: {
+    kicker: "Professional services · Fully insured",
+    headline: "Expert help, made simple",
+    sub: "Reliable local professionals for your home and business.",
+    noun: "services",
+    cta: "Get a quote",
+    features: [
+      { icon: "Certificate", label: "Qualified team" },
+      { icon: "CalendarCheck", label: "Easy booking" },
+      { icon: "ShieldCheck", label: "Insured work" },
+      { icon: "Clock", label: "On-time service" },
+    ],
+    menus: [
+      { label: "Services", items: [s("Home services", "home"), s("Business services", "business"), s("Repairs", "repair"), s("Installation", "install"), s("Maintenance", "maint")] },
+      { label: "Plans & pricing", items: [s("Free quote", "quote"), s("Packages", "package"), s("Emergency call-out", "emergency")] },
+    ],
+    band: { kicker: "Book with confidence", title: "Quality work\nyou can trust", button: "Request a quote", badge: "Fast\nfree quotes" },
+  },
+  women: {
+    kicker: "New season · Curated fashion",
+    headline: "Style that feels like you",
+    sub: "Clothing, shoes and accessories picked with care.",
+    noun: "styles",
+    cta: "Shop now",
+    features: [
+      { icon: "Sparkle", label: "New arrivals" },
+      { icon: "TShirt", label: "Curated pieces" },
+      { icon: "Ruler", label: "Size help" },
+      { icon: "Package", label: "Pickup or delivery" },
+    ],
+    menus: [
+      { label: "Clothing", items: [s("Dresses", "dress"), s("Tops", "top"), s("Jeans & pants", "jean"), s("Jackets & coats", "jacket"), s("Activewear", "active")] },
+      { label: "Shoes & accessories", items: [s("Shoes", "shoe"), s("Bags", "bag"), s("Jewellery", "jewel"), s("Sunglasses", "sunglass")] },
+    ],
+    band: { kicker: "Make it yours", title: "Fresh looks\nfor every moment", button: "Ask about sizes", badge: "New\nthis week" },
+  },
+  men: {
+    kicker: "Menswear · Quality basics",
+    headline: "Look sharp, every day",
+    sub: "Clothing, shoes and accessories for every occasion.",
+    noun: "styles",
+    cta: "Shop now",
+    features: [
+      { icon: "TShirt", label: "Quality fabrics" },
+      { icon: "Ruler", label: "Fit advice" },
+      { icon: "Tag", label: "Fair prices" },
+      { icon: "Package", label: "Pickup or delivery" },
+    ],
+    menus: [
+      { label: "Clothing", items: [s("Shirts", "shirt"), s("T-shirts", "t-shirt"), s("Pants & jeans", "pant"), s("Jackets", "jacket"), s("Suits", "suit")] },
+      { label: "Shoes & accessories", items: [s("Shoes", "shoe"), s("Watches", "watch"), s("Belts & wallets", "wallet"), s("Hats", "hat")] },
+    ],
+    band: { kicker: "Dress to impress", title: "Great style\nfor greater moments", button: "Ask about sizes", badge: "Quality\nguaranteed" },
+  },
+  electronics: {
+    kicker: "Tech · Tested & ready",
+    headline: "Tech you can rely on",
+    sub: "Phones, laptops and gadgets, checked and ready to go.",
+    noun: "devices",
+    cta: "Ask a question",
+    features: [
+      { icon: "SealCheck", label: "Tested devices" },
+      { icon: "Wrench", label: "Repairs" },
+      { icon: "ShieldCheck", label: "Warranty info" },
+      { icon: "Lightning", label: "Fast replies" },
+    ],
+    menus: [
+      { label: "Devices", items: [s("Phones", "phone"), s("Laptops", "laptop"), s("Tablets", "tablet"), s("Audio", "audio"), s("Smart home", "smart")] },
+      { label: "Repairs & parts", items: [s("Screen repair", "screen"), s("Batteries", "battery"), s("Chargers & cables", "charg"), s("Accessories", "accessor")] },
+    ],
+    band: { kicker: "Smart choice", title: "Better tech\nfor better days", button: "Ask about a device", badge: "Checked\n& tested" },
+  },
+  toys: {
+    kicker: "Toys · Fun for all ages",
+    headline: "Play starts here",
+    sub: "Toys and games that spark imagination.",
+    noun: "toys",
+    cta: "Shop toys",
+    features: [
+      { icon: "Smiley", label: "Kid approved" },
+      { icon: "ShieldCheck", label: "Safety checked" },
+      { icon: "Gift", label: "Gift ideas" },
+      { icon: "Package", label: "Pickup or delivery" },
+    ],
+    menus: [
+      { label: "By age", items: [s("Baby & toddler", "baby"), s("3–5 years", "preschool"), s("6–9 years", "kids"), s("10+ years", "teen")] },
+      { label: "By type", items: [s("LEGO & building", "lego"), s("Dolls", "doll"), s("Puzzles & games", "puzzle"), s("Outdoor play", "outdoor")] },
+    ],
+    band: { kicker: "Make it special", title: "Happy kids,\nhappy families", button: "Find a gift", badge: "Gift\nready" },
+  },
+  gaming: {
+    kicker: "Gaming · Level up",
+    headline: "Your next level starts here",
+    sub: "Consoles, games and accessories for every player.",
+    noun: "games",
+    cta: "Shop gaming",
+    features: [
+      { icon: "GameController", label: "Tested consoles" },
+      { icon: "Trophy", label: "Top titles" },
+      { icon: "Swap", label: "Trade-ins" },
+      { icon: "Lightning", label: "Fast replies" },
+    ],
+    menus: [
+      { label: "Consoles", items: [s("PlayStation", "playstation"), s("Xbox", "xbox"), s("Nintendo", "nintendo"), s("PC gaming", "pc")] },
+      { label: "Games & gear", items: [s("Games", "game"), s("Controllers", "controller"), s("Headsets", "headset"), s("Retro", "retro")] },
+    ],
+    band: { kicker: "Game on", title: "More games\nmore fun", button: "Ask about stock", badge: "Tested\n& ready" },
+  },
+  bags: {
+    kicker: "Bags · Carry in style",
+    headline: "Bags for every journey",
+    sub: "Handbags, backpacks and travel gear that last.",
+    noun: "bags",
+    cta: "Shop bags",
+    features: [
+      { icon: "Handbag", label: "Quality materials" },
+      { icon: "SealCheck", label: "Authentic brands" },
+      { icon: "Airplane", label: "Travel ready" },
+      { icon: "Package", label: "Pickup or delivery" },
+    ],
+    menus: [
+      { label: "Bags", items: [s("Handbags", "handbag"), s("Backpacks", "backpack"), s("Totes", "tote"), s("Clutches", "clutch")] },
+      { label: "Travel", items: [s("Suitcases", "suitcase"), s("Duffels", "duffel"), s("Wallets", "wallet")] },
+    ],
+    band: { kicker: "Carry it well", title: "Great bags\nfor greater trips", button: "Ask a question", badge: "Quality\nguaranteed" },
+  },
+  home: {
+    kicker: "Home · Furniture & decor",
+    headline: "Make your house a home",
+    sub: "Furniture, decor and homeware with character.",
+    noun: "pieces",
+    cta: "Shop home",
+    features: [
+      { icon: "Couch", label: "Quality furniture" },
+      { icon: "Palette", label: "Styling tips" },
+      { icon: "Truck", label: "Delivery options" },
+      { icon: "Leaf", label: "Pre-loved & new" },
+    ],
+    menus: [
+      { label: "Rooms", items: [s("Living room", "living"), s("Bedroom", "bed"), s("Kitchen & dining", "kitchen"), s("Outdoor", "outdoor"), s("Office", "office")] },
+      { label: "Decor", items: [s("Lighting", "lamp"), s("Rugs", "rug"), s("Art & mirrors", "art"), s("Plants & pots", "plant")] },
+    ],
+    band: { kicker: "Make it special", title: "Beautiful homes\nfor happy living", button: "Ask about delivery", badge: "Styled\nwith love" },
+  },
+  vintage: {
+    kicker: "Vintage · One of a kind",
+    headline: "Timeless finds, told well",
+    sub: "Hand-picked vintage and collectables with a story.",
+    noun: "finds",
+    cta: "Browse finds",
+    features: [
+      { icon: "Hourglass", label: "Authentic vintage" },
+      { icon: "MagnifyingGlass", label: "Hand-picked" },
+      { icon: "Diamond", label: "Rare pieces" },
+      { icon: "Package", label: "Careful packing" },
+    ],
+    menus: [
+      { label: "Collections", items: [s("Clothing", "cloth"), s("Furniture", "furniture"), s("Vinyl & music", "vinyl"), s("Collectables", "collect")] },
+      { label: "Eras", items: [s("60s & 70s", "70"), s("80s", "80"), s("90s", "90"), s("Antiques", "antique")] },
+    ],
+    band: { kicker: "One of a kind", title: "Old treasures\nfor new stories", button: "Ask about a piece", badge: "Hand\npicked" },
+  },
+  beauty: {
+    kicker: "Beauty · Treat yourself",
+    headline: "Feel beautiful, inside and out",
+    sub: "Beauty treatments and products you will love.",
+    noun: "treatments",
+    cta: "Book now",
+    features: [
+      { icon: "Sparkle", label: "Expert care" },
+      { icon: "FlowerLotus", label: "Relaxing space" },
+      { icon: "Leaf", label: "Quality products" },
+      { icon: "CalendarCheck", label: "Easy booking" },
+    ],
+    menus: [
+      { label: "Treatments", items: [s("Hair", "hair"), s("Nails", "nail"), s("Brows & lashes", "lash"), s("Skin & facials", "facial"), s("Massage", "massage")] },
+      { label: "Products", items: [s("Skincare", "skin"), s("Makeup", "makeup"), s("Fragrance", "perfume"), s("Gift sets", "gift")] },
+    ],
+    band: { kicker: "Treat yourself", title: "Beauty care\nfor every moment", button: "Book an appointment", badge: "Glow\nguaranteed" },
+  },
+  kids: {
+    kicker: "Kids · Little ones, big smiles",
+    headline: "Everything for little ones",
+    sub: "Clothing, gear and toys for babies and kids.",
+    noun: "items",
+    cta: "Shop kids",
+    features: [
+      { icon: "Baby", label: "Baby essentials" },
+      { icon: "ShieldCheck", label: "Safety checked" },
+      { icon: "TShirt", label: "Kids clothing" },
+      { icon: "Gift", label: "Gift ideas" },
+    ],
+    menus: [
+      { label: "Baby", items: [s("Clothing 0–2", "baby"), s("Prams & car seats", "pram"), s("Nursery", "cot"), s("Feeding", "feed")] },
+      { label: "Kids", items: [s("Clothing", "cloth"), s("Shoes", "shoe"), s("School", "school"), s("Toys", "toy")] },
+    ],
+    band: { kicker: "Growing up", title: "Happy kids\nfor happy days", button: "Ask a question", badge: "Safety\nchecked" },
+  },
+  sports: {
+    kicker: "Sports · Train & play",
+    headline: "Gear up and get moving",
+    sub: "Sports equipment and fitness gear for every level.",
+    noun: "gear",
+    cta: "Shop gear",
+    features: [
+      { icon: "Barbell", label: "Fitness gear" },
+      { icon: "Trophy", label: "Top brands" },
+      { icon: "Bicycle", label: "Bikes & parts" },
+      { icon: "Lightning", label: "Fast replies" },
+    ],
+    menus: [
+      { label: "Sports", items: [s("Rugby & football", "rugby"), s("Cricket", "cricket"), s("Tennis", "tennis"), s("Water sports", "surf")] },
+      { label: "Fitness & bikes", items: [s("Gym equipment", "gym"), s("Bikes", "bike"), s("Running", "run"), s("Apparel", "apparel")] },
+    ],
+    band: { kicker: "Game day", title: "Great gear\nfor greater goals", button: "Ask about sizes", badge: "Game\nready" },
+  },
+  handmade: {
+    kicker: "Handmade · Made with love",
+    headline: "Crafted by hand, made to last",
+    sub: "Unique handmade pieces from a local maker.",
+    noun: "creations",
+    cta: "Shop handmade",
+    features: [
+      { icon: "HandHeart", label: "Made by hand" },
+      { icon: "Leaf", label: "Natural materials" },
+      { icon: "PaintBrush", label: "Custom orders" },
+      { icon: "Gift", label: "Gift wrapping" },
+    ],
+    menus: [
+      { label: "Shop", items: [s("Jewellery", "jewel"), s("Ceramics", "ceramic"), s("Candles & soap", "candle"), s("Textiles", "knit"), s("Art & prints", "print")] },
+      { label: "Custom", items: [s("Custom orders", "custom"), s("Gifts", "gift"), s("Workshops", "workshop")] },
+    ],
+    band: { kicker: "Made for you", title: "Handmade gifts\nfor special people", button: "Ask for a custom order", badge: "Made\nby hand" },
+  },
+  office: {
+    kicker: "Office · Work better",
+    headline: "Everything for a better workspace",
+    sub: "Furniture, tech and supplies for home and office.",
+    noun: "products",
+    cta: "Shop office",
+    features: [
+      { icon: "Desk", label: "Office furniture" },
+      { icon: "Printer", label: "Tech & printers" },
+      { icon: "Briefcase", label: "Business supply" },
+      { icon: "Truck", label: "Delivery options" },
+    ],
+    menus: [
+      { label: "Furniture", items: [s("Desks", "desk"), s("Chairs", "chair"), s("Storage", "storage"), s("Meeting rooms", "meeting")] },
+      { label: "Supplies", items: [s("Stationery", "station"), s("Printers & ink", "print"), s("Tech", "tech")] },
+    ],
+    band: { kicker: "Work smarter", title: "Better offices\nfor better work", button: "Ask for a quote", badge: "Business\nready" },
+  },
+  pets: {
+    kicker: "Pets · Happy pets, happy homes",
+    headline: "Care your pets deserve",
+    sub: "Pet supplies, grooming and services with love.",
+    noun: "pet goods",
+    cta: "Shop pets",
+    features: [
+      { icon: "PawPrint", label: "Pet lovers" },
+      { icon: "Scissors", label: "Grooming" },
+      { icon: "Bone", label: "Treats & food" },
+      { icon: "House", label: "Beds & homes" },
+    ],
+    menus: [
+      { label: "Dogs & cats", items: [s("Dogs", "dog"), s("Cats", "cat"), s("Food & treats", "food"), s("Toys", "toy"), s("Beds", "bed")] },
+      { label: "Services", items: [s("Grooming", "groom"), s("Walking", "walk"), s("Pet sitting", "sit"), s("Other pets", "bird")] },
+    ],
+    band: { kicker: "Pets first", title: "Happy pets\nfor happy homes", button: "Book a service", badge: "Pet\napproved" },
+  },
+  outdoor: {
+    kicker: "Outdoor · Explore Aotearoa",
+    headline: "Get out there",
+    sub: "Camping, hiking and garden gear for the great outdoors.",
+    noun: "gear",
+    cta: "Shop outdoor",
+    features: [
+      { icon: "Mountains", label: "Adventure ready" },
+      { icon: "Tent", label: "Camping gear" },
+      { icon: "Plant", label: "Garden & lawn" },
+      { icon: "Sun", label: "All seasons" },
+    ],
+    menus: [
+      { label: "Adventure", items: [s("Camping", "camp"), s("Hiking", "hik"), s("Fishing", "fish"), s("Kayaks & boats", "kayak")] },
+      { label: "Garden", items: [s("Lawn & mowers", "mow"), s("Garden tools", "garden"), s("BBQ & outdoor living", "bbq")] },
+    ],
+    band: { kicker: "Adventure awaits", title: "Great gear\nfor great places", button: "Ask a question", badge: "Adventure\nready" },
+  },
+  tools: {
+    kicker: "Tools · Built for the job",
+    headline: "The right tool for every job",
+    sub: "Power tools, hand tools and trade equipment.",
+    noun: "tools",
+    cta: "Shop tools",
+    features: [
+      { icon: "Wrench", label: "Trade quality" },
+      { icon: "Hammer", label: "Hand tools" },
+      { icon: "Lightning", label: "Power tools" },
+      { icon: "Toolbox", label: "Hire & repair" },
+    ],
+    menus: [
+      { label: "Tools", items: [s("Power tools", "drill"), s("Hand tools", "hand"), s("Measuring", "measur"), s("Storage", "box")] },
+      { label: "Trade", items: [s("Building", "build"), s("Electrical", "electr"), s("Plumbing", "plumb"), s("Hire", "hire")] },
+    ],
+    band: { kicker: "Built to last", title: "Strong tools\nfor big jobs", button: "Ask about a tool", badge: "Trade\nquality" },
+  },
+  books: {
+    kicker: "Books · Stories worth sharing",
+    headline: "Your next great read",
+    sub: "New and pre-loved books for every reader.",
+    noun: "books",
+    cta: "Browse books",
+    features: [
+      { icon: "BookOpen", label: "Great reads" },
+      { icon: "GraduationCap", label: "Textbooks" },
+      { icon: "Baby", label: "Kids books" },
+      { icon: "Recycle", label: "Pre-loved" },
+    ],
+    menus: [
+      { label: "Fiction", items: [s("Novels", "novel"), s("Crime & thriller", "crime"), s("Fantasy & sci-fi", "fantasy"), s("Kids & YA", "kid")] },
+      { label: "Non-fiction", items: [s("Textbooks", "textbook"), s("Cooking", "cook"), s("NZ & history", "nz"), s("Self-help", "self")] },
+    ],
+    band: { kicker: "Keep reading", title: "Good books\nfor great minds", button: "Ask about a title", badge: "Stories\nworth sharing" },
+  },
+  vehicles: {
+    kicker: "Vehicles · Checked & ready",
+    headline: "Drive away with confidence",
+    sub: "Quality cars, utes and vans from a trusted seller.",
+    noun: "vehicles",
+    cta: "Book a test drive",
+    features: [
+      { icon: "Car", label: "Quality vehicles" },
+      { icon: "ClipboardText", label: "Vehicle checks" },
+      { icon: "Wrench", label: "Serviced" },
+      { icon: "Handshake", label: "Fair deals" },
+    ],
+    menus: [
+      { label: "Vehicles", items: [s("Cars", "car"), s("Utes", "ute"), s("Vans", "van"), s("SUVs", "suv"), s("EVs & hybrids", "hybrid")] },
+      { label: "Services", items: [s("Trade-ins", "trade"), s("Servicing", "service"), s("WOF", "wof")] },
+    ],
+    band: { kicker: "Ready to roll", title: "Great cars\nfor greater journeys", button: "Book a test drive", badge: "Checked\n& ready" },
+  },
+  food: {
+    kicker: "Catering · Fresh & seasonal",
+    headline: "Delicious food for every occasion",
+    sub: "From office lunches to weddings, we cook fresh and deliver on time.",
+    noun: "dishes",
+    cta: "Get a quote",
+    features: [
+      { icon: "ChefHat", label: "Expert chefs" },
+      { icon: "Leaf", label: "Fresh ingredients" },
+      { icon: "Truck", label: "On-time delivery" },
+      { icon: "Confetti", label: "Events of any size" },
+    ],
+    menus: [
+      { label: "Menu", items: [s("Starters", "starter"), s("Mains", "main"), s("Desserts", "dessert"), s("Platters", "platter"), s("Drinks", "drink"), s("Vegan & gluten-free", "vegan")] },
+      { label: "Catering", items: [s("Weddings", "wedding"), s("Corporate", "corporate"), s("Birthdays & parties", "party"), s("Office lunches", "lunch"), s("Private chef", "chef")] },
+    ],
+    band: { kicker: "Make it special", title: "Great food for\ngreater moments", button: "Plan my menu", badge: "Free\ntasting" },
+  },
+  health: {
+    kicker: "Health & wellness · Qualified practitioners",
+    headline: "Feel better, live better",
+    sub: "Caring, qualified practitioners focused on you.",
+    noun: "treatments",
+    cta: "Book a session",
+    features: [
+      { icon: "Certificate", label: "Registered practitioners" },
+      { icon: "CalendarCheck", label: "Easy booking" },
+      { icon: "Heartbeat", label: "Personal care" },
+      { icon: "Lock", label: "Private & confidential" },
+    ],
+    menus: [
+      { label: "Treatments", items: [s("Massage", "massage"), s("Physio", "physio"), s("Nutrition", "nutrition"), s("Counselling", "counsel"), s("Personal training", "training"), s("Yoga & pilates", "yoga")] },
+      { label: "Plans", items: [s("First visit", "first"), s("Packages", "package"), s("Gift vouchers", "voucher")] },
+    ],
+    band: { kicker: "Your wellbeing first", title: "Care that\nmoves you forward", button: "Book now", badge: "New client\noffer" },
+  },
+  events: {
+    kicker: "Events & weddings · Planned to perfection",
+    headline: "Moments people remember",
+    sub: "Planning, styling and hire for weddings, parties and corporate events.",
+    noun: "services",
+    cta: "Check availability",
+    features: [
+      { icon: "Sparkle", label: "Full styling" },
+      { icon: "CalendarCheck", label: "Stress-free planning" },
+      { icon: "Users", label: "Any guest count" },
+      { icon: "Camera", label: "Photo-ready setups" },
+    ],
+    menus: [
+      { label: "Events", items: [s("Weddings", "wedding"), s("Birthdays", "birthday"), s("Corporate", "corporate"), s("Baby showers", "shower"), s("Engagements", "engage")] },
+      { label: "Hire", items: [s("Decor", "decor"), s("Furniture", "furniture"), s("Lighting", "light"), s("Marquees", "marquee"), s("DJ & sound", "dj")] },
+    ],
+    band: { kicker: "Let's celebrate", title: "Your day,\nbeautifully done", button: "Plan my event", badge: "Free\nconsult" },
+  },
+  trades: {
+    kicker: "Licensed trades · Quality workmanship",
+    headline: "Built right, built to last",
+    sub: "Licensed builders and tradespeople for homes and businesses.",
+    noun: "services",
+    cta: "Get a quote",
+    features: [
+      { icon: "Certificate", label: "Licensed & certified" },
+      { icon: "HardHat", label: "Safe sites" },
+      { icon: "ShieldCheck", label: "Workmanship guarantee" },
+      { icon: "Clock", label: "On schedule" },
+    ],
+    menus: [
+      { label: "Trades", items: [s("Building", "build"), s("Plumbing", "plumb"), s("Electrical", "electric"), s("Painting", "paint"), s("Roofing", "roof"), s("Carpentry", "carpent")] },
+      { label: "Projects", items: [s("Renovations", "renovat"), s("Kitchens", "kitchen"), s("Bathrooms", "bathroom"), s("Decks & fences", "deck"), s("Repairs", "repair")] },
+    ],
+    band: { kicker: "Build with confidence", title: "Quality work\nfrom the ground up", button: "Request a quote", badge: "Free\nsite visit" },
+  },
+  cleaning: {
+    kicker: "Cleaning · Spotless every time",
+    headline: "A cleaner space, a clearer mind",
+    sub: "Reliable home, office and end-of-tenancy cleaning.",
+    noun: "services",
+    cta: "Book a clean",
+    features: [
+      { icon: "Sparkle", label: "Spotless results" },
+      { icon: "Leaf", label: "Eco products" },
+      { icon: "ShieldCheck", label: "Vetted cleaners" },
+      { icon: "CalendarCheck", label: "Flexible times" },
+    ],
+    menus: [
+      { label: "Cleaning", items: [s("Home cleaning", "home"), s("Office cleaning", "office"), s("End of tenancy", "tenancy"), s("Carpets", "carpet"), s("Windows", "window"), s("Deep clean", "deep")] },
+      { label: "Plans", items: [s("One-off", "one-off"), s("Weekly", "weekly"), s("Fortnightly", "fortnight"), s("Quotes", "quote")] },
+    ],
+    band: { kicker: "Come home happy", title: "Clean homes,\nhappy people", button: "Get a price", badge: "Satisfaction\nguaranteed" },
+  },
+  garden: {
+    kicker: "Garden & landscaping · Local experts",
+    headline: "Outdoor spaces you'll love",
+    sub: "Garden design, landscaping and maintenance all year round.",
+    noun: "services",
+    cta: "Get a quote",
+    features: [
+      { icon: "Plant", label: "Garden design" },
+      { icon: "Tree", label: "Tree care" },
+      { icon: "Drop", label: "Irrigation" },
+      { icon: "CalendarCheck", label: "Regular care" },
+    ],
+    menus: [
+      { label: "Services", items: [s("Lawn mowing", "lawn"), s("Landscaping", "landscap"), s("Hedges & trees", "tree"), s("Planting", "plant"), s("Irrigation", "irrigat")] },
+      { label: "Shop", items: [s("Plants", "plant"), s("Pots", "pot"), s("Soil & mulch", "soil"), s("Tools", "tool")] },
+    ],
+    band: { kicker: "Grow with us", title: "Beautiful gardens,\nall year round", button: "Book a visit", badge: "Free\nquote" },
+  },
+  realestate: {
+    kicker: "Real estate · Local market experts",
+    headline: "Find your place",
+    sub: "Homes to buy and rent, plus honest advice on selling.",
+    noun: "properties",
+    cta: "Talk to an agent",
+    features: [
+      { icon: "House", label: "Local listings" },
+      { icon: "Key", label: "Rentals" },
+      { icon: "ChartLineUp", label: "Free appraisals" },
+      { icon: "Handshake", label: "Honest advice" },
+    ],
+    menus: [
+      { label: "Properties", items: [s("For sale", "sale"), s("For rent", "rent"), s("Apartments", "apartment"), s("Houses", "house"), s("Sections", "section"), s("Commercial", "commercial")] },
+      { label: "Services", items: [s("Free appraisal", "apprais"), s("Property management", "manage"), s("Selling advice", "sell")] },
+    ],
+    band: { kicker: "Your next move", title: "The right home\nis closer than you think", button: "Book a viewing", badge: "Free\nappraisal" },
+  },
+  education: {
+    kicker: "Lessons & tutoring · Learn with experts",
+    headline: "Learn something great",
+    sub: "Friendly tutors and teachers for every age and level.",
+    noun: "lessons",
+    cta: "Book a lesson",
+    features: [
+      { icon: "GraduationCap", label: "Qualified tutors" },
+      { icon: "UserFocus", label: "One-on-one" },
+      { icon: "Laptop", label: "Online or in person" },
+      { icon: "Trophy", label: "Real results" },
+    ],
+    menus: [
+      { label: "Subjects", items: [s("Maths", "math"), s("English", "english"), s("Science", "science"), s("Languages", "language"), s("NCEA prep", "ncea")] },
+      { label: "Lessons", items: [s("Music", "music"), s("Art", "art"), s("Driving", "driving"), s("Swimming", "swim"), s("Coding", "coding")] },
+    ],
+    band: { kicker: "Start today", title: "Every lesson\nbuilds confidence", button: "Book a trial", badge: "First lesson\ndiscount" },
+  },
+  travel: {
+    kicker: "Travel & tourism · Explore Aotearoa",
+    headline: "Adventures worth sharing",
+    sub: "Tours, stays and experiences run by locals who know the way.",
+    noun: "experiences",
+    cta: "Check dates",
+    features: [
+      { icon: "MapTrifold", label: "Local guides" },
+      { icon: "Mountains", label: "Unique places" },
+      { icon: "Users", label: "Small groups" },
+      { icon: "CalendarCheck", label: "Easy booking" },
+    ],
+    menus: [
+      { label: "Experiences", items: [s("Tours", "tour"), s("Adventure", "adventure"), s("Food & wine", "wine"), s("Nature", "nature"), s("Water activities", "water")] },
+      { label: "Stay", items: [s("Accommodation", "accommod"), s("Packages", "package"), s("Transfers", "transfer"), s("Gift vouchers", "voucher")] },
+    ],
+    band: { kicker: "See more", title: "Unforgettable trips\nstart here", button: "Plan my trip", badge: "Local\nexperts" },
+  },
+  photo: {
+    kicker: "Photo & video · Creative studio",
+    headline: "Stories told in pictures",
+    sub: "Photography and video for weddings, families and brands.",
+    noun: "packages",
+    cta: "Check availability",
+    features: [
+      { icon: "Camera", label: "Pro equipment" },
+      { icon: "FilmSlate", label: "Video & drone" },
+      { icon: "Image", label: "Edited images" },
+      { icon: "Clock", label: "Fast delivery" },
+    ],
+    menus: [
+      { label: "Photography", items: [s("Weddings", "wedding"), s("Family & portraits", "portrait"), s("Events", "event"), s("Products", "product"), s("Real estate", "real estate")] },
+      { label: "Video", items: [s("Wedding films", "film"), s("Brand videos", "brand"), s("Drone", "drone"), s("Social media", "social")] },
+    ],
+    band: { kicker: "Capture it", title: "Memories that\nlast forever", button: "Book a shoot", badge: "Free\nconsult" },
+  },
+  digital: {
+    kicker: "IT & digital · Tech made easy",
+    headline: "Technology that works for you",
+    sub: "Websites, IT support and digital marketing for small businesses.",
+    noun: "services",
+    cta: "Get a quote",
+    features: [
+      { icon: "Code", label: "Web & apps" },
+      { icon: "Headset", label: "Friendly support" },
+      { icon: "ShieldCheck", label: "Secure setup" },
+      { icon: "ChartLineUp", label: "Growth focused" },
+    ],
+    menus: [
+      { label: "Services", items: [s("Websites", "website"), s("IT support", "support"), s("Computer repairs", "repair"), s("Networks & wifi", "network"), s("Cloud & email", "cloud")] },
+      { label: "Marketing", items: [s("SEO", "seo"), s("Social media", "social"), s("Google ads", "ads"), s("Branding", "brand")] },
+    ],
+    band: { kicker: "Go digital", title: "Smart tech,\nsimple support", button: "Talk to us", badge: "Free\ntech check" },
+  },
+  autoservice: {
+    kicker: "Car services · Trusted mechanics",
+    headline: "Keep your car running right",
+    sub: "Servicing, WOF, repairs and detailing by trusted local mechanics.",
+    noun: "services",
+    cta: "Book a service",
+    features: [
+      { icon: "Wrench", label: "Qualified mechanics" },
+      { icon: "Gauge", label: "Diagnostics" },
+      { icon: "ShieldCheck", label: "Warranty on work" },
+      { icon: "Clock", label: "Same-day service" },
+    ],
+    menus: [
+      { label: "Services", items: [s("WOF", "wof"), s("Servicing", "servic"), s("Brakes", "brake"), s("Tyres", "tyre"), s("Diagnostics", "diagnos"), s("Air con", "air con")] },
+      { label: "Care", items: [s("Detailing", "detail"), s("Panel & paint", "panel"), s("Windscreens", "windscreen"), s("Towing", "tow")] },
+    ],
+    band: { kicker: "Drive with confidence", title: "Expert care\nfor every car", button: "Book now", badge: "WOF\nwhile you wait" },
+  },
+};
+
+export function storefrontFor(segment: string | null | undefined): Storefront {
+  return { ...DEFAULT, ...(segment ? STOREFRONTS[segment] : {}) };
+}
