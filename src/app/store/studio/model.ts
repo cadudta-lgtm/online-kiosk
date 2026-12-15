@@ -1,5 +1,7 @@
 // Modelo de dados do Design Studio (logo e business card). Tudo em pixels do desenho final.
-export type Shape = "rect" | "ellipse" | "triangle" | "star" | "hexagon" | "line" | "arch" | "blob";
+export type Shape = "rect" | "ellipse" | "triangle" | "star" | "hexagon" | "line" | "arch" | "blob"
+  | "wave" | "wave2" | "blob2" | "blob3" | "cloud" | "heart" | "diamond" | "pentagon" | "octagon" | "plus" | "arrow" | "chevron"
+  | "bubble" | "seal" | "burst" | "sparkle" | "ribbon" | "drop" | "leaf" | "halfcircle" | "quarter" | "parallelogram" | "frame" | "donut";
 
 export type El = {
   id: string;
@@ -17,7 +19,7 @@ export type El = {
   shape?: Shape; radius?: number; stroke?: string; strokeW?: number;
   // ícone
   icon?: string; iconW?: number;
-  lib?: "ph"; iconStyle?: PhWeight; // "ph" = coleção Phosphor (6 estilos); sem lib = Lucide (traço)
+  lib?: "ph" | "tb"; iconStyle?: PhWeight; // "ph" = Phosphor (6 estilos); "tb" = Tabler (7 mil, MIT); sem lib = Lucide (traço)
   // imagem (data URL)
   src?: string; fit?: "cover" | "contain"; round?: number;
 };
@@ -153,6 +155,34 @@ export const blank = (format: Format): Design => ({
   els: [],
 });
 
+const f = (n: number) => n.toFixed(1);
+/** Polígono regular ou estrela (inner < 1) com n pontas. */
+function poly(n: number, w: number, h: number, inner = 1, start = -Math.PI / 2) {
+  const k = inner < 1 ? 2 : 1, pts: string[] = [];
+  for (let i = 0; i < n * k; i++) {
+    const r = k === 2 && i % 2 ? inner : 1, a = start + (i * 2 * Math.PI) / (n * k);
+    pts.push(`${f(w / 2 + (Math.cos(a) * r * w) / 2)} ${f(h / 2 + (Math.sin(a) * r * h) / 2)}`);
+  }
+  return `M${pts.join(" L")} Z`;
+}
+/** Curva fechada suave (Catmull-Rom) por raios em volta do centro: blobs orgânicos. */
+function smooth(radii: number[], w: number, h: number) {
+  const n = radii.length;
+  const P = radii.map((r, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [w / 2 + (Math.cos(a) * r * w) / 2, h / 2 + (Math.sin(a) * r * h) / 2]; });
+  let d = `M${f(P[0][0])} ${f(P[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d + " Z";
+}
+/** Selo com borda ondulada. */
+function seal(w: number, h: number, n = 18) {
+  const R = 0.9, pts = Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [w / 2 + (Math.cos(a) * R * w) / 2, h / 2 + (Math.sin(a) * R * h) / 2]; });
+  const rx = (Math.sin(Math.PI / n) * R * w) / 2 * 1.15, ry = (Math.sin(Math.PI / n) * R * h) / 2 * 1.15;
+  return `M${f(pts[0][0])} ${f(pts[0][1])}` + pts.map((_, i) => { const q = pts[(i + 1) % n]; return ` A${f(rx)} ${f(ry)} 0 0 1 ${f(q[0])} ${f(q[1])}`; }).join("") + " Z";
+}
+
 /** Caminho SVG de cada forma, no tamanho w x h. */
 export function shapePath(shape: Shape, w: number, h: number): string {
   switch (shape) {
@@ -168,6 +198,30 @@ export function shapePath(shape: Shape, w: number, h: number): string {
       }
       return `M${pts.join(" L")} Z`;
     }
+    case "wave": return `M0 ${h * 0.45} C${w * 0.2} ${h * 0.05} ${w * 0.35} ${h * 0.05} ${w * 0.5} ${h * 0.4} S${w * 0.8} ${h * 0.75} ${w} ${h * 0.3} V${h} H0 Z`;
+    case "wave2": return `M0 ${h * 0.5} Q${w * 0.125} ${h * 0.15} ${w * 0.25} ${h * 0.5} T${w * 0.5} ${h * 0.5} T${w * 0.75} ${h * 0.5} T${w} ${h * 0.5} V${h} H0 Z`;
+    case "blob2": return smooth([1, 0.78, 0.95, 0.7, 1, 0.82, 0.9, 0.74], w, h);
+    case "blob3": return smooth([0.9, 1, 0.62, 0.95, 0.8, 1, 0.66, 0.9, 0.86, 0.72], w, h);
+    case "cloud": return `M${w * 0.22} ${h} A${w * 0.22} ${h * 0.28} 0 0 1 ${w * 0.18} ${h * 0.46} A${w * 0.22} ${h * 0.3} 0 0 1 ${w * 0.5} ${h * 0.18} A${w * 0.24} ${h * 0.32} 0 0 1 ${w * 0.86} ${h * 0.46} A${w * 0.2} ${h * 0.27} 0 0 1 ${w * 0.8} ${h} Z`;
+    case "heart": return `M${w / 2} ${h * 0.95} C${w * 0.1} ${h * 0.65} 0 ${h * 0.42} 0 ${h * 0.28} C0 ${h * 0.1} ${w * 0.14} 0 ${w * 0.29} 0 C${w * 0.41} 0 ${w / 2} ${h * 0.09} ${w / 2} ${h * 0.2} C${w / 2} ${h * 0.09} ${w * 0.59} 0 ${w * 0.71} 0 C${w * 0.86} 0 ${w} ${h * 0.1} ${w} ${h * 0.28} C${w} ${h * 0.42} ${w * 0.9} ${h * 0.65} ${w / 2} ${h * 0.95} Z`;
+    case "diamond": return `M${w / 2} 0 L${w} ${h / 2} L${w / 2} ${h} L0 ${h / 2} Z`;
+    case "pentagon": return poly(5, w, h);
+    case "octagon": return poly(8, w, h, 1, -Math.PI / 2 + Math.PI / 8);
+    case "plus": return `M${w * 0.34} 0 H${w * 0.66} V${h * 0.34} H${w} V${h * 0.66} H${w * 0.66} V${h} H${w * 0.34} V${h * 0.66} H0 V${h * 0.34} H${w * 0.34} Z`;
+    case "arrow": return `M0 ${h * 0.3} H${w * 0.6} V0 L${w} ${h / 2} L${w * 0.6} ${h} V${h * 0.7} H0 Z`;
+    case "chevron": return `M0 0 H${w * 0.6} L${w} ${h / 2} L${w * 0.6} ${h} H0 L${w * 0.4} ${h / 2} Z`;
+    case "bubble": return `M${w * 0.12} 0 H${w * 0.88} Q${w} 0 ${w} ${h * 0.12} V${h * 0.62} Q${w} ${h * 0.74} ${w * 0.88} ${h * 0.74} H${w * 0.42} L${w * 0.2} ${h} L${w * 0.25} ${h * 0.74} H${w * 0.12} Q0 ${h * 0.74} 0 ${h * 0.62} V${h * 0.12} Q0 0 ${w * 0.12} 0 Z`;
+    case "seal": return seal(w, h);
+    case "burst": return poly(16, w, h, 0.76);
+    case "sparkle": return `M${w / 2} 0 C${w * 0.55} ${h * 0.35} ${w * 0.65} ${h * 0.45} ${w} ${h / 2} C${w * 0.65} ${h * 0.55} ${w * 0.55} ${h * 0.65} ${w / 2} ${h} C${w * 0.45} ${h * 0.65} ${w * 0.35} ${h * 0.55} 0 ${h / 2} C${w * 0.35} ${h * 0.45} ${w * 0.45} ${h * 0.35} ${w / 2} 0 Z`;
+    case "ribbon": return `M0 ${h * 0.15} H${w} L${w * 0.88} ${h / 2} L${w} ${h * 0.85} H0 L${w * 0.12} ${h / 2} Z`;
+    case "drop": return `M${w / 2} 0 C${w * 0.78} ${h * 0.3} ${w} ${h * 0.5} ${w} ${h * 0.66} A${w / 2} ${h * 0.34} 0 0 1 0 ${h * 0.66} C0 ${h * 0.5} ${w * 0.22} ${h * 0.3} ${w / 2} 0 Z`;
+    case "leaf": return `M0 ${h} C0 ${h * 0.3} ${w * 0.3} 0 ${w} 0 C${w} ${h * 0.7} ${w * 0.7} ${h} 0 ${h} Z`;
+    case "halfcircle": return `M0 ${h} A${w / 2} ${h} 0 0 1 ${w} ${h} Z`;
+    case "quarter": return `M0 ${h} V0 A${w} ${h} 0 0 1 ${w} ${h} Z`;
+    case "parallelogram": return `M${w * 0.25} 0 H${w} L${w * 0.75} ${h} H0 Z`;
+    case "frame": return `M0 0 H${w} V${h} H0 Z M${w * 0.12} ${h * 0.12} V${h * 0.88} H${w * 0.88} V${h * 0.12} Z`;
+    case "donut": return `M0 ${h / 2} A${w / 2} ${h / 2} 0 1 0 ${w} ${h / 2} A${w / 2} ${h / 2} 0 1 0 0 ${h / 2} Z M${w * 0.25} ${h / 2} A${w * 0.25} ${h * 0.25} 0 1 1 ${w * 0.75} ${h / 2} A${w * 0.25} ${h * 0.25} 0 1 1 ${w * 0.25} ${h / 2} Z`;
     default: return "";
   }
 }
