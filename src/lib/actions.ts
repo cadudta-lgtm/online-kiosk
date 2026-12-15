@@ -102,7 +102,9 @@ export async function submitVerification(_: FormState, form: FormData): Promise<
 
 export async function reviewVerification(id: string, approve: boolean) {
   if (!(await isAdmin())) redirect("/");
-  await db.sellerVerification.update({ where: { id }, data: { status: approve ? "APPROVED" : "REJECTED", reviewedAt: new Date() } });
+  const v = await db.sellerVerification.update({ where: { id }, data: { status: approve ? "APPROVED" : "REJECTED", reviewedAt: new Date() } });
+  // Loja pronta (StoreDraft) aceita antes da verificação: os serviços que o admin deixou prontos entram no ar agora.
+  if (approve) await db.ad.updateMany({ where: { sellerId: v.userId, fromDraftId: { not: null }, status: "PAUSED" }, data: { status: "ACTIVE" } });
   revalidatePath("/admin/verifications");
 }
 
@@ -211,7 +213,9 @@ export async function updateAd(adId: string, _: FormState, form: FormData): Prom
 
 /** Pausar, reativar ou marcar como vendido. */
 export async function setAdStatus(adId: string, status: "ACTIVE" | "PAUSED" | "SOLD") {
-  await ownAd(adId);
+  const { userId } = await ownAd(adId);
+  // Reativar exige vendedor verificado (serviços de uma loja pronta ficam pausados até a verificação).
+  if (status === "ACTIVE" && (await db.sellerVerification.findUnique({ where: { userId }, select: { status: true } }))?.status !== "APPROVED") redirect("/seller/verify");
   await db.ad.update({
     where: { id: adId },
     data: status === "ACTIVE" ? { status } : { status, boostedUntil: null, dealPriceCents: null, dealEndsAt: null },

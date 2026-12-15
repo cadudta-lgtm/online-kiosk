@@ -1128,3 +1128,27 @@ header { top: -34px; }
 .deal-safety li { margin: 4px 0; }
 .deal-safety-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .deal-safety a { font-weight: 600; }
+
+/* ---------- Lojas prontas para fornecedores (/admin/stores e /claim) ---------- */
+.small { font-size: 13.5px; }
+.row.wrap { flex-wrap: wrap; } .row.wrap > * { flex: 1 1 220px; }
+.steps-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.draft-row { align-items: center; color: inherit !important; text-decoration: none; }
+.draft-row:hover { box-shadow: 0 0 0 2px var(--awning, #FF5A1F); }
+.draft-status { font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #eef1f6; color: #3a4660; white-space: nowrap; }
+.draft-status.s-invited { background: #fff4d6; color: #7a5200; }
+.draft-status.s-claimed { background: #dcf5ef; color: #00684f; }
+.draft-status.s-declined, .draft-status.s-revoked { background: #fde4e8; color: #a3142f; }
+.draft-service { border: 1px dashed #d8dce6; }
+.draft-service legend { font-weight: 700; padding: 0 6px; }
+.draft-history { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13.5px; }
+.draft-history time { color: var(--muted); margin-right: 6px; }
+.draft-preview { margin: 16px 0; }
+.draft-preview .store-hero { padding: 40px 32px 32px; }
+.invite-ready textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.btn-link { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-weight: 600; }
+.claim { padding-bottom: 40px; }
+.claim .narrow + .store { margin-top: 18px; }
+.claim .box h1 { margin-top: 0; }
+.draft-more summary { cursor: pointer; font-weight: 700; color: var(--awning, #FF5A1F); padding: 6px 0; }
+.invite-ready .row > input { flex: 1 1 auto; } .invite-ready .row > button { flex: 0 0 auto; }

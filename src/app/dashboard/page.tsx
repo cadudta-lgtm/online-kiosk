@@ -4,7 +4,8 @@ import {
   BadgeCheck, Eye, Gift, Heart, IdCard, MessageCircle, Palette, QrCode, Receipt, Rocket, Star, Store, Tag, Ticket, Zap,
 } from "lucide-react";
 import { db } from "@/lib/db";
-import { currentUserId } from "@/lib/auth";
+import { auth, currentUserId } from "@/lib/auth";
+import { pendingDraftsFor } from "@/lib/storeDrafts";
 import { sellerMetrics } from "@/lib/ranking";
 import { formatPrice } from "@/lib/format";
 import { answers, assistantDue, dealState, isFinal } from "@/lib/dealCheck";
@@ -70,6 +71,9 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
   const flash = live.filter((a) => activeDeal(a)).length;
   const store = user.store;
   const status = user.verification?.status;
+  // Loja pronta esperando por este e-mail (o link está no e-mail do convite; aqui só lembramos).
+  const session = await auth();
+  const readyStores = store ? [] : await pendingDraftsFor(session?.user?.email, session?.user?.emailConfirmed);
 
   const stats = [
     { icon: Tag, label: "Live listings", value: `${live.length}`, href: "#listings" },
@@ -92,6 +96,13 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
           {status === "APPROVED" && <Link href="/sell" className="btn-sell">+ Add a listing</Link>}
         </div>
       </header>
+
+      {readyStores.map((r) => (
+        <div key={r.id} className="dash-verify st-approved">
+          <Store size={20} aria-hidden="true" />
+          <span><b>Your {r.name} store is ready.</b> Open the private link in the email we sent you to review and publish it.</span>
+        </div>
+      ))}
 
       <div className={`dash-verify st-${(status ?? "none").toLowerCase()}`}>
         <BadgeCheck size={20} aria-hidden="true" />

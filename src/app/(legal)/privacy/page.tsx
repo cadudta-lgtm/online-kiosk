@@ -24,6 +24,7 @@ export default function PrivacyPage() {
           <tr><td>Receipts, anti-fraud codes, reviews (including review photos, the town or city shown with a review, and seller replies), ratings and &ldquo;Helpful&rdquo; votes</td><td>You and the other person in the deal</td><td>To record deals, let anyone check a receipt and show seller ratings.</td></tr>
           <tr><td>Vehicle listings: number plate, VIN, odometer and, for traders, the MVTR number and Consumer Information Notice</td><td>You, when you list a vehicle</td><td>So buyers can check the vehicle on official registers, and to meet vehicle sales law. The plate and VIN are shown only to logged-in users.</td></tr>
           <tr><td>Saved listings, invitation code used, boosts and deals you run</td><td>Your use of Kiosk</td><td>To provide those features and invitation rewards.</td></tr>
+          <tr><td>Business stores prepared by Kiosk: business name, contact name, owner&rsquo;s email, logo, photos, description, links and services, plus a record of when and how the business agreed</td><td>The business itself, after it agreed to have a store prepared (see section 4B)</td><td>To set up the store and send the owner a private invitation to review it.</td></tr>
           <tr><td>Reports and complaints</td><td>The person reporting</td><td>To handle the report and keep Kiosk safe.</td></tr>
           <tr><td>Technical data: IP address, browser, device, pages requested, error logs, cookies, your language choice</td><td>Your browser, automatically</td><td>To run, secure and fix the site. See the <Link href="/cookies">Cookie policy</Link>.</td></tr>
           <tr><td>Anonymous site statistics: pages viewed, searches, shares and whether you are on a phone or computer</td><td>Your browser, automatically</td><td>To see how Kiosk is used. We do not store your IP address, name or account with these statistics; visits are counted with a code that changes every day and cannot be traced back to you. If your browser sends &ldquo;Do Not Track&rdquo; or &ldquo;Global Privacy Control&rdquo;, we do not count you.</td></tr>
@@ -67,6 +68,17 @@ export default function PrivacyPage() {
       </ul>
       <p>We do this to prevent fraud and keep Kiosk safe (Information Privacy Principles 1, 3 and 10 of the Privacy Act 2020). You are told about it here and in the chat itself.</p>
 
+      <h2 id="business-stores">4B. Stores we prepare for businesses</h2>
+      <p>Sometimes the Kiosk team offers to set up a store page for a local business. We only do this after the business says yes in writing.</p>
+      <ul>
+        <li><strong>What we use:</strong> only the name, logo, photos, text, links and services the business gave us or agreed to, and the owner&rsquo;s email address.</li>
+        <li><strong>Hidden until accepted:</strong> a prepared store is a private draft. Nobody can see it on Kiosk until the owner signs in, reviews it and presses &ldquo;Accept and publish&rdquo;.</li>
+        <li><strong>Only the owner can accept:</strong> the private invitation link works only for someone who signs in with Google using the email the store was prepared for, and only after Google has confirmed that email. The link expires after 14 days and we can cancel it at any time. We store only a scrambled (hashed) copy of the link.</li>
+        <li><strong>Saying no:</strong> the owner can press &ldquo;No thanks, delete it&rdquo; on the invitation page, or reply &ldquo;STOP&rdquo; to the email. We then delete the prepared content and do not contact them about it again. The invitation email always says who sent it and how to say no, as the Unsolicited Electronic Messages Act 2007 requires.</li>
+        <li><strong>Record we keep:</strong> who prepared the store, when the business agreed and how, and when the owner accepted or declined. This helps us show that nothing was published without consent.</li>
+        <li><strong>After acceptance:</strong> the store belongs to the owner&rsquo;s account and is treated like any other store under this policy. Their services appear only after they pass seller verification.</li>
+      </ul>
+
       <h2>5. Sending information overseas</h2>
       <p>Some of our service providers store or process information outside New Zealand (mainly Australia and the United States). Under Information Privacy Principle 12 we only do this where the provider is subject to privacy laws or contractual safeguards that give comparable protection to the Privacy Act 2020.</p>
 
@@ -79,6 +91,7 @@ export default function PrivacyPage() {
         <li>Seller verification documents: while you are a seller, and up to 12 months after your account closes or your application is rejected, to prevent repeat fraud. Then deleted.</li>
         <li>Messages, receipts and reviews: while the account is open, and receipts for up to 7 years so their codes can still be checked.</li>
         <li>Reports and fraud records: as long as reasonably needed for safety and legal reasons.</li>
+        <li>Stores prepared for businesses that were never accepted: the content is deleted when the owner declines or we delete the draft, and unaccepted drafts are deleted within 90 days of the last invitation. We keep the consent record (business name, email, dates) for up to 2 years to show the invitation was lawful.</li>
       </ul>
       <p>When you close your account, we delete or anonymise your personal information except what we need to keep for these reasons or by law.</p>
 

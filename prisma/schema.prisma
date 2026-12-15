@@ -156,6 +156,7 @@ model Ad {
   deals         Deal[]
   reviews       Review[]
   vehicle       Vehicle?   // só anúncios da seção Vehicles
+  fromDraftId   String?    // anúncio de serviço que veio de uma loja pronta (StoreDraft); fica pausado até o dono ser verificado
 
   @@index([categoryId, status, createdAt])
   @@index([sellerId])
@@ -484,4 +485,69 @@ model SafetyAlert {
 
   @@index([status, createdAt])
   @@index([conversationId])
+}
+
+// ---------- Lojas prontas para fornecedores (o admin monta, o dono aceita) ----------
+// O admin (Carlos) monta a loja de uma empresa que disse "sim" por escrito. Ela fica como RASCUNHO, invisível.
+// O dono recebe um link único (guardamos só o hash), entra com o Google usando o MESMO e-mail (verificado pelo Google),
+// revisa e aceita. Só então a loja vira uma Store pública na conta dele. Sem aceite, nada fica público.
+enum StoreDraftStatus {
+  DRAFT     // montando; ainda não tem link
+  INVITED   // link gerado, esperando o dono
+  CLAIMED   // dono aceitou: virou uma Store na conta dele
+  DECLINED  // dono recusou (conteúdo apagado)
+  REVOKED   // admin cancelou o convite / apagou
+}
+
+model StoreDraft {
+  id          String           @id @default(cuid())
+  status      StoreDraftStatus @default(DRAFT)
+  ownerEmail  String           // e-mail do dono (minúsculas); só quem entra com ele, verificado, aceita
+  contactName String?          // nome de quem respondeu "sim" (para o convite)
+
+  // Conteúdo da loja (o mesmo da Store)
+  name        String
+  slug        String           // endereço reservado na hora do aceite; se estiver ocupado, ganha um sufixo
+  description String?
+  segment     String?
+  city        String?
+  color       String           @default("#0F3B47")
+  darkText    Boolean          @default(false)
+  logoUrl     String?          // foto enviada pelo admin (/photo/listings/...)
+  website     String?
+  instagram   String?
+  facebook    String?
+  whatsapp    String?
+  tiktok      String?
+  youtube     String?
+  linkedin    String?
+  cardPhone   String?
+  cardEmail   String?
+  cardTagline String?
+  services    Json             @default("[]") // [{ title, description, price, categoryId, photos[] }] → viram anúncios de serviço
+
+  // Consentimento da empresa ANTES do convite (Unsolicited Electronic Messages Act 2007)
+  consentMethod String?        // EMAIL, IN_PERSON, PHONE, OTHER
+  consentAt     DateTime?
+  consentNote   String?        // ex.: "Respondeu 'yes please' ao meu e-mail de 12/12"
+
+  // Convite: link com token aleatório; só o hash SHA-256 fica no banco
+  tokenHash   String?
+  invitedAt   DateTime?
+  expiresAt   DateTime?
+
+  // Aceite do dono
+  claimedById String?
+  claimedAt   DateTime?
+  storeId     String?          // a Store criada no aceite
+  ownerAgreedTerms Boolean     @default(false)
+
+  // Registro: quem fez o quê e quando (lista de { at, by, action })
+  history     Json             @default("[]")
+  createdBy   String           // e-mail do admin que criou
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([ownerEmail, status])
+  @@index([tokenHash])
 }
