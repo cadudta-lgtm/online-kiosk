@@ -2,13 +2,15 @@
 
 import { startTransition, useActionState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { icons, type LucideIcon } from "lucide-react";
+import * as Ph from "@phosphor-icons/react";
+import type { Icon as PhIcon } from "@phosphor-icons/react";
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowUp, CaseUpper, ChevronsDown, ChevronsUp, Copy, Download, Image as ImageIcon,
   Italic, LayoutTemplate, Lock, Paintbrush, Redo2, Shapes, Smile, Trash2, Type, Undo2, Unlock,
 } from "lucide-react";
 import { submitBrandAsset } from "@/lib/branding";
 import { FONT_GROUPS, STUDIO_FONTS, fontFamily } from "./studioFonts";
-import { FORMATS, INDUSTRIES, allTemplates, blank, shapePath, uid, type Design, type El, type Format, type Shape, type StoreInfo } from "./model";
+import { FORMATS, INDUSTRIES, PH_WEIGHTS, type PhWeight, allTemplates, blank, shapePath, uid, type Design, type El, type Format, type Shape, type StoreInfo } from "./model";
 
 /** Troca o peso do texto pelo mais próximo que a fonte realmente tem. */
 function fixWeights(d: Design): Design {
@@ -29,6 +31,18 @@ const ICON_PICKS = [
   "Car", "Truck", "Bike", "House", "Key", "Dog", "Cat", "PawPrint", "Baby", "Dumbbell", "Smartphone", "Laptop", "Monitor", "Headphones", "Gamepad2",
   "BookOpen", "GraduationCap", "Stethoscope", "Briefcase", "Zap", "Flame", "Droplet", "Waves", "Mountain", "Anchor", "Plane", "MapPin", "Phone", "Mail", "Globe",
 ].filter((n) => n in icons);
+// Coleção Phosphor (MIT): cada ícone existe como "Nome" e "NomeIcon"; usamos o nome curto.
+const PH = Ph as unknown as Record<string, PhIcon>;
+const PH_NAMES = Object.keys(PH).filter((k) => `${k}Icon` in PH);
+const PH_PICKS = [
+  "Storefront", "ShoppingBag", "Tag", "Gift", "Heart", "Star", "Sparkle", "Crown", "Diamond", "Coffee", "ForkKnife", "ChefHat", "Cake", "Wine", "Martini",
+  "Scissors", "FlowerLotus", "Flower", "Leaf", "Plant", "Tree", "Sun", "Moon", "Lightning", "Drop", "Fire", "Wrench", "Hammer", "HardHat", "Toolbox",
+  "PaintBrush", "PaintRoller", "Palette", "Camera", "Aperture", "MusicNotes", "Microphone", "Car", "Truck", "Bicycle", "House", "Buildings", "Key",
+  "PawPrint", "Dog", "Cat", "Barbell", "Heartbeat", "Tooth", "FirstAid", "GraduationCap", "BookOpen", "DeviceMobile", "Laptop", "Cpu", "Globe",
+  "MapPin", "Phone", "Envelope", "Handshake", "Briefcase", "Medal", "Trophy", "SealCheck", "Infinity", "Feather", "Anchor", "Mountains", "Waves",
+].filter((n) => n in PH);
+const WEIGHT_LABEL: Record<PhWeight, string> = { duotone: "Duotone", fill: "Filled", light: "Light", thin: "Thin", regular: "Regular", bold: "Bold" };
+
 const SHAPES: { id: Shape; label: string }[] = [
   { id: "rect", label: "Square" }, { id: "ellipse", label: "Circle" }, { id: "triangle", label: "Triangle" }, { id: "star", label: "Star" },
   { id: "hexagon", label: "Hexagon" }, { id: "arch", label: "Arch" }, { id: "blob", label: "Blob" }, { id: "line", label: "Line" },
@@ -54,6 +68,10 @@ function ElView({ el }: { el: El }) {
   if (el.t === "image") {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={el.src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: el.fit ?? "cover", borderRadius: `${el.round ?? 0}%` }} />;
+  }
+  if (el.t === "icon" && el.lib === "ph") {
+    const P = PH[el.icon ?? "Star"] ?? PH.Star;
+    return <P size={el.w} color={el.color} weight={el.iconStyle ?? "duotone"} style={{ display: "block", width: el.w, height: el.h }} />;
   }
   if (el.t === "icon") {
     const Icon = (icons as Record<string, LucideIcon>)[el.icon ?? "Star"] ?? icons.Star;
@@ -202,6 +220,8 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
   const [sel, setSel] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("templates");
   const [iconQuery, setIconQuery] = useState("");
+  const [iconLib, setIconLib] = useState<"ph" | "lucide">("ph");
+  const [iconWeight, setIconWeight] = useState<PhWeight>("duotone");
   const [guides, setGuides] = useState<{ v: boolean; h: boolean }>({ v: false, h: false });
   const [scale, setScale] = useState(0.5);
   const [busy, setBusy] = useState(false);
@@ -215,6 +235,7 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
   const [state, dispatch, saving] = useActionState(submitBrandAsset, undefined);
 
   const [tplGroup, setTplGroup] = useState("all");
+  const [tplShown, setTplShown] = useState(24);
   const logos = useMemo(() => allTemplates("LOGO", store).map((t) => ({ ...t, d: fixWeights(t.d) })), [store]);
   const cards = useMemo(() => allTemplates("CARD", store).map((t) => ({ ...t, d: fixWeights(t.d) })), [store]);
   const templates = (format === "LOGO" ? logos : cards).filter((t) => tplGroup === "all" || t.group === tplGroup);
@@ -431,10 +452,10 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
   }
 
   const filteredIcons = useMemo(() => {
-    const q = iconQuery.trim().toLowerCase();
-    if (!q) return ICON_PICKS;
-    return Object.keys(icons).filter((n) => n.toLowerCase().includes(q.replace(/\s+/g, ""))).slice(0, 72);
-  }, [iconQuery]);
+    const q = iconQuery.trim().toLowerCase().replace(/\s+/g, "");
+    if (!q) return iconLib === "ph" ? PH_PICKS : ICON_PICKS;
+    return (iconLib === "ph" ? PH_NAMES : Object.keys(icons)).filter((n) => n.toLowerCase().includes(q)).slice(0, 72);
+  }, [iconQuery, iconLib]);
 
   const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
     { id: "templates", label: "Templates", Icon: LayoutTemplate }, { id: "text", label: "Text", Icon: Type }, { id: "shapes", label: "Shapes", Icon: Shapes },
@@ -470,14 +491,15 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
             {tab === "templates" && (
               <>
                 <p className="muted">{(format === "LOGO" ? logos : cards).length} designs made with your store name. Pick one and change anything.</p>
-                <select value={tplGroup} onChange={(e) => setTplGroup(e.target.value)} aria-label="Type of business">
+                <select value={tplGroup} onChange={(e) => { setTplGroup(e.target.value); setTplShown(24); }} aria-label="Type of business">
                   <option value="all">All types of business</option>
                   <option value="general">General</option>
                   {INDUSTRIES.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
                 </select>
                 <div className="st-grid">
-                  {templates.map((t) => <Thumb key={t.label} d={t.d} label={t.label} onPick={() => { commit(structuredClone(t.d)); setSel(null); }} />)}
+                  {templates.slice(0, tplShown).map((t) => <Thumb key={t.label} d={t.d} label={t.label} onPick={() => { commit(structuredClone(t.d)); setSel(null); }} />)}
                 </div>
+                {templates.length > tplShown && <button className="btn-line" onClick={() => setTplShown((n) => n + 24)}>Show more designs ({templates.length - tplShown} more)</button>}
                 <button className="btn-text" onClick={() => { commit(blank(format)); setSel(null); }}>Start from a blank page</button>
               </>
             )}
@@ -514,9 +536,22 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
             )}
             {tab === "icons" && (
               <>
-                <input className="st-search" placeholder="Search 2,000+ icons (e.g. pizza, car, flower)" value={iconQuery} onChange={(e) => setIconQuery(e.target.value)} />
+                <div className="st-seg">
+                  <button className={iconLib === "ph" ? "on" : ""} onClick={() => setIconLib("ph")}>Premium</button>
+                  <button className={iconLib === "lucide" ? "on" : ""} onClick={() => setIconLib("lucide")}>Line</button>
+                </div>
+                {iconLib === "ph" && (
+                  <div className="st-weights">
+                    {PH_WEIGHTS.map((w) => <button key={w} className={iconWeight === w ? "on" : ""} onClick={() => setIconWeight(w)}>{WEIGHT_LABEL[w]}</button>)}
+                  </div>
+                )}
+                <input className="st-search" placeholder={iconLib === "ph" ? "Search 1,500 premium icons in 6 styles" : "Search 2,000+ line icons"} value={iconQuery} onChange={(e) => setIconQuery(e.target.value)} />
                 <div className="st-grid st-grid-5">
                   {filteredIcons.map((n) => {
+                    if (iconLib === "ph") {
+                      const P = PH[n];
+                      return <button key={n} className="st-tile" title={n} onClick={() => add({ t: "icon", lib: "ph", iconStyle: iconWeight, icon: n, w: 220, h: 220, color: store.color })}><P size={30} weight={iconWeight} /></button>;
+                    }
                     const Icon = (icons as Record<string, LucideIcon>)[n];
                     return <button key={n} className="st-tile" title={n} onClick={() => add({ t: "icon", icon: n, w: 220, h: 220, color: store.color, iconW: 2 })}><Icon size={28} strokeWidth={1.8} /></button>;
                   })}
@@ -638,7 +673,12 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
                   <button className="btn-text" onClick={() => patch({ color: "#00000000", strokeW: Math.max(4, selected.strokeW ?? 0) })}>Outline only</button>
                 </>
               )}
-              {selected.t === "icon" && <Range label="Line thickness" value={selected.iconW ?? 2} min={0.5} max={4} step={0.1} onChange={(v) => patch({ iconW: v }, "iw")} />}
+              {selected.t === "icon" && selected.lib === "ph" && (
+                <div className="st-weights">
+                  {PH_WEIGHTS.map((w) => <button key={w} className={(selected.iconStyle ?? "duotone") === w ? "on" : ""} onClick={() => patch({ iconStyle: w })}>{WEIGHT_LABEL[w]}</button>)}
+                </div>
+              )}
+              {selected.t === "icon" && selected.lib !== "ph" && <Range label="Line thickness" value={selected.iconW ?? 2} min={0.5} max={4} step={0.1} onChange={(v) => patch({ iconW: v }, "iw")} />}
               <Range label="Transparency" value={Math.round((1 - selected.op) * 100)} min={0} max={90} onChange={(v) => patch({ op: 1 - v / 100 }, "op")} />
               <Range label="Rotation" value={selected.rot} min={0} max={359} onChange={(v) => patch({ rot: v }, "rot")} />
               <div className="st-row">
