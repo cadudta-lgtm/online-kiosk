@@ -20,6 +20,18 @@ export const CATEGORIES = [
   { name: "Outdoor", slug: "outdoor", d: "M3 20l9-15 9 15zM12 5v15" },
   { name: "Tools", slug: "tools", d: "M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8" },
   { name: "Books", slug: "books", d: "M4 5h7v15H4zM13 5h7v15h-7" },
+  { name: "Food & catering", slug: "food", d: "M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3c-2 2-2 7 0 9v9" },
+  { name: "Health & wellness", slug: "health", d: "M12 20s-8-5-8-11a4 4 0 0 1 8-1a4 4 0 0 1 8 1c0 6-8 11-8 11zM8 12h2l1-2 2 4 1-2h2" },
+  { name: "Events & weddings", slug: "events", d: "M4 20l4-12 8 8zM14 4l1 2M19 9l-2 1M18 4l-2 2" },
+  { name: "Trades & building", slug: "trades", d: "M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3" },
+  { name: "Cleaning", slug: "cleaning", d: "M8 10h8v11H8zM10 10V6h4l2-3M12 14h.01" },
+  { name: "Garden & landscaping", slug: "garden", d: "M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6M12 14c0-3-2-5-6-5 0 3 2 5 6 5" },
+  { name: "Real estate", slug: "realestate", d: "M4 21V8l8-5 8 5v13M9 21v-6h6v6" },
+  { name: "Lessons & tutoring", slug: "education", d: "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5" },
+  { name: "Travel & tourism", slug: "travel", d: "M2 16l20-6-3-2-6 2-5-5-2 1 3 6-4 1-2-2-1 1z" },
+  { name: "Photo & video", slug: "photo", d: "M4 7h4l2-3h4l2 3h4v13H4zM12 10a3 3 0 1 1 0 6a3 3 0 1 1 0-6" },
+  { name: "IT & digital", slug: "digital", d: "M3 4h18v12H3zM8 20h8M12 16v4" },
+  { name: "Car services", slug: "autoservice", d: "M5 17h14M3 13l2-5h14l2 5v4H3zM12 3v3" },
 ] as const;
 
 export const VIEW_ALL_ICON = "M5 12h.01M12 12h.01M19 12h.01";

@@ -46,6 +46,27 @@ const WEIGHT_LABEL: Record<PhWeight, string> = { duotone: "Duotone", fill: "Fill
 const SHAPES: { id: Shape; label: string }[] = [
   { id: "rect", label: "Square" }, { id: "ellipse", label: "Circle" }, { id: "triangle", label: "Triangle" }, { id: "star", label: "Star" },
   { id: "hexagon", label: "Hexagon" }, { id: "arch", label: "Arch" }, { id: "blob", label: "Blob" }, { id: "line", label: "Line" },
+  { id: "blob2", label: "Blob 2" }, { id: "blob3", label: "Blob 3" }, { id: "wave", label: "Wave" }, { id: "wave2", label: "Ripple" },
+  { id: "cloud", label: "Cloud" }, { id: "heart", label: "Heart" }, { id: "diamond", label: "Diamond" }, { id: "pentagon", label: "Pentagon" },
+  { id: "octagon", label: "Octagon" }, { id: "plus", label: "Plus" }, { id: "arrow", label: "Arrow" }, { id: "chevron", label: "Chevron" },
+  { id: "bubble", label: "Speech bubble" }, { id: "seal", label: "Seal" }, { id: "burst", label: "Burst" }, { id: "sparkle", label: "Sparkle" },
+  { id: "ribbon", label: "Ribbon" }, { id: "drop", label: "Drop" }, { id: "leaf", label: "Leaf" }, { id: "halfcircle", label: "Half circle" },
+  { id: "quarter", label: "Quarter circle" }, { id: "parallelogram", label: "Slant" }, { id: "frame", label: "Frame" }, { id: "donut", label: "Ring" },
+];
+
+/* Tabler (7 mil ícones, MIT): carregado só quando precisa, para não pesar a página. */
+type TbIcon = React.ComponentType<{ size?: number; stroke?: number; color?: string; style?: React.CSSProperties }>;
+let TB: Record<string, TbIcon> | null = null;
+let tbLoading: Promise<void> | null = null;
+function loadTabler() { return (tbLoading ??= import("@tabler/icons-react").then((m) => { TB = m.icons as unknown as Record<string, TbIcon>; })); }
+const TB_PICKS = [
+  "IconChefHat", "IconToolsKitchen2", "IconCoffee", "IconPizza", "IconCake", "IconGlassFull", "IconScissors", "IconBrush", "IconHammer", "IconTool",
+  "IconBuildingStore", "IconShoppingBag", "IconTag", "IconDiamond", "IconCrown", "IconStar", "IconStarFilled", "IconHeart", "IconHeartFilled", "IconLeaf",
+  "IconPlant2", "IconFlower", "IconSun", "IconMoon", "IconBolt", "IconFlame", "IconDroplet", "IconSparkles", "IconCamera", "IconPalette",
+  "IconMusic", "IconMicrophone2", "IconCar", "IconTruck", "IconBike", "IconHome", "IconBuilding", "IconKey", "IconPaw", "IconDog",
+  "IconCat", "IconBarbell", "IconHeartbeat", "IconDental", "IconStethoscope", "IconSchool", "IconBook", "IconDeviceMobile", "IconDeviceLaptop", "IconCpu",
+  "IconWorld", "IconMapPin", "IconPhone", "IconMail", "IconBrandWhatsapp", "IconBrandInstagram", "IconBrandFacebook", "IconBrandTiktok", "IconBrandLinkedin", "IconWorldWww",
+  "IconQrcode", "IconAward", "IconTrophy", "IconRosette", "IconShieldCheck", "IconCertificate", "IconRocket", "IconAnchor", "IconMountain", "IconWaveSine",
 ];
 
 type Tab = "templates" | "text" | "shapes" | "icons" | "images" | "background";
@@ -73,6 +94,11 @@ function ElView({ el }: { el: El }) {
     const P = PH[el.icon ?? "Star"] ?? PH.Star;
     return <P size={el.w} color={el.color} weight={el.iconStyle ?? "duotone"} style={{ display: "block", width: el.w, height: el.h }} />;
   }
+  if (el.t === "icon" && el.lib === "tb") {
+    const T = TB?.[el.icon ?? "IconStar"];
+    if (!T) return <div style={{ width: el.w, height: el.h }} />;
+    return <T size={el.w} color={el.color} stroke={el.iconW ?? 2} style={{ display: "block", width: el.w, height: el.h }} />;
+  }
   if (el.t === "icon") {
     const Icon = (icons as Record<string, LucideIcon>)[el.icon ?? "Star"] ?? icons.Star;
     return <Icon width={el.w} height={el.h} color={el.color} strokeWidth={el.iconW ?? 2} style={{ display: "block" }} />;
@@ -85,7 +111,7 @@ function ElView({ el }: { el: El }) {
       ) : el.shape === "ellipse" ? (
         <ellipse cx={w / 2} cy={h / 2} rx={Math.max(0, w / 2 - sw / 2)} ry={Math.max(0, h / 2 - sw / 2)} fill={el.color} stroke={stroke} strokeWidth={sw} />
       ) : (
-        <path d={shapePath(el.shape ?? "rect", w, h)} fill={el.color} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />
+        <path d={shapePath(el.shape ?? "rect", w, h)} fillRule="evenodd" fill={el.color} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />
       )}
     </svg>
   );
@@ -220,7 +246,8 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
   const [sel, setSel] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("templates");
   const [iconQuery, setIconQuery] = useState("");
-  const [iconLib, setIconLib] = useState<"ph" | "lucide">("ph");
+  const [iconLib, setIconLib] = useState<"ph" | "tb" | "lucide">("ph");
+  const [tbReady, setTbReady] = useState(!!TB);
   const [iconWeight, setIconWeight] = useState<PhWeight>("duotone");
   const [guides, setGuides] = useState<{ v: boolean; h: boolean }>({ v: false, h: false });
   const [scale, setScale] = useState(0.5);
@@ -451,11 +478,20 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
     } finally { setBusy(false); }
   }
 
+  const needTabler = iconLib === "tb" || design.els.some((e) => e.lib === "tb");
+  useEffect(() => { if (needTabler && !tbReady) loadTabler().then(() => setTbReady(true)).catch(() => null); }, [needTabler, tbReady]);
+
   const filteredIcons = useMemo(() => {
     const q = iconQuery.trim().toLowerCase().replace(/\s+/g, "");
+    if (iconLib === "tb") {
+      if (!tbReady || !TB) return [];
+      const tb = TB;
+      if (!q) return TB_PICKS.filter((n) => n in tb);
+      return Object.keys(tb).filter((n) => n.toLowerCase().includes(q)).slice(0, 72);
+    }
     if (!q) return iconLib === "ph" ? PH_PICKS : ICON_PICKS;
     return (iconLib === "ph" ? PH_NAMES : Object.keys(icons)).filter((n) => n.toLowerCase().includes(q)).slice(0, 72);
-  }, [iconQuery, iconLib]);
+  }, [iconQuery, iconLib, tbReady]);
 
   const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
     { id: "templates", label: "Templates", Icon: LayoutTemplate }, { id: "text", label: "Text", Icon: Type }, { id: "shapes", label: "Shapes", Icon: Shapes },
@@ -538,6 +574,7 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
               <>
                 <div className="st-seg">
                   <button className={iconLib === "ph" ? "on" : ""} onClick={() => setIconLib("ph")}>Premium</button>
+                  <button className={iconLib === "tb" ? "on" : ""} onClick={() => setIconLib("tb")}>Extra 7,000</button>
                   <button className={iconLib === "lucide" ? "on" : ""} onClick={() => setIconLib("lucide")}>Line</button>
                 </div>
                 {iconLib === "ph" && (
@@ -545,18 +582,24 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
                     {PH_WEIGHTS.map((w) => <button key={w} className={iconWeight === w ? "on" : ""} onClick={() => setIconWeight(w)}>{WEIGHT_LABEL[w]}</button>)}
                   </div>
                 )}
-                <input className="st-search" placeholder={iconLib === "ph" ? "Search 1,500 premium icons in 6 styles" : "Search 2,000+ line icons"} value={iconQuery} onChange={(e) => setIconQuery(e.target.value)} />
+                <input className="st-search" placeholder={iconLib === "ph" ? "Search 1,500 premium icons in 6 styles" : iconLib === "tb" ? "Search 7,000 icons (outline and filled)" : "Search 2,000+ line icons"} value={iconQuery} onChange={(e) => setIconQuery(e.target.value)} />
                 <div className="st-grid st-grid-5">
                   {filteredIcons.map((n) => {
                     if (iconLib === "ph") {
                       const P = PH[n];
                       return <button key={n} className="st-tile" title={n} onClick={() => add({ t: "icon", lib: "ph", iconStyle: iconWeight, icon: n, w: 220, h: 220, color: store.color })}><P size={30} weight={iconWeight} /></button>;
                     }
+                    if (iconLib === "tb") {
+                      const T = TB?.[n];
+                      if (!T) return null;
+                      return <button key={n} className="st-tile" title={n.replace(/^Icon/, "")} onClick={() => add({ t: "icon", lib: "tb", icon: n, w: 220, h: 220, color: store.color, iconW: 1.6 })}><T size={28} stroke={1.6} /></button>;
+                    }
                     const Icon = (icons as Record<string, LucideIcon>)[n];
                     return <button key={n} className="st-tile" title={n} onClick={() => add({ t: "icon", icon: n, w: 220, h: 220, color: store.color, iconW: 2 })}><Icon size={28} strokeWidth={1.8} /></button>;
                   })}
                 </div>
-                {!filteredIcons.length && <p className="muted">No icons found. Try another word in English.</p>}
+                {iconLib === "tb" && !tbReady && <p className="muted">Loading 7,000 icons…</p>}
+                {!filteredIcons.length && (iconLib !== "tb" || tbReady) && <p className="muted">No icons found. Try another word in English.</p>}
               </>
             )}
             {tab === "images" && (
