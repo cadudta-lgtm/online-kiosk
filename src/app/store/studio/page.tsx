@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
 import { loadCard } from "@/lib/storeCard";
 import { DesignStudio } from "./DesignStudio";
+import { googleFontsHref } from "./studioFonts";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Design Studio – Kiosk" };
@@ -22,6 +23,10 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
   const { format } = await searchParams;
   return (
     <div className="studio-page">
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      <link rel="stylesheet" href={googleFontsHref} />
       <div className="row-between">
         <h1>Design Studio</h1>
         <Link href="/store/branding">← Logo &amp; business card</Link>
