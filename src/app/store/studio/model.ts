@@ -17,9 +17,13 @@ export type El = {
   shape?: Shape; radius?: number; stroke?: string; strokeW?: number;
   // ícone
   icon?: string; iconW?: number;
+  lib?: "ph"; iconStyle?: PhWeight; // "ph" = coleção Phosphor (6 estilos); sem lib = Lucide (traço)
   // imagem (data URL)
   src?: string; fit?: "cover" | "contain"; round?: number;
 };
+
+export type PhWeight = "thin" | "light" | "regular" | "bold" | "fill" | "duotone";
+export const PH_WEIGHTS: PhWeight[] = ["duotone", "fill", "light", "thin", "regular", "bold"];
 
 export type Bg = { type: "solid" | "gradient" | "none"; c1: string; c2: string; angle: number };
 export type Design = { format: Format; w: number; h: number; bg: Bg; els: El[] };
@@ -170,7 +174,7 @@ export function shapePath(shape: Shape, w: number, h: number): string {
 
 /* ---------- Modelos por ramo de negócio ---------- */
 
-type Industry = { id: string; label: string; icon: string; c1: string; c2: string; ink: string; paper: string; fh: string; fb: string; tag: string; hw?: number };
+type Industry = { id: string; label: string; icon: string; lib?: "ph"; iconStyle?: PhWeight; c1: string; c2: string; ink: string; paper: string; fh: string; fb: string; tag: string; hw?: number };
 
 export const INDUSTRIES: Industry[] = [
   { id: "cafe", label: "Café & bakery", icon: "Coffee", c1: "#6F4E37", c2: "#E9B872", ink: "#2B1D14", paper: "#FBF4EA", fh: "playfair", fb: "lato", tag: "Fresh coffee daily" },
@@ -205,27 +209,27 @@ function logoLayout(k: number, s: StoreInfo, n: Industry): Design {
     case 0: // selo redondo
       els.push(S({ shape: "ellipse", x: 120, y: 120, w: 760, h: 760, color: n.c1 }),
         S({ shape: "ellipse", x: 155, y: 155, w: 690, h: 690, color: "#00000000", stroke: n.c2, strokeW: 8 }),
-        I({ icon: n.icon, x: 410, y: 240, w: 180, h: 180, color: n.c2, iconW: 1.6 }),
+        I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 410, y: 240, w: 180, h: 180, color: n.c2, iconW: 1.6 }),
         cx(T({ text: name, y: 460, w: 600, size: 88, font: n.fh, weight: hw, color: "#ffffff" }), W),
         cx(T({ text: tag.toUpperCase(), y: 610, w: 500, size: 28, font: n.fb, weight: 700, spacing: 4, color: n.c2 }), W));
       break;
     case 1: // ícone + nome lado a lado
       els.push(S({ shape: "rect", x: 90, y: 380, w: 240, h: 240, color: n.c1, radius: 60 }),
-        I({ icon: n.icon, x: 140, y: 430, w: 140, h: 140, color: "#ffffff", iconW: 2 }),
+        I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 140, y: 430, w: 140, h: 140, color: "#ffffff", iconW: 2 }),
         T({ text: name, x: 370, y: 395, w: 560, size: 104, font: n.fh, weight: hw, align: "left", color: n.ink }),
         T({ text: tag, x: 374, y: 530, w: 560, size: 34, font: n.fb, weight: 400, align: "left", color: n.c1 }));
       break;
     case 2: // ícone de app
       els.push(S({ shape: "rect", x: 330, y: 140, w: 340, h: 340, color: n.c1, radius: 90 }),
         S({ shape: "ellipse", x: 520, y: 150, w: 140, h: 140, color: n.c2, op: 0.55 }),
-        I({ icon: n.icon, x: 400, y: 210, w: 200, h: 200, color: "#ffffff", iconW: 1.8 }),
+        I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 400, y: 210, w: 200, h: 200, color: "#ffffff", iconW: 1.8 }),
         cx(T({ text: name, y: 540, w: 700, size: 96, font: n.fh, weight: hw, color: n.ink }), W),
         cx(T({ text: tag, y: 680, w: 600, size: 34, font: n.fb, weight: 400, color: "#666666" }), W));
       break;
     case 3: // emblema hexagonal
       bg = { type: "solid", c1: n.paper, c2: n.paper, angle: 0 };
       els.push(S({ shape: "hexagon", x: 300, y: 120, w: 400, h: 350, color: "#00000000", stroke: n.c1, strokeW: 14 }),
-        I({ icon: n.icon, x: 410, y: 205, w: 180, h: 180, color: n.c1, iconW: 1.8 }),
+        I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 410, y: 205, w: 180, h: 180, color: n.c1, iconW: 1.8 }),
         cx(T({ text: name.toUpperCase(), y: 540, w: 800, size: 84, font: n.fh, weight: hw, spacing: 3, color: n.ink }), W),
         S({ shape: "line", x: 200, y: 680, w: 160, h: 6, color: n.c1, radius: 3 }),
         S({ shape: "line", x: 640, y: 680, w: 160, h: 6, color: n.c1, radius: 3 }),
@@ -233,7 +237,7 @@ function logoLayout(k: number, s: StoreInfo, n: Industry): Design {
       break;
     default: // marca nominativa
       bg = { type: "solid", c1: n.c1, c2: n.c1, angle: 0 };
-      els.push(I({ icon: n.icon, x: 440, y: 230, w: 120, h: 120, color: n.c2, iconW: 2 }),
+      els.push(I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 440, y: 230, w: 120, h: 120, color: n.c2, iconW: 2 }),
         cx(T({ text: name, y: 390, w: 800, size: 130, font: n.fh, weight: hw, color: "#ffffff" }), W),
         S({ shape: "line", x: 400, y: 580, w: 200, h: 10, color: n.c2, radius: 5 }),
         cx(T({ text: tag, y: 620, w: 700, size: 36, font: n.fb, weight: 400, color: "#ffffff", op: 0.9 }), W));
@@ -252,14 +256,14 @@ function cardLayout(k: number, s: StoreInfo, n: Industry): Design {
   switch (k % 4) {
     case 0: // faixa lateral
       els.push(S({ shape: "rect", x: 0, y: 0, w: 380, h: 600, color: n.c1 }),
-        I({ icon: n.icon, x: 120, y: 190, w: 140, h: 140, color: n.c2, iconW: 1.8 }),
+        I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 120, y: 190, w: 140, h: 140, color: n.c2, iconW: 1.8 }),
         T({ text: name, x: 440, y: 90, w: 560, size: 60, font: n.fh, weight: hw, align: "left", color: n.ink }),
         T({ text: tag, x: 442, y: 175, w: 560, size: 28, font: n.fb, weight: 400, align: "left", color: n.c1 }),
         ...info(442, 330, n.ink));
       break;
     case 1: // cor cheia com ícone gigante
       bg = { type: "gradient", c1: n.c1, c2: n.ink, angle: 135 };
-      els.push(I({ icon: n.icon, x: 640, y: 120, w: 460, h: 460, color: "#ffffff", iconW: 1.2, op: 0.12, rot: -12 }),
+      els.push(I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 640, y: 120, w: 460, h: 460, color: "#ffffff", iconW: 1.2, op: 0.12, rot: -12 }),
         T({ text: name, x: 70, y: 90, w: 700, size: 76, font: n.fh, weight: hw, align: "left", color: "#ffffff" }),
         T({ text: tag, x: 72, y: 190, w: 700, size: 30, font: n.fb, weight: 400, align: "left", color: n.c2 }),
         ...info(72, 360, "#ffffff"));
@@ -267,7 +271,7 @@ function cardLayout(k: number, s: StoreInfo, n: Industry): Design {
     case 2: // centralizado com faixa no topo
       els.push(S({ shape: "rect", x: 0, y: 0, w: W, h: 26, color: n.c1 }),
         S({ shape: "ellipse", x: 465, y: 70, w: 120, h: 120, color: n.c1 }),
-        I({ icon: n.icon, x: 495, y: 100, w: 60, h: 60, color: "#ffffff", iconW: 2 }),
+        I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 495, y: 100, w: 60, h: 60, color: "#ffffff", iconW: 2 }),
         cx(T({ text: name, y: 215, w: 800, size: 66, font: n.fh, weight: hw, color: n.ink }), W),
         cx(T({ text: tag, y: 310, w: 700, size: 28, font: n.fb, weight: 400, color: n.c1 }), W),
         cx(T({ text: lines.slice(0, 2).join("   ·   ") || s.url, y: 450, w: 900, size: 26, font: n.fb, weight: 400, color: n.ink }), W),
@@ -277,7 +281,7 @@ function cardLayout(k: number, s: StoreInfo, n: Industry): Design {
       bg = { type: "solid", c1: "#121212", c2: "#121212", angle: 0 };
       els.push(S({ shape: "rect", x: 60, y: 60, w: 10, h: 480, color: n.c2 }),
         T({ text: name, x: 110, y: 80, w: 620, size: 64, font: n.fh, weight: hw, align: "left", color: "#ffffff" }),
-        I({ icon: n.icon, x: 110, y: 190, w: 54, h: 54, color: n.c2, iconW: 2 }),
+        I({ icon: n.icon, lib: n.lib, iconStyle: n.iconStyle, x: 110, y: 190, w: 54, h: 54, color: n.c2, iconW: 2 }),
         T({ text: tag, x: 180, y: 198, w: 560, size: 28, font: n.fb, weight: 400, align: "left", color: "#d0d0d0" }),
         ...info(110, 340, "#ffffff"),
         ...qr(790, 320, 190));
@@ -288,25 +292,25 @@ function cardLayout(k: number, s: StoreInfo, n: Industry): Design {
 export type Template = { label: string; group: string; d: Design };
 
 // Variações de cada ramo: outras fontes de título e outros ícones (combinadas com paletas alternativas).
-const ALT: Record<string, { fonts: string[]; icons: string[] }> = {
-  cafe: { fonts: ["dmserifdisplay", "pacifico", "josefinsans"], icons: ["Croissant", "CupSoda"] },
-  food: { fonts: ["lobster", "bebas", "playfair"], icons: ["ChefHat", "Pizza"] },
-  beauty: { fonts: ["cormorantgaramond", "bodonimoda", "sacramento"], icons: ["Flower", "Gem"] },
-  hair: { fonts: ["anton", "playfairdisplaysc", "oswald"], icons: ["Crown", "Brush"] },
-  auto: { fonts: ["blackopsone", "teko", "archivoblack"], icons: ["Car", "Cog"] },
-  build: { fonts: ["anton", "fjallaone", "russoone"], icons: ["Hammer", "Construction"] },
-  trades: { fonts: ["archivoblack", "barlowcondensed", "russoone"], icons: ["Droplets", "Plug"] },
-  clean: { fonts: ["quicksand", "comfortaa", "baloo2"], icons: ["Sparkles", "House"] },
-  garden: { fonts: ["lora", "amaticsc", "cinzel"], icons: ["Leaf", "TreePine"] },
-  fitness: { fonts: ["bebas", "russoone", "unbounded"], icons: ["HeartPulse", "Activity"] },
-  photo: { fonts: ["playfair", "greatvibes", "syne"], icons: ["Aperture", "Focus"] },
-  fashion: { fonts: ["cinzel", "dmserifdisplay", "satisfy"], icons: ["ShoppingBag", "Gem"] },
-  pets: { fonts: ["fredoka", "bangers", "baloo2"], icons: ["Dog", "Cat"] },
-  tech: { fonts: ["audiowide", "chakrapetch", "unbounded"], icons: ["Cpu", "Laptop"] },
-  home: { fonts: ["playfair", "prata", "montserrat"], icons: ["KeyRound", "Building"] },
-  kids: { fonts: ["luckiestguy", "fredoka", "comfortaa"], icons: ["BookOpen", "Pencil"] },
-  craft: { fonts: ["caveat", "indieflower", "kaushanscript"], icons: ["Scissors", "Heart"] },
-  florist: { fonts: ["greatvibes", "playfair", "dancing"], icons: ["Flower", "Gift"] },
+const ALT: Record<string, { fonts: string[]; icons: string[]; ph?: string[] }> = {
+  cafe: { fonts: ["dmserifdisplay", "pacifico", "josefinsans"], icons: ["Croissant", "CupSoda"], ph: ["Coffee", "CoffeeBean", "Cake"] },
+  food: { fonts: ["lobster", "bebas", "playfair"], icons: ["ChefHat", "Pizza"], ph: ["ForkKnife", "ChefHat", "Hamburger"] },
+  beauty: { fonts: ["cormorantgaramond", "bodonimoda", "sacramento"], icons: ["Flower", "Gem"], ph: ["Sparkle", "FlowerLotus", "Diamond"] },
+  hair: { fonts: ["anton", "playfairdisplaysc", "oswald"], icons: ["Crown", "Brush"], ph: ["Scissors", "Crown", "Star"] },
+  auto: { fonts: ["blackopsone", "teko", "archivoblack"], icons: ["Car", "Cog"], ph: ["Wrench", "Car", "Gear"] },
+  build: { fonts: ["anton", "fjallaone", "russoone"], icons: ["Hammer", "Construction"], ph: ["HardHat", "Hammer", "Buildings"] },
+  trades: { fonts: ["archivoblack", "barlowcondensed", "russoone"], icons: ["Droplets", "Plug"], ph: ["Lightning", "Drop", "Plug"] },
+  clean: { fonts: ["quicksand", "comfortaa", "baloo2"], icons: ["Sparkles", "House"], ph: ["SprayBottle", "Broom", "Sparkle"] },
+  garden: { fonts: ["lora", "amaticsc", "cinzel"], icons: ["Leaf", "TreePine"], ph: ["Plant", "Leaf", "Tree"] },
+  fitness: { fonts: ["bebas", "russoone", "unbounded"], icons: ["HeartPulse", "Activity"], ph: ["Barbell", "Heartbeat", "Trophy"] },
+  photo: { fonts: ["playfair", "greatvibes", "syne"], icons: ["Aperture", "Focus"], ph: ["Camera", "Aperture", "FilmSlate"] },
+  fashion: { fonts: ["cinzel", "dmserifdisplay", "satisfy"], icons: ["ShoppingBag", "Gem"], ph: ["TShirt", "ShoppingBag", "Diamond"] },
+  pets: { fonts: ["fredoka", "bangers", "baloo2"], icons: ["Dog", "Cat"], ph: ["PawPrint", "Dog", "Cat"] },
+  tech: { fonts: ["audiowide", "chakrapetch", "unbounded"], icons: ["Cpu", "Laptop"], ph: ["DeviceMobile", "Cpu", "Laptop"] },
+  home: { fonts: ["playfair", "prata", "montserrat"], icons: ["KeyRound", "Building"], ph: ["House", "Key", "Buildings"] },
+  kids: { fonts: ["luckiestguy", "fredoka", "comfortaa"], icons: ["BookOpen", "Pencil"], ph: ["GraduationCap", "BookOpen", "Pencil"] },
+  craft: { fonts: ["caveat", "indieflower", "kaushanscript"], icons: ["Scissors", "Heart"], ph: ["Palette", "Needle", "PaintBrush"] },
+  florist: { fonts: ["greatvibes", "playfair", "dancing"], icons: ["Flower", "Gift"], ph: ["Flower", "FlowerLotus", "Gift"] },
 };
 const EXTRA_COLORS = ["#0F3B47", "#6B3FA0", "#B3261E", "#2E7D4F", "#C77B12", "#2D6BFF", "#AD1457", "#00796B"];
 
@@ -325,6 +329,13 @@ function variant(n: Industry, i: number, v: number): Industry {
   return { ...n, ...pal, fh, icon, hw: fh === n.fh ? n.hw : undefined };
 }
 
+/** Versão com ícone da coleção Phosphor (preenchido, duotone, fino...). */
+function premium(n: Industry, v: number): Industry {
+  const ph = ALT[n.id]?.ph;
+  if (!ph?.length) return n;
+  return { ...n, lib: "ph", icon: ph[v % ph.length], iconStyle: PH_WEIGHTS[v % PH_WEIGHTS.length] };
+}
+
 /** Todos os modelos: os gerais + 79 de logo e 79 de cartão por ramo de negócio (pedido do Carlos, 15/dez). */
 export const PER_INDUSTRY = 79;
 export function allTemplates(format: Format, s: StoreInfo): Template[] {
@@ -334,7 +345,10 @@ export function allTemplates(format: Format, s: StoreInfo): Template[] {
     const layouts = format === "LOGO" ? 5 : 4;
     for (let v = 0; out.length < PER_INDUSTRY; v++)
       for (let k = 0; k < layouts && out.length < PER_INDUSTRY; k++) {
-        const nv = variant(n, i, v);
+        const base = variant(n, i, v);
+        // Metade dos logos e 2/3 dos cartões usam os ícones Phosphor (mais sofisticados).
+        const usePh = format === "LOGO" ? (v + k) % 2 === 1 : (v + k) % 3 !== 0;
+        const nv = usePh ? premium(base, v + k) : base;
         out.push({ label: `${n.label} ${out.length + 1}`, group: n.id, d: format === "LOGO" ? logoLayout(k, s, nv) : cardLayout(k, s, nv) });
       }
     return out;

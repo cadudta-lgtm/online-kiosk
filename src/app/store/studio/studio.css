@@ -92,3 +92,6 @@
   .st-actions { width: 100%; }
   .st-actions .btn-accent { flex: 1; }
 }
+.st-weights { display: flex; flex-wrap: wrap; gap: 4px; }
+.st-weights button { border: 1px solid #e1e4ea; background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #14213D; }
+.st-weights button.on { background: #14213D; color: #fff; border-color: #14213D; }
