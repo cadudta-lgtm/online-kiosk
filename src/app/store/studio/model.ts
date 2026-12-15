@@ -287,14 +287,57 @@ function cardLayout(k: number, s: StoreInfo, n: Industry): Design {
 
 export type Template = { label: string; group: string; d: Design };
 
-/** Todos os modelos: os gerais + 2 de logo e 2 de cartão por ramo de negócio. */
+// Variações de cada ramo: outras fontes de título e outros ícones (combinadas com paletas alternativas).
+const ALT: Record<string, { fonts: string[]; icons: string[] }> = {
+  cafe: { fonts: ["dmserifdisplay", "pacifico", "josefinsans"], icons: ["Croissant", "CupSoda"] },
+  food: { fonts: ["lobster", "bebas", "playfair"], icons: ["ChefHat", "Pizza"] },
+  beauty: { fonts: ["cormorantgaramond", "bodonimoda", "sacramento"], icons: ["Flower", "Gem"] },
+  hair: { fonts: ["anton", "playfairdisplaysc", "oswald"], icons: ["Crown", "Brush"] },
+  auto: { fonts: ["blackopsone", "teko", "archivoblack"], icons: ["Car", "Cog"] },
+  build: { fonts: ["anton", "fjallaone", "russoone"], icons: ["Hammer", "Construction"] },
+  trades: { fonts: ["archivoblack", "barlowcondensed", "russoone"], icons: ["Droplets", "Plug"] },
+  clean: { fonts: ["quicksand", "comfortaa", "baloo2"], icons: ["Sparkles", "House"] },
+  garden: { fonts: ["lora", "amaticsc", "cinzel"], icons: ["Leaf", "TreePine"] },
+  fitness: { fonts: ["bebas", "russoone", "unbounded"], icons: ["HeartPulse", "Activity"] },
+  photo: { fonts: ["playfair", "greatvibes", "syne"], icons: ["Aperture", "Focus"] },
+  fashion: { fonts: ["cinzel", "dmserifdisplay", "satisfy"], icons: ["ShoppingBag", "Gem"] },
+  pets: { fonts: ["fredoka", "bangers", "baloo2"], icons: ["Dog", "Cat"] },
+  tech: { fonts: ["audiowide", "chakrapetch", "unbounded"], icons: ["Cpu", "Laptop"] },
+  home: { fonts: ["playfair", "prata", "montserrat"], icons: ["KeyRound", "Building"] },
+  kids: { fonts: ["luckiestguy", "fredoka", "comfortaa"], icons: ["BookOpen", "Pencil"] },
+  craft: { fonts: ["caveat", "indieflower", "kaushanscript"], icons: ["Scissors", "Heart"] },
+  florist: { fonts: ["greatvibes", "playfair", "dancing"], icons: ["Flower", "Gift"] },
+};
+const EXTRA_COLORS = ["#0F3B47", "#6B3FA0", "#B3261E", "#2E7D4F", "#C77B12", "#2D6BFF", "#AD1457", "#00796B"];
+
+/** Variação v de um ramo: paleta, fonte de título e ícone diferentes. */
+function variant(n: Industry, i: number, v: number): Industry {
+  const alt = ALT[n.id] ?? { fonts: [], icons: [] };
+  const fh = [n.fh, ...alt.fonts][Math.floor(v / 5) % (alt.fonts.length + 1)];
+  const icon = [n.icon, ...alt.icons][(v + Math.floor(v / 4)) % (alt.icons.length + 1)];
+  const pal = [
+    {},
+    { c1: n.ink, c2: n.c1 },
+    { c1: EXTRA_COLORS[i % EXTRA_COLORS.length], c2: n.c2 },
+    { c1: n.c1, c2: n.ink, paper: "#ffffff" },
+    { c1: EXTRA_COLORS[(i + 3) % EXTRA_COLORS.length], c2: "#FFC83D" },
+  ][v % 5];
+  return { ...n, ...pal, fh, icon, hw: fh === n.fh ? n.hw : undefined };
+}
+
+/** Todos os modelos: os gerais + 79 de logo e 79 de cartão por ramo de negócio (pedido do Carlos, 15/dez). */
+export const PER_INDUSTRY = 79;
 export function allTemplates(format: Format, s: StoreInfo): Template[] {
   const general = (format === "LOGO" ? logoTemplates(s) : cardTemplates(s)).map((t) => ({ ...t, group: "general" }));
-  const byIndustry = INDUSTRIES.flatMap((n, i) =>
-    (format === "LOGO" ? [i, i + 2] : [i, i + 1]).map((k, j) => ({
-      label: `${n.label} ${j + 1}`,
-      group: n.id,
-      d: format === "LOGO" ? logoLayout(k, s, n) : cardLayout(k, s, n),
-    })));
+  const byIndustry = INDUSTRIES.flatMap((n, i) => {
+    const out: Template[] = [];
+    const layouts = format === "LOGO" ? 5 : 4;
+    for (let v = 0; out.length < PER_INDUSTRY; v++)
+      for (let k = 0; k < layouts && out.length < PER_INDUSTRY; k++) {
+        const nv = variant(n, i, v);
+        out.push({ label: `${n.label} ${out.length + 1}`, group: n.id, d: format === "LOGO" ? logoLayout(k, s, nv) : cardLayout(k, s, nv) });
+      }
+    return out;
+  });
   return [...general, ...byIndustry];
 }

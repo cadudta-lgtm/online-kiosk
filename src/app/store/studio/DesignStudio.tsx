@@ -215,6 +215,7 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
   const [state, dispatch, saving] = useActionState(submitBrandAsset, undefined);
 
   const [tplGroup, setTplGroup] = useState("all");
+  const [tplShown, setTplShown] = useState(24);
   const logos = useMemo(() => allTemplates("LOGO", store).map((t) => ({ ...t, d: fixWeights(t.d) })), [store]);
   const cards = useMemo(() => allTemplates("CARD", store).map((t) => ({ ...t, d: fixWeights(t.d) })), [store]);
   const templates = (format === "LOGO" ? logos : cards).filter((t) => tplGroup === "all" || t.group === tplGroup);
@@ -470,14 +471,15 @@ export function DesignStudio({ store, initialFormat, logoUrl }: { store: StoreIn
             {tab === "templates" && (
               <>
                 <p className="muted">{(format === "LOGO" ? logos : cards).length} designs made with your store name. Pick one and change anything.</p>
-                <select value={tplGroup} onChange={(e) => setTplGroup(e.target.value)} aria-label="Type of business">
+                <select value={tplGroup} onChange={(e) => { setTplGroup(e.target.value); setTplShown(24); }} aria-label="Type of business">
                   <option value="all">All types of business</option>
                   <option value="general">General</option>
                   {INDUSTRIES.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
                 </select>
                 <div className="st-grid">
-                  {templates.map((t) => <Thumb key={t.label} d={t.d} label={t.label} onPick={() => { commit(structuredClone(t.d)); setSel(null); }} />)}
+                  {templates.slice(0, tplShown).map((t) => <Thumb key={t.label} d={t.d} label={t.label} onPick={() => { commit(structuredClone(t.d)); setSel(null); }} />)}
                 </div>
+                {templates.length > tplShown && <button className="btn-line" onClick={() => setTplShown((n) => n + 24)}>Show more designs ({templates.length - tplShown} more)</button>}
                 <button className="btn-text" onClick={() => { commit(blank(format)); setSel(null); }}>Start from a blank page</button>
               </>
             )}
