@@ -87,3 +87,75 @@
 }
 .sf-burger { display: none; }
 @media (max-width: 980px) { .sf-desk { display: none; } .sf-burger { display: block; } }
+
+/* ---------- Estilos por segmento (modelos enviados pelo Carlos em 16/dez) ---------- */
+.sf-search { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 6px 6px 6px 16px; max-width: 560px; margin: 0 0 22px; color: #6b7280; }
+.sf-search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 16px; padding: 10px 0; background: transparent; color: #111; min-width: 0; }
+.sf-search .sf-btn { border-radius: 10px; padding: 11px 22px; }
+
+/* Topo com foto de ponta a ponta */
+.sf-hero-full { grid-template-columns: 1fr; min-height: 560px; background-size: cover; background-position: center; position: relative; isolation: isolate; }
+.sf-hero-full::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10,10,12,.88) 0%, rgba(10,10,12,.6) 45%, rgba(10,10,12,.15) 100%); }
+.sf-hero-full h1, .sf-hero-full .sf-proof b { color: #fff; }
+.sf-hero-full p, .sf-hero-full .sf-proof { color: rgba(255,255,255,.82); }
+.sf-hero-full .sf-hero-text { max-width: 640px; }
+
+/* LUXE: restaurante de luxo, escuro e dourado */
+.sf-theme-luxe { --store: #E3A857; --store-fg: #17110a; --sf-tint: #1b1917; --sf-tint2: #2a2622; --ink: #f4efe6; --ink-2: #d8d0c3; --muted: #a39b8e; --line: #2c2824; --line-2: #3a352f; --paper-2: #1f1c19; --surface: #161412;
+  background: #0f0e0d; color: #f4efe6; border-radius: 28px; padding: 18px; }
+.sf-theme-luxe h1, .sf-theme-luxe h2, .sf-theme-luxe .sf-brand b { font-family: "Playfair Display", Georgia, serif; letter-spacing: 0; color: #E3A857; }
+.sf-theme-luxe .sf-hero-full h1 { color: #F1C27D; font-weight: 700; }
+.sf-theme-luxe .sf-nav, .sf-theme-luxe .sf-drop, .sf-theme-luxe .sf-pop, .sf-theme-luxe .sf-about, .sf-theme-luxe .box, .sf-theme-luxe .coupon-banner, .sf-theme-luxe .sf-chips a { background: #171513; border-color: #2c2824; color: #f4efe6; }
+.sf-theme-luxe .sf-brand, .sf-theme-luxe .sf-menu a, .sf-theme-luxe .sf-pop, .sf-theme-luxe .sf-features > div, .sf-theme-luxe .sf-band h2, .sf-theme-luxe .sf-cat-head h2, .sf-theme-luxe .sf-about h2, .sf-theme-luxe .card-title { color: #f4efe6; }
+.sf-theme-luxe .sf-about p, .sf-theme-luxe .sf-hero p { color: #cfc6b8; }
+.sf-theme-luxe .sf-feat-icon, .sf-theme-luxe .sf-btn-line, .sf-theme-luxe .sf-band-badge { background: #171513; color: #E3A857; }
+.sf-theme-luxe .sf-band-badge { color: #f4efe6; }
+.sf-theme-luxe .sf-plate { border-color: #1b1917; background: #1b1917; }
+.sf-theme-luxe .sf-hero:not(.sf-hero-full) { background: linear-gradient(120deg, #141210, #1f1b17); }
+
+/* SALON: salão elegante, claro, serifa fina, cartões de vidro */
+.sf-theme-salon { --store: #8C6E5A; --store-fg: #fff; --sf-tint: #f6f1ec; --sf-tint2: #e9e0d7; }
+.sf-theme-salon h1, .sf-theme-salon h2, .sf-theme-salon .sf-brand b { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; letter-spacing: 0; }
+.sf-theme-salon .sf-hero-full { text-align: center; justify-items: center; }
+.sf-theme-salon .sf-hero-full::before { background: linear-gradient(180deg, rgba(40,30,24,.35), rgba(40,30,24,.55)); }
+.sf-theme-salon .sf-hero-full .sf-hero-text { margin: 0 auto; }
+.sf-theme-salon .sf-hero-full h1 { font-size: clamp(44px, 6vw, 80px); line-height: 1; }
+.sf-theme-salon .sf-hero-full .sf-hero-btns, .sf-theme-salon .sf-hero-full .sf-proof { justify-content: center; }
+.sf-theme-salon .sf-hero-full p { margin-left: auto; margin-right: auto; }
+.sf-theme-salon .sf-hero-full .sf-btn { background: #efe3d6; color: #3b2d24; }
+.sf-theme-salon .sf-features { position: relative; z-index: 2; margin: -90px 40px 0; gap: 18px; background: transparent; padding: 0; }
+.sf-theme-salon .sf-features > div { background: rgba(255,255,255,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.9); border-radius: 18px; padding: 26px 18px; box-shadow: 0 20px 40px -24px rgba(40,30,24,.45); }
+.sf-theme-salon .sf-features > div + div { border-left: 1px solid rgba(255,255,255,.9); }
+.sf-theme-salon .sf-features b { font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; font-weight: 600; }
+.sf-theme-salon .sf-pop, .sf-theme-salon .sf-pop-img { border-radius: 14px; }
+
+/* MOTOR: marketplace de carros, escuro e vermelho, letras fortes */
+.sf-theme-motor { --store: #E11D2E; --store-fg: #fff; --sf-tint: #17181b; --sf-tint2: #26282d; --ink: #f2f3f5; --ink-2: #c9ccd2; --muted: #9aa0a9; --line: #2a2c31; --line-2: #3a3d44; --paper-2: #1d1f23; --surface: #141518;
+  background: #0d0e10; color: #f2f3f5; border-radius: 28px; padding: 18px; }
+.sf-theme-motor h1, .sf-theme-motor h2, .sf-theme-motor .sf-brand b { font-family: Montserrat, var(--display); font-weight: 800; letter-spacing: -.01em; color: #f2f3f5; }
+.sf-theme-motor .sf-kicker { color: #ff4d5a; }
+.sf-theme-motor .sf-nav, .sf-theme-motor .sf-drop, .sf-theme-motor .sf-pop, .sf-theme-motor .sf-about, .sf-theme-motor .box, .sf-theme-motor .coupon-banner, .sf-theme-motor .sf-chips a { background: #15161a; border-color: #2a2c31; color: #f2f3f5; }
+.sf-theme-motor .sf-brand, .sf-theme-motor .sf-menu a, .sf-theme-motor .sf-pop, .sf-theme-motor .sf-features > div, .sf-theme-motor .sf-band h2, .sf-theme-motor .sf-cat-head h2, .sf-theme-motor .sf-about h2, .sf-theme-motor .card-title { color: #f2f3f5; }
+.sf-theme-motor .sf-about p, .sf-theme-motor .sf-hero p { color: #c9ccd2; }
+.sf-theme-motor .sf-feat-icon, .sf-theme-motor .sf-btn-line, .sf-theme-motor .sf-band-badge { background: #15161a; color: #ff4d5a; }
+.sf-theme-motor .sf-band-badge { color: #f2f3f5; }
+.sf-theme-motor .sf-features { border: 1px solid #2a2c31; }
+.sf-theme-motor .sf-pop { border-radius: 10px; }
+.sf-theme-motor .sf-pop-img, .sf-theme-motor .card-img { background: #1b1c20; }
+.sf-theme-motor .sf-hero:not(.sf-hero-full) { background: linear-gradient(120deg, #111214, #1d1f24); }
+.sf-theme-motor .sf-hero-full::before { background: linear-gradient(90deg, rgba(8,8,10,.92) 0%, rgba(8,8,10,.55) 55%, rgba(8,8,10,.2) 100%); }
+
+/* Faixas de texto do tema claro nas seções escuras */
+.sf-theme-luxe .sf-reach .muted, .sf-theme-motor .sf-reach .muted { color: var(--muted); }
+@media (max-width: 980px) {
+  .sf-hero-full { min-height: 460px; }
+  .sf-theme-salon .sf-features { margin: -60px 12px 0; grid-template-columns: 1fr; }
+  .sf-theme-salon .sf-features > div + div { border-left: 1px solid rgba(255,255,255,.9); }
+  .sf-theme-luxe, .sf-theme-motor { padding: 10px; border-radius: 18px; }
+}
+.sf-theme-luxe .price-tag { background: #E3A857; color: #17110a; }
+.sf-theme-motor .price-tag { background: #E11D2E; color: #fff; }
+.sf-theme-salon .sf-hero-full { padding-bottom: 130px; }
+.sf-theme-salon .sf-hero-full .sf-kicker { color: #f3e6d8; }
+.sf-theme-salon .sf-hero-full .sf-proof, .sf-theme-salon .sf-hero-full .sf-proof-badge { color: #fff; }
+@media (max-width: 720px) { .sf-theme-salon .sf-hero-full { padding-bottom: 80px; } .sf-theme-salon .sf-features { margin: -50px 12px 0; } }
