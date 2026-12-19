@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Inter, Bricolage_Grotesque } from "next/font/google";
+import { Inter, Poppins } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Logo } from "@/components/Logo";
 import { Effects } from "@/components/Effects";
@@ -13,7 +13,7 @@ import { localeInfo } from "@/lib/i18n/config";
 import "./globals.css";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-display", display: "swap" });
+const display = Poppins({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Kiosk – Where the best deals meet",
