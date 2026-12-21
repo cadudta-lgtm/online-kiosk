@@ -1,4 +1,6 @@
 import "@/app/brand.css";
+import "@/app/store/[slug]/storefront.css";
+import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
@@ -32,8 +34,11 @@ export default async function StoreCard({ params }: { params: Promise<{ slug: st
   const qr = await QRCode.toString(`${card.storeUrl}?src=qr`, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#17130e", light: "#0000" } });
   const base = await siteUrl();
 
+  const seg = (await db.store.findUnique({ where: { slug: card.slug }, select: { segment: true } }))?.segment;
+  const theme = storefrontFor(seg, card.slug).theme;
   return (
-    <div className="bizcard-page">
+    <div className={`bizcard-page${theme !== "classic" ? ` sf-pt sf-pt-${theme}` : ""}`}>
+      {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       <p className="crumbs no-print"><Link href={`/store/${card.slug}`}>← Back to {card.name}</Link></p>
       <BizCard card={card} qrSvg={qr} />
       <div className="no-print stack">
