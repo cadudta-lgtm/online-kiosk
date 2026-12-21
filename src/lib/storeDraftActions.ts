@@ -13,7 +13,7 @@ import { slugify } from "./format";
 import { isOwnListingPhoto } from "./storage";
 import { LEGAL } from "./legal";
 import {
-  CONSENT_METHODS, INVITE_DAYS, MAX_SERVICES, addHistory, findInvite, inviteEmail, newInviteToken, normEmail, readServices, type DraftService,
+  CONSENT_METHODS, INVITE_DAYS, MAX_SERVICES, addHistory, findInvite, inviteEmail, newInviteToken, newPreviewKey, normEmail, readServices, type DraftService,
 } from "./storeDrafts";
 import type { FormState } from "./actions";
 
@@ -83,8 +83,8 @@ export async function saveStoreDraft(id: string | null, _: FormState, form: Form
       where: { id: existing.id },
       data: {
         ...data,
-        ...(emailChanged ? { status: "DRAFT", tokenHash: null, expiresAt: null, consentAt: null, consentMethod: null, consentNote: null } : {}),
-        history: addHistory(existing.history, admin.email, emailChanged ? `Edited; owner email changed to ${data.ownerEmail} (old link and consent cleared)` : "Edited"),
+        ...(emailChanged ? { status: "DRAFT", tokenHash: null, expiresAt: null, previewKey: null, consentAt: null, consentMethod: null, consentNote: null } : {}),
+        history: addHistory(existing.history, admin.email, emailChanged ? `Edited; owner email changed to ${data.ownerEmail} (old links and consent cleared)` : "Edited"),
       },
     });
     revalidatePath(`/admin/stores/${existing.id}`);
@@ -151,9 +151,21 @@ export async function revokeInvite(id: string) {
   revalidatePath(`/admin/stores/${id}`);
 }
 
+/** Liga ou desliga o link de prévia do cliente. Ligar de novo cria um link diferente. */
+export async function setPreview(id: string, on: boolean) {
+  const admin = await requireAdmin();
+  const d = await db.storeDraft.findUnique({ where: { id } });
+  if (!d || !["DRAFT", "INVITED"].includes(d.status) || !!d.previewKey === on) return;
+  await db.storeDraft.update({
+    where: { id },
+    data: { previewKey: on ? newPreviewKey() : null, history: addHistory(d.history, admin.email, on ? "Created the client preview link" : "Turned off the client preview link") },
+  });
+  revalidatePath(`/admin/stores/${id}`);
+}
+
 const WIPE = {
   description: null, logoUrl: null, website: null, instagram: null, facebook: null, whatsapp: null, tiktok: null, youtube: null, linkedin: null,
-  cardPhone: null, cardEmail: null, cardTagline: null, services: [] as unknown as object, tokenHash: null, expiresAt: null,
+  cardPhone: null, cardEmail: null, cardTagline: null, services: [] as unknown as object, tokenHash: null, expiresAt: null, previewKey: null,
 };
 
 /** Apagar o rascunho: o conteúdo some; fica só o registro (nome, e-mail, consentimento e histórico). */

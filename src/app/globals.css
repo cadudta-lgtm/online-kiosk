@@ -1152,3 +1152,4 @@ header { top: -34px; }
 .claim .box h1 { margin-top: 0; }
 .draft-more summary { cursor: pointer; font-weight: 700; color: var(--awning, #FF5A1F); padding: 6px 0; }
 .invite-ready .row > input { flex: 1 1 auto; } .invite-ready .row > button { flex: 0 0 auto; }
+.copy-link { display: flex; } .copy-link > input { min-width: 0; padding: 10px 12px; border: 1px solid #d5dae3; border-radius: 10px; font: inherit; font-size: 14px; } .copy-link > .btn-accent { flex: 0 0 auto; }

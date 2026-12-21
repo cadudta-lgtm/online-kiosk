@@ -536,6 +536,9 @@ model StoreDraft {
   invitedAt   DateTime?
   expiresAt   DateTime?
 
+  // Link de prévia (/preview/...): só mostra a loja, sem o resto do Kiosk. Apagar a chave desliga o link.
+  previewKey  String?
+
   // Aceite do dono
   claimedById String?
   claimedAt   DateTime?
