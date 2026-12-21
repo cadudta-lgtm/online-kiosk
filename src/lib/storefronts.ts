@@ -14,6 +14,7 @@ export type Storefront = {
   menus: MenuItem[];     // 2 menus com submenus
   band: { kicker: string; title: string; button: string; badge: string };
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
+  heroSlides?: { img: string; label?: string; href?: string }[]; // fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho). */
@@ -621,6 +622,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { label: "Cookies", items: [s("Brigadeiro", "brigadeiro"), s("Nutella", "nutella"), s("Red Velvet", "red velvet"), s("Caramel", "caramel"), s("Oreo", "oreo"), s("Lemon", "lemon")] },
       { label: "Order", items: [s("Gift packs", "pack"), s("Cafés & wholesale", "wholesale")] },
     ],
+    heroSlides: [{ img: "https://raw.githubusercontent.com/cadudta-lgtm/online-kiosk/kiosk-site/public/demo/cookielab/banner-nutella.jpg", label: "Nutella gourmet cookie", href: "/listing/demo_ad_cookielab_1" }],
     band: { kicker: "Freshly baked · Made with love", title: "Big cookies,\ngenerous fillings", button: "Order a box", badge: "120g\ncookies" },
   },
 };
