@@ -633,3 +633,10 @@ export function storefrontFor(segment: string | null | undefined, slug?: string)
     theme: (segment && THEME_BY_SEGMENT[segment]) || "classic",
   };
 }
+
+/** Fonte do Google de cada tema (para a loja e as outras páginas dela). */
+export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
+  luxe: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap",
+  salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
+  motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
+};

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import "@/app/store/[slug]/storefront.css";
+import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
@@ -128,8 +130,12 @@ export default async function AdPage({ params, searchParams }: { params: Promise
     </aside>
   );
 
+  // Anúncio de loja com tema: a página segue a cor da loja (fundo, cabeçalho e rodapé).
+  const theme = ad.seller.store ? storefrontFor(ad.seller.store.segment, ad.seller.store.slug).theme : "classic";
+
   return (
-    <>
+    <div className={theme !== "classic" ? `sf-pt sf-pt-${theme}` : undefined}>
+      {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       {isOwner && (
         <div className={`live-banner st-${ad.status.toLowerCase()}`} role="status">
           <div>
@@ -199,6 +205,6 @@ export default async function AdPage({ params, searchParams }: { params: Promise
       <div className="box">
         <CustomerReviews sellerId={ad.sellerId} basePath={`/listing/${ad.id}`} searchParams={sp} pageSize={5} sellerName={sellerName} />
       </div>
-    </>
+    </div>
   );
 }
