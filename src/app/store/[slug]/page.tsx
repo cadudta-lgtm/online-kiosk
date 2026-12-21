@@ -39,7 +39,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
     db.user.count({ where: { referredById: store.userId } }),
   ]);
   const m = metrics.get(store.userId)!;
-  const sf = storefrontFor(store.segment);
+  const sf = storefrontFor(store.segment, store.slug);
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase().slice(0, 40) : "";
   const services = ads.filter((a) => a.kind === "SERVICE");
   const products = ads.filter((a) => a.kind === "PRODUCT");

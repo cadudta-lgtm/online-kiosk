@@ -603,6 +603,33 @@ export const STOREFRONTS: Record<string, Partial<Storefront>> = {
   },
 };
 
-export function storefrontFor(segment: string | null | undefined): Storefront {
-  return { ...DEFAULT, ...(segment ? STOREFRONTS[segment] : {}), theme: (segment && THEME_BY_SEGMENT[segment]) || "classic" };
+// Textos próprios de uma loja específica (por slug), por cima dos do segmento.
+// The Cookie Lab é uma empresa real (thecookielab.nz): textos tirados do site dela, sem ofertas inventadas.
+const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
+  "demo-the-cookie-lab": {
+    kicker: "Bakery · Handmade in Wellington",
+    headline: "Spread the love, one cookie at a time",
+    noun: "cookies",
+    cta: "Order cookies",
+    features: [
+      { icon: "Cookie", label: "Handmade gourmet cookies" },
+      { icon: "Sparkle", label: "Premium ingredients" },
+      { icon: "Oven", label: "Small-batch, freshly baked" },
+      { icon: "Truck", label: "Local delivery or pickup" },
+    ],
+    menus: [
+      { label: "Cookies", items: [s("Brigadeiro", "brigadeiro"), s("Nutella", "nutella"), s("Red Velvet", "red velvet"), s("Caramel", "caramel"), s("Oreo", "oreo"), s("Lemon", "lemon")] },
+      { label: "Order", items: [s("Gift packs", "pack"), s("Cafés & wholesale", "wholesale")] },
+    ],
+    band: { kicker: "Freshly baked · Made with love", title: "Big cookies,\ngenerous fillings", button: "Order a box", badge: "120g\ncookies" },
+  },
+};
+
+export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
+  return {
+    ...DEFAULT,
+    ...(segment ? STOREFRONTS[segment] : {}),
+    ...(slug ? STORE_OVERRIDES[slug] : {}),
+    theme: (segment && THEME_BY_SEGMENT[segment]) || "classic",
+  };
 }
