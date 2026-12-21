@@ -1,15 +1,17 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/categories";
-import { CONSENT_METHODS, MAX_SERVICES, STATUS_LABEL, readHistory, readServices } from "@/lib/storeDrafts";
-import { deleteDraft, recordConsent, revokeInvite } from "@/lib/storeDraftActions";
+import { CONSENT_METHODS, MAX_SERVICES, STATUS_LABEL, previewToken, readHistory, readServices } from "@/lib/storeDrafts";
+import { deleteDraft, recordConsent, revokeInvite, setPreview } from "@/lib/storeDraftActions";
 import { ActionForm } from "@/components/ActionForm";
 import { AdminNav } from "../../AdminNav";
 import { StoreDraftForm } from "../StoreDraftForm";
 import { InvitePanel } from "../InvitePanel";
 import { DraftPreview } from "../DraftPreview";
+import { CopyLink } from "../CopyLink";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,12 @@ export default async function AdminStoreDraft({ params, searchParams }: { params
   ]);
   const editable = d.status === "DRAFT" || d.status === "INVITED";
   const expired = d.status === "INVITED" && !!d.expiresAt && d.expiresAt < new Date();
+  let previewLink = "";
+  if (editable && d.previewKey) {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+    previewLink = `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}/preview/${previewToken(d.id, d.previewKey)}`;
+  }
   const history = readHistory(d.history).reverse();
 
   return (
@@ -48,6 +56,19 @@ export default async function AdminStoreDraft({ params, searchParams }: { params
             <summary><strong>Preview (only you see this)</strong></summary>
             <DraftPreview d={d} />
           </details>
+
+          <div className="box stack">
+            <strong>Client preview link</strong>
+            <p className="muted small">Your client sees only their own page, without the Kiosk menus, search or other sellers&rsquo; listings. No sign-in needed, and it updates every time you save. Anyone with the link can open it, so send it only to the client.</p>
+            {previewLink ? (
+              <>
+                <CopyLink link={previewLink} />
+                <form action={setPreview.bind(null, d.id, false)}><button className="btn-link">Turn off this link</button></form>
+              </>
+            ) : (
+              <form action={setPreview.bind(null, d.id, true)}><button className="btn-accent">Create preview link</button></form>
+            )}
+          </div>
 
           <h2>1. Store details</h2>
           <StoreDraftForm

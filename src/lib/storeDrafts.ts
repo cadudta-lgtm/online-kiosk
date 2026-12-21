@@ -1,7 +1,7 @@
 // Lojas prontas para fornecedores: regras e funções que não são server actions.
 // O admin monta a loja (StoreDraft) para uma empresa que já disse "sim" por escrito.
 // O dono só recebe a loja se entrar com o Google usando o MESMO e-mail, e o Google confirmar que o e-mail é dele.
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { db } from "./db";
 
 export const INVITE_DAYS = 14; // o link do convite vale 14 dias; depois o admin gera outro
@@ -31,6 +31,26 @@ export function newInviteToken() {
   return { token, hash: hashToken(token) };
 }
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/**
+ * Link de prévia do cliente: `<id>.<assinatura>`. Fica igual durante toda a montagem, e o admin pode copiá-lo de novo quando quiser.
+ * O banco guarda só a chave; sem o AUTH_SECRET ninguém monta o link a partir dela.
+ */
+export const newPreviewKey = () => randomBytes(24).toString("base64url");
+export function previewToken(id: string, key: string) {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) throw new Error("AUTH_SECRET is not set");
+  return `${id}.${createHmac("sha256", secret).update(`store-preview:${id}:${key}`).digest("base64url")}`;
+}
+
+/** Rascunho do link de prévia, ou null se o link foi desligado, é inválido, ou a loja já foi aceita ou apagada. */
+export async function findPreview(token: string) {
+  const m = /^([a-z0-9]{10,40})\.[A-Za-z0-9_-]{43}$/.exec(token);
+  if (!m) return null;
+  const draft = await db.storeDraft.findUnique({ where: { id: m[1] } });
+  if (!draft?.previewKey || !["DRAFT", "INVITED"].includes(draft.status)) return null;
+  return timingSafeEqual(Buffer.from(token), Buffer.from(previewToken(draft.id, draft.previewKey))) ? draft : null;
+}
 
 /** j•••@acme.co.nz: mostra só o começo do e-mail para quem ainda não entrou. */
 export function maskEmail(email: string) {
@@ -110,7 +130,7 @@ export async function purgeStaleDrafts() {
       where: { id: s.id },
       data: {
         status: "REVOKED", description: null, logoUrl: null, website: null, instagram: null, facebook: null, whatsapp: null, tiktok: null, youtube: null,
-        linkedin: null, cardPhone: null, cardEmail: null, cardTagline: null, services: [] as unknown as object, tokenHash: null, expiresAt: null,
+        linkedin: null, cardPhone: null, cardEmail: null, cardTagline: null, services: [] as unknown as object, tokenHash: null, expiresAt: null, previewKey: null,
         history: addHistory(s.history, "system", "Not accepted within 90 days: content deleted (Privacy policy section 7)"),
       },
     });

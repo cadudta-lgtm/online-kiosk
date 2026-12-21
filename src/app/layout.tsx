@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Inter, Poppins } from "next/font/google";
 import { Header } from "@/components/Header";
@@ -22,8 +23,20 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale, messages, t } = await getI18n();
+  const htmlProps = { lang: localeInfo(locale).htmlLang, className: `${sans.variable} ${display.variable}` };
+  // Prévia do cliente (/preview/..., ver middleware.ts): só a loja, sem cabeçalho, rodapé nem estatísticas (o endereço contém o token).
+  if ((await headers()).get("x-kiosk-preview") === "1")
+    return (
+      <html {...htmlProps}>
+        <body>
+          <I18nProvider locale={locale} messages={messages}>
+            <main className="container">{children}</main>
+          </I18nProvider>
+        </body>
+      </html>
+    );
   return (
-    <html lang={localeInfo(locale).htmlLang} className={`${sans.variable} ${display.variable}`}>
+    <html {...htmlProps}>
       <body>
        <I18nProvider locale={locale} messages={messages}>
         <Effects />
