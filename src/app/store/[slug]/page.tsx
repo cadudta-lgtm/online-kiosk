@@ -3,6 +3,7 @@ import Link from "next/link";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhIcon } from "@phosphor-icons/react";
 import { storefrontFor } from "@/lib/storefronts";
+import { HeroSlides, type Slide } from "./HeroSlides";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
@@ -59,7 +60,12 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   const chatHref = firstAd ? `/listing/${firstAd.id}` : "#contact";
   const Icon = (n: string) => (Ph as unknown as Record<string, PhIcon>)[n] ?? Ph.Star;
   const theme = sf.theme;
-  const full = theme !== "classic" && !!heroImg; // modelos com foto de ponta a ponta no topo
+  // Banner carrossel: fotos fixas da loja (se houver) e depois as fotos dos anúncios mais vistos.
+  const slides: Slide[] = [];
+  for (const s of [...(sf.heroSlides ?? []), ...popular.concat(ads).filter((a) => a.images[0]).map((a) => ({ img: a.images[0], label: a.title, href: `/listing/${a.id}` }))]) {
+    if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
+  }
+  const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
   const THEME_FONTS: Record<string, string> = {
     luxe: "family=Playfair+Display:wght@600;700",
     salon: "family=Cormorant+Garamond:wght@500;600",
@@ -113,7 +119,8 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         <Link href={owner ? "/store/settings" : chatHref} className="sf-cta">{owner ? "Customise" : sf.cta}</Link>
       </header>
 
-      <section className={`sf-hero${full ? " sf-hero-full" : ""}`} style={full ? { backgroundImage: `url("${heroImg}")` } : undefined}>
+      <section className={`sf-hero${full ? " sf-hero-full" : ""}`}>
+        {full && <HeroSlides slides={slides} />}
         <div className="sf-hero-text">
           <span className="sf-kicker">{sf.kicker}</span>
           <h1>{sf.headline}</h1>
