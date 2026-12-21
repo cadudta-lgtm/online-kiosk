@@ -13,7 +13,12 @@ export type Storefront = {
   features: Feature[];   // 4 destaques com ícone Phosphor
   menus: MenuItem[];     // 2 menus com submenus
   band: { kicker: string; title: string; button: string; badge: string };
+  theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
 };
+
+/** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho). */
+export type Theme = "classic" | "luxe" | "salon" | "motor";
+const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
 
@@ -34,6 +39,7 @@ const DEFAULT: Storefront = {
     { label: "Services", items: [s("Book a service", "service"), s("Quotes", "quote")] },
   ],
   band: { kicker: "Make it easy", title: "Great service\nfor great people", button: "Start a chat", badge: "Verified\non Kiosk" },
+  theme: "classic",
 };
 
 export const STOREFRONTS: Record<string, Partial<Storefront>> = {
@@ -598,5 +604,5 @@ export const STOREFRONTS: Record<string, Partial<Storefront>> = {
 };
 
 export function storefrontFor(segment: string | null | undefined): Storefront {
-  return { ...DEFAULT, ...(segment ? STOREFRONTS[segment] : {}) };
+  return { ...DEFAULT, ...(segment ? STOREFRONTS[segment] : {}), theme: (segment && THEME_BY_SEGMENT[segment]) || "classic" };
 }

@@ -18,6 +18,14 @@ export const dynamic = "force-dynamic";
 
 const SOCIALS = [["instagram", "Instagram"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["linkedin", "LinkedIn"]] as const;
 
+/** Corta no fim de uma frase (ou palavra) para o texto do topo não terminar no meio. */
+function shortText(t: string, max: number) {
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const dot = cut.lastIndexOf(". ");
+  return dot > max * 0.5 ? cut.slice(0, dot + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+
 export default async function StorePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params;
   const sp = await searchParams;
@@ -50,6 +58,13 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   const verified = store.user.verification?.status === "APPROVED";
   const chatHref = firstAd ? `/listing/${firstAd.id}` : "#contact";
   const Icon = (n: string) => (Ph as unknown as Record<string, PhIcon>)[n] ?? Ph.Star;
+  const theme = sf.theme;
+  const full = theme !== "classic" && !!heroImg; // modelos com foto de ponta a ponta no topo
+  const THEME_FONTS: Record<string, string> = {
+    luxe: "family=Playfair+Display:wght@600;700",
+    salon: "family=Cormorant+Garamond:wght@500;600",
+    motor: "family=Montserrat:wght@700;800",
+  };
   const logo = store.logoUrl ? <img src={store.logoUrl} alt="" /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
   const menu = (
@@ -74,7 +89,8 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   );
 
   return (
-    <div className="store sf" id="top" style={{ "--store": store.color, "--store-fg": fg } as React.CSSProperties}>
+    <div className={`store sf sf-theme-${theme}`} id="top" style={(theme === "classic" ? { "--store": store.color, "--store-fg": fg } : {}) as React.CSSProperties}>
+      {THEME_FONTS[theme] && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${THEME_FONTS[theme]}&display=swap`} precedence="default" />}
       {owner && (
         <div className="sf-owner">
           <span>This is your store page.</span>
@@ -97,15 +113,22 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         <Link href={owner ? "/store/settings" : chatHref} className="sf-cta">{owner ? "Customise" : sf.cta}</Link>
       </header>
 
-      <section className="sf-hero">
+      <section className={`sf-hero${full ? " sf-hero-full" : ""}`} style={full ? { backgroundImage: `url("${heroImg}")` } : undefined}>
         <div className="sf-hero-text">
           <span className="sf-kicker">{sf.kicker}</span>
           <h1>{sf.headline}</h1>
-          <p>{store.description ? store.description.slice(0, 180) : sf.sub}</p>
+          <p>{store.description ? shortText(store.description, 180) : sf.sub}</p>
           <div className="sf-hero-btns">
             <a href="#catalogue" className="sf-btn">Explore {sf.noun} <Ph.ArrowRight size={16} weight="bold" /></a>
             <a href="#contact" className="sf-btn-line">Contact us</a>
           </div>
+          {theme === "motor" && (
+            <form className="sf-search" action={`/store/${store.slug}#catalogue`}>
+              <Ph.MagnifyingGlass size={18} />
+              <input name="q" placeholder={`Search ${sf.noun}…`} aria-label={`Search ${sf.noun}`} />
+              <button type="submit" className="sf-btn">Search</button>
+            </form>
+          )}
           <div className="sf-proof">
             {verified && <span className="sf-proof-badge"><Ph.SealCheck size={18} weight="fill" /> Verified seller</span>}
             {m.reviews > 0 && <a href="#reviews"><Stars avg={m.avg} count={m.reviews} /></a>}
@@ -113,9 +136,9 @@ export default async function StorePage({ params, searchParams }: { params: Prom
             {invited >= AMBASSADOR_INVITES && <span>🏅 Kiosk Ambassador</span>}
           </div>
         </div>
-        <div className="sf-hero-media">
+        {!full && <div className="sf-hero-media">
           <div className="sf-plate">{heroImg ? <img src={heroImg} alt="" /> : <span className="sf-plate-logo">{logo}</span>}</div>
-        </div>
+        </div>}
       </section>
 
       <section className="sf-features" aria-label="Why choose us">
