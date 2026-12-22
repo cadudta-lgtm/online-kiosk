@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { cloudflare } from "./cloudflare";
 import { db } from "./db";
 
 // Estatísticas próprias e anônimas para o painel do admin.
@@ -21,7 +22,7 @@ export function isBot(ua: string) {
 }
 
 export function visitorId(h: Headers) {
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0";
+  const ip = (cloudflare() && h.get("cf-connecting-ip")) || (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0";
   const ua = h.get("user-agent") ?? "";
   return createHash("sha256").update(`${ip}|${ua}|${nzDay()}|${process.env.AUTH_SECRET ?? "kiosk"}`).digest("hex").slice(0, 20);
 }

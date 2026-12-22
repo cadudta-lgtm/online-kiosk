@@ -1,0 +1,19 @@
+{
+  // Cópia de teste do Kiosk na Cloudflare. A Vercel ignora este arquivo.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "online-kiosk",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "online-kiosk" }],
+  // Roda perto do banco (Supabase em Sydney).
+  "placement": { "region": "aws:ap-southeast-2" },
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "kiosk-uploads" }],
+  // O cache de consultas do Hyperdrive precisa ficar DESLIGADO (chat e painéis leem logo após gravar).
+  // localConnectionString: banco do próprio computador; o "opennextjs-cloudflare deploy" exige que exista, mas não usa.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "a64a608885f3450fb34d13c28f1ece52", "localConnectionString": "postgresql://kiosk:kiosk@127.0.0.1:5432/kiosk" }],
+  // Tabelas separadas das do site no ar. Na mudança definitiva: "public".
+  "vars": { "DB_SCHEMA": "cloudflare_test", "AUTH_TRUST_HOST": "true", "AUTO_APPROVE_SELLERS": "false" },
+  "observability": { "enabled": true }
+}

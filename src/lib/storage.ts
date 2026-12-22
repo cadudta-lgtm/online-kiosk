@@ -1,11 +1,12 @@
 // Arquivos enviados (fotos dos anúncios e documentos da verificação).
-// Produção: Vercel Blob num armazenamento PRIVADO (BLOB_READ_WRITE_TOKEN, criado ao ligar o store ao projeto).
+// Na Cloudflare: bucket R2 privado (binding UPLOADS), com os mesmos caminhos. O @vercel/blob só é carregado fora dela.
+// Na Vercel: Vercel Blob num armazenamento PRIVADO (BLOB_READ_WRITE_TOKEN, criado ao ligar o store ao projeto).
 //  - Fotos de anúncio e de avaliação: servidas a todos por /photo/listings/... (com cache longo na CDN).
 //  - Documentos e selfies: só o admin vê, por /admin/doc/ids/... (checa ADMIN_EMAILS a cada pedido).
 // Sem token (testes locais): grava em .uploads/ no disco.
-import { get, put } from "@vercel/blob";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { cloudflare } from "./cloudflare";
 
 export type UploadKind = "listing" | "id" | "review";
 export const FOLDER: Record<UploadKind, string> = { listing: "listings", id: "ids", review: "reviews" };
@@ -25,7 +26,15 @@ export function sniffImage(buf: Uint8Array): { ext: "jpg" | "png" | "webp"; type
 }
 
 export async function saveFile(pathname: string, data: Uint8Array, contentType: string) {
+  const cf = cloudflare();
+  if (cf) {
+    // onlyIf: nunca sobrescreve um arquivo existente (put devolve null).
+    const saved = await cf.env.UPLOADS.put(pathname, data, { httpMetadata: { contentType }, onlyIf: { etagDoesNotMatch: "*" } });
+    if (!saved) throw new Error("File already exists");
+    return;
+  }
   if (useBlob()) {
+    const { put } = await import("@vercel/blob");
     await put(pathname, Buffer.from(data), { access: "private", contentType, addRandomSuffix: false, allowOverwrite: false });
     return;
   }
@@ -40,7 +49,13 @@ const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", web
 export async function readFileStream(pathname: string): Promise<{ body: ReadableStream | Uint8Array; type: string } | null> {
   if (!SAFE_PATH.test(pathname)) return null;
   const type = TYPES[pathname.split(".").pop()!];
+  const cf = cloudflare();
+  if (cf) {
+    const obj = await cf.env.UPLOADS.get(pathname);
+    return obj ? { body: obj.body, type } : null;
+  }
   if (useBlob()) {
+    const { get } = await import("@vercel/blob");
     const res = await get(pathname, { access: "private" }).catch(() => null);
     if (!res || !res.stream) return null;
     return { body: res.stream, type };
