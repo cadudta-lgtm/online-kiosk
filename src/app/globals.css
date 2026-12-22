@@ -1153,3 +1153,19 @@ header { top: -34px; }
 .draft-more summary { cursor: pointer; font-weight: 700; color: var(--awning, #FF5A1F); padding: 6px 0; }
 .invite-ready .row > input { flex: 1 1 auto; } .invite-ready .row > button { flex: 0 0 auto; }
 .copy-link { display: flex; } .copy-link > input { min-width: 0; padding: 10px 12px; border: 1px solid #d5dae3; border-radius: 10px; font: inherit; font-size: 14px; } .copy-link > .btn-accent { flex: 0 0 auto; }
+
+/* ---------- Ajustes de celular (22/dez): ficam no fim porque regras acima sobrescreviam as do bloco Responsivo ---------- */
+@media (max-width: 900px) {
+  .with-sidebar > .filters, .with-sidebar > section { flex: 1 1 100%; min-width: 0; }
+  .mtools { grid-template-columns: minmax(0, 1fr); }
+  .fincalc-grid label { min-width: 0; } .fincalc-grid input, .fincalc-grid select { width: 100%; }
+  .how { overflow: hidden; } /* a animação do carimbo começa maior que a tela */
+}
+@media (max-width: 640px) {
+  .container { padding-left: 14px; padding-right: 14px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+}
+@media (max-width: 400px) { /* telas estreitas: o ☰ do cabeçalho ficava fora da tela */
+  .mainbar { padding-left: 12px; padding-right: 8px; gap: 8px; } .mainbar-icons { gap: 0; }
+  .mainbar .logo { font-size: 24px; } .mainbar-icons .icon-btn { width: 36px; } .mainbar .btn-sell { padding: 8px 11px; }
+}
