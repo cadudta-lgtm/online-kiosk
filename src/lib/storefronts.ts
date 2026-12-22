@@ -659,7 +659,8 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       // Os três temas do carrossel do site deles, com fotos em alta resolução
       { img: unsplash("1626203047621-5d7a84c9812b", 2400), label: "Grape juice", q: "grape juice", pos: "center 44%" },
       { img: unsplash("1762304887659-7d4127c1e2e6", 2400), label: "Panettone", q: "panettone", pos: "center 42%" },
-      { img: unsplash("1581636625402-29b2a704ef13", 2002), label: "Cold drinks", q: "drink", pos: "center 24%" },
+      // Foto do carrossel do próprio cliente, sem a faixa clara do topo. O Guaraná está esgotado lá: a legenda abre as bebidas, sem prometer a lata.
+      { img: "https://static.wixstatic.com/media/d6f6f9_28938ef2578247058c2312038757fccb~mv2.jpg/v1/crop/x_118,y_13,w_1200,h_487/fill/w_1200,h_487,al_c,q_92/guarana.jpg", label: "Brazilian drinks", q: "drink", pos: "88% center" },
       { img: unsplash("1784217066854-f2d84aa49532"), label: "Pão de queijo", q: "pão de queijo" },
       { img: unsplash("1558030154-d3605e91d892"), label: "Churrasco", q: "churrasco" },
     ],
