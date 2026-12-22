@@ -293,6 +293,7 @@ body:has(.sf-theme-market, .sf-pt-market) { --pg: #FBFCF7; --pg-ink: #14213D; --
 @media (max-width: 980px) { .sf-theme-market .sf-item { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .sf-theme-market .sf-hero-full { background: #0A3B27; }
+  .sf-theme-market .sf-hero-full .sf-slide { background-position: center 78%; }
 }
 
 /* Vitrine por categoria, ideias de receita e marcas (usadas no estilo market) */
