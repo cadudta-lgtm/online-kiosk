@@ -399,15 +399,14 @@ body:has(.sf-theme-market, .sf-pt-market) { --mk-head: "Outfit", sans-serif; --m
 
 .sf-theme-market .sf-sticky-cta { background: rgba(11,93,59,.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
-/* receitas: a foto ocupa o cartão e o texto flutua num vidro verde */
-.sf-theme-market .sf-occ { position: relative; isolation: isolate; justify-content: flex-end; min-height: 440px; margin: 0; padding: 0 26px 26px; background: #2c4a3a; border-radius: 40px; }
-.sf-theme-market .sf-occ:nth-child(2) { border-radius: 40px 40px 120px 40px; }
-.sf-theme-market .sf-occ:nth-child(1) { border-radius: 120px 40px 40px 40px; }
-.sf-theme-market .sf-occ:nth-child(3) { border-radius: 40px 120px 40px 40px; }
-.sf-theme-market .sf-occ img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; transition: transform 1.1s ease; }
-.sf-theme-market .sf-occ:hover img { transform: scale(1.05); }
-.sf-theme-market .sf-occ::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 34%, rgba(5,46,30,.62) 62%, rgba(5,46,30,.84)); }
-.sf-theme-market .sf-occ b { font-weight: 600; font-size: 27px; }
+/* receitas: três cartões iguais e claros; a foto termina numa onda suave e o texto fica embaixo, fora da foto */
+.sf-theme-market .sf-occ { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V268C330 236 268 300 190 288C112 276 74 246 0 278Z'/%3E%3C/svg%3E"); gap: 6px; padding: 0 28px 28px; background: #fff; color: #33463C; border-radius: 34px; box-shadow: 0 26px 50px -30px rgba(10,59,39,.4); transition: transform .5s ease; }
+.sf-theme-market .sf-occ:nth-child(2) { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V278C326 246 288 276 210 288C132 300 70 236 0 268Z'/%3E%3C/svg%3E"); }
+.sf-theme-market .sf-occ:hover { transform: translateY(-4px); color: #33463C; }
+.sf-theme-market .sf-occ img { width: calc(100% + 56px); margin: 0 -28px 6px; aspect-ratio: 4 / 3; -webkit-mask: var(--wave) 0 0 / 100% 100% no-repeat; mask: var(--wave) 0 0 / 100% 100% no-repeat; }
+.sf-theme-market .sf-occ b { font-weight: 600; font-size: 25px; color: #0A3B27; }
+.sf-theme-market .sf-occ span { color: #4A5B52; }
+.sf-theme-market .sf-occ em { font-weight: 600; color: #0B5D3B; margin-top: auto; padding-top: 6px; }
 
 .sf-theme-market :is(.sf-band, .sf-about) { border-radius: 40px; }
 .sf-theme-market .sf-band { background: rgba(214,230,205,.45); }
@@ -419,8 +418,6 @@ body:has(.sf-theme-market, .sf-pt-market) { --mk-head: "Outfit", sans-serif; --m
 @media (min-width: 981px) {
   .sf-theme-market .sf-features > div { position: relative; }
   .sf-theme-market .sf-features > div:nth-of-type(n+2)::before { content: ""; position: absolute; top: 24px; left: calc(-50% + 52px); width: calc(100% - 104px); height: 26px; border-top: 2px dashed rgba(11,93,59,.38); border-radius: 50%; }
-  .sf-theme-market .sf-occ:nth-child(2) { transform: translateY(26px); }
-  .sf-theme-market .sf-occasions { padding-bottom: 26px; }
 }
 @media (max-width: 640px) {
   .sf-theme-market { gap: 44px; }
@@ -437,7 +434,30 @@ body:has(.sf-theme-market, .sf-pt-market) { --mk-head: "Outfit", sans-serif; --m
   .sf-theme-market .card-img img { padding: 14px 14px 44px; }
   .sf-theme-market .grid .card-body { padding: 2px 12px 14px; }
   .sf-theme-market .price-tag { left: 10px; }
-  .sf-theme-market .sf-occ { min-height: 340px; }
   .sf-theme-market .sf-band-media > img { border-radius: 70px 26px 26px 26px; }
 }
-@media (prefers-reduced-motion: reduce) { .sf-theme-market :is(.sf-tile, .sf-pop, .sf-occ, .card) :is(img), .sf-theme-market :is(.sf-pop, .card) { transition: none; } }
+/* tablet e celular deitado: três cartões lado a lado em vez de fotos gigantes empilhadas */
+@media (min-width: 641px) and (max-width: 980px) {
+  .sf-theme-market .sf-brand :is(b, small) { max-width: none; }
+  .sf-theme-market .sf-hero-full { padding-bottom: 92px; } /* o controle das fotos não encosta na busca */
+  .sf-theme-market .sf-tile-row { grid-template-columns: repeat(4, 1fr); gap: 22px 18px; }
+  .sf-theme-market :is(.sf-pop-grid, .sf-occ-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .sf-theme-market .sf-pop-body { padding: 10px 16px 2px; }
+  .sf-theme-market .sf-pop small { padding: 0 16px 12px; }
+  .sf-theme-market .sf-occ { padding: 0 20px 22px; }
+  .sf-theme-market .sf-occ img { width: calc(100% + 40px); margin: 0 -20px 6px; }
+  .sf-theme-market .sf-occ b { font-size: 20px; }
+}
+@media (min-width: 981px) and (max-width: 1250px) { .sf-theme-market .sf-tile-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+/* telas de toque: alvos de pelo menos 44px para o dedo */
+@media (pointer: coarse) {
+  .sf-theme-market .sf-chips a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+  .sf-theme-market .sf-brands { gap: 0 8px; }
+  .sf-theme-market .sf-brands a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 6px; font-size: 15px; }
+  .sf-theme-market .sf-menu a { min-height: 44px; }
+  .sf-theme-market .sf-slide-ctl > button { width: 44px; height: 44px; }
+  .sf-theme-market .sf-slide-dots button { position: relative; }
+  .sf-theme-market .sf-slide-dots button::after { content: ""; position: absolute; inset: -18px -3px; }
+  .sf-theme-market .sf-burger > summary { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .sf-theme-market :is(.sf-tile, .sf-pop, .sf-occ, .card) :is(img), .sf-theme-market :is(.sf-pop, .sf-occ, .card) { transition: none; } }
