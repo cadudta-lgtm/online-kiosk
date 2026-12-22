@@ -93,7 +93,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const slides: Slide[] = [];
   // No tema "market" as fotos dos anúncios são embalagens em fundo branco: o banner usa só as fotos da loja, se houver.
   const adSlides = theme === "market" && sf.heroSlides?.length ? [] : popular.concat(ads).filter((a) => a.images[0]).map((a) => ({ img: a.images[0], label: a.title, href: adHref(a.id) }));
-  for (const s of [...(sf.heroSlides ?? []), ...adSlides]) {
+  const fixedSlides = (sf.heroSlides ?? []).map(({ q: term, ...x }) => ({ ...x, href: term ? filterHref(term) : x.href }));
+  for (const s of [...fixedSlides, ...adSlides]) {
     if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
   }
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
@@ -199,6 +200,18 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           return <div key={f.label}><span className="sf-feat-icon"><I size={28} weight="duotone" /></span><b>{f.label}</b></div>;
         })}
       </section>}
+
+      {sf.brandWall && !q && (
+        <section className="sf-brandwall" aria-label="Brands">
+          <h2>{sf.brandWall.title}</h2>
+          <ul>
+            {sf.brandWall.logos.map((b) => {
+              const logoImg = <img src={b.img} alt={b.name} loading="lazy" />;
+              return <li key={b.name}>{find(b.name).length > 0 ? <Link href={filterHref(b.name.toLowerCase())}>{logoImg}</Link> : <span>{logoImg}</span>}</li>;
+            })}
+          </ul>
+        </section>
+      )}
 
       {store.couponCode && (
         <div className="coupon-banner">
