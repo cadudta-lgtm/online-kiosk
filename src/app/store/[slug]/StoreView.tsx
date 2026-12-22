@@ -27,6 +27,9 @@ function shortText(t: string, max: number) {
 /** Minúsculas e sem acento: "feijao" acha "feijão". */
 const plain = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+/** Paisagem ao fundo de uma seção: fica parada e clarinha enquanto os cartões brancos passam por cima. */
+const Scene = ({ img }: { img?: string }) => (img ? <span className="sf-scene" aria-hidden="true"><img src={img} alt="" loading="lazy" /></span> : null);
+
 export type ViewStore = Pick<Store,
   "name" | "slug" | "description" | "segment" | "color" | "darkText" | "logoUrl" | "cardTagline" | "couponCode" | "couponText" |
   "website" | "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin">;
@@ -190,6 +193,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       )}
 
       {!academy && <section className="sf-features" aria-label="Why choose us">
+        <Scene img={sf.scenery?.features} />
         {sf.features.map((f) => {
           const I = Icon(f.icon);
           return <div key={f.label}><span className="sf-feat-icon"><I size={28} weight="duotone" /></span><b>{f.label}</b></div>;
@@ -207,6 +211,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
       {tiles.length > 0 && !q && (
         <section className="sf-tiles" aria-label="Shop by category">
+          <Scene img={sf.scenery?.tiles} />
           <h2>Shop by category</h2>
           <div className="sf-tile-row">
             {tiles.map((t) => (
@@ -267,6 +272,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       )}
 
       <section id="catalogue" className="sf-catalogue">
+        <Scene img={sf.scenery?.catalogue} />
         <div className="sf-cat-head">
           <h2>{activeSub ? activeSub.label : q ? `“${q}”` : academy ? "Our classes" : `All ${sf.noun}`}</h2>
           <div className="sf-chips">
