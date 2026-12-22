@@ -45,3 +45,14 @@ Para testar sem configurar o Google, use `DEV_LOGIN="true"` e `AUTO_APPROVE_SELL
 3. Chat em tempo real e aviso por e-mail de mensagem nova.
 4. Tempo médio de resposta do vendedor como métrica no ranking.
 5. Publicar na Vercel com banco no Supabase.
+
+## Cloudflare (cópia de teste)
+
+O mesmo código roda na Vercel e na Cloudflare Workers, com o [OpenNext](https://opennext.js.org/cloudflare). A Vercel ignora `wrangler.jsonc` e `open-next.config.ts`.
+
+- **Banco:** Hyperdrive, com o cache de consultas **desligado** e limite baixo de conexões (o banco é dividido com o site da Vercel). `src/lib/db.ts` cria um cliente Prisma por pedido.
+- **Tabelas de teste:** schema `cloudflare_test`, acessado por um usuário do banco próprio, com `search_path = cloudflare_test`. As consultas SQL diretas de `src/lib/adminMetrics.ts` dependem desse `search_path`; `DB_SCHEMA` sozinho não basta.
+- **Fotos e documentos:** bucket R2 privado `kiosk-uploads`. Na mudança definitiva, copiar os arquivos do Vercel Blob com os mesmos caminhos.
+- **Segredos do Worker:** `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `ADMIN_EMAILS` (e, opcional, os `LEGAL_*`).
+- **Build:** `npm run cf:build` **não** altera o banco (na Vercel, `npm run build` altera). Mudança em `schema.prisma` precisa ser aplicada à parte.
+- Para testar no computador: `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=... npm run cf:preview`, com os segredos em `.dev.vars`.
