@@ -287,6 +287,7 @@ body:has(.sf-theme-salon, .sf-pt-salon) .footer a:not(.btn-accent), body:has(.sf
 .sf-theme-market .sf-item-photos { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .sf-theme-market .sf-band-badge > svg { color: #0B5D3B; }
 body:has(.sf-theme-market, .sf-pt-market) { --pg: #FBFCF7; --pg-ink: #14213D; --pg-muted: #5F6F66; --pg-acc: #0B5D3B; --pg-foot: #0A3B27; --pg-line: rgba(10,59,39,.12); background: var(--pg); }
+.sf-pt-market .gallery img { object-fit: contain; background: #fff; }
 .sf-pt-market { --awning: #0B5D3B; --awning-2: #0A3B27; --awning-soft: #EEF5E9; }
 .sf-pt-market :is(h1, h2, h3) { font-family: "Bricolage Grotesque", var(--display, inherit); font-weight: 800; }
 @media (max-width: 980px) { .sf-theme-market .sf-item { grid-template-columns: minmax(0, 1fr); } }
