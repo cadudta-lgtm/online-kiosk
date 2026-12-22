@@ -34,6 +34,16 @@ export const CATEGORIES = [
   { name: "Car services", slug: "autoservice", d: "M5 17h14M3 13l2-5h14l2 5v4H3zM12 3v3" },
 ] as const;
 
+// Tipos de página que não são categoria de anúncio: só aparecem quando a empresa escolhe o que ela é (Store.segment).
+// Academia anuncia aulas em "Lessons & tutoring" ou "Sports"; mercado e importadora, em "Food & catering".
+const PAGE_TYPES = [
+  { name: "Martial arts & fitness classes", slug: "academy" },
+  { name: "Groceries & importers", slug: "market" },
+] as const;
+
+/** Opções de "Main category" da empresa: as categorias mais os tipos de página acima. */
+export const STORE_SEGMENTS: readonly { name: string; slug: string }[] = [...CATEGORIES, ...PAGE_TYPES];
+
 export const VIEW_ALL_ICON = "M5 12h.01M12 12h.01M19 12h.01";
 
 // Categorias em destaque na página inicial (cartões grandes).

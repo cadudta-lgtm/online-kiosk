@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "./db";
 import { auth, currentUserId, isAdmin } from "./auth";
-import { CATEGORIES, MAX_PHOTOS, MIN_PHOTOS, STORE_PALETTE } from "./categories";
+import { STORE_SEGMENTS, MAX_PHOTOS, MIN_PHOTOS, STORE_PALETTE } from "./categories";
 import { slugify } from "./format";
 import { isOwnListingPhoto } from "./storage";
 import { LEGAL } from "./legal";
@@ -30,7 +30,7 @@ const draftSchema = z.object({
   contactName: opt(80),
   name: z.string().trim().min(2, "Business name is too short.").max(60),
   description: opt(1000),
-  segment: z.string().optional().transform((v) => (v && CATEGORIES.some((c) => c.slug === v) ? v : null)),
+  segment: z.string().optional().transform((v) => (v && STORE_SEGMENTS.some((c) => c.slug === v) ? v : null)),
   city: opt(60),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Invalid colour."),
   darkText: z.string().optional().transform((v) => v === "on"),

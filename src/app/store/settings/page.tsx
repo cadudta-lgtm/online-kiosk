@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
 import { updateStore } from "@/lib/actions";
-import { CATEGORIES, STORE_PALETTE } from "@/lib/categories";
+import { STORE_SEGMENTS, STORE_PALETTE } from "@/lib/categories";
 import { ActionForm } from "@/components/ActionForm";
 import { AddListingCta } from "@/components/AddListingCta";
 
@@ -43,7 +43,7 @@ export default async function StoreSettings() {
         <label>About you / your business<textarea name="description" rows={4} defaultValue={store.description ?? ""} /></label>
         <div className="row">
           <label>Main category
-            <select name="segment" defaultValue={store.segment ?? ""}><option value="">None</option>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
+            <select name="segment" defaultValue={store.segment ?? ""}><option value="">None</option>{STORE_SEGMENTS.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
           </label>
         </div>
         <fieldset className="palette">

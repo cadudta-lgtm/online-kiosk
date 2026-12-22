@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/storeCard";
-import { CATEGORIES } from "@/lib/categories";
+import { STORE_SEGMENTS } from "@/lib/categories";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -15,7 +15,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
   const base = await siteUrl();
   const fg = store.darkText ? "#1c1b1a" : "#ffffff";
   const color = /^#[0-9a-fA-F]{6}$/.test(store.color) ? store.color : "#17130e";
-  const subtitle = [CATEGORIES.find((c) => c.slug === store.segment)?.name ?? "Local store", store.user.city].filter(Boolean).join(" · ");
+  const subtitle = [STORE_SEGMENTS.find((c) => c.slug === store.segment)?.name ?? "Local store", store.user.city].filter(Boolean).join(" · ");
   const verified = store.user.verification?.status === "APPROVED" ? "✓ Verified · " : "";
   const logo = store.logoUrl ? `<img src="${esc(base + store.logoUrl)}" alt="">` : esc(store.name.slice(0, 2).toUpperCase());
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(store.name)} on Kiosk</title>

@@ -4,10 +4,11 @@ import type { Ad, Store, VerificationStatus } from "@prisma/client";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhIcon } from "@phosphor-icons/react";
 import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
+import { Channels, Steps, Timetable, daysLabel, weekOf } from "./TypeSections";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { externalUrl, formatPrice } from "@/lib/format";
-import { CATEGORIES } from "@/lib/categories";
+import { STORE_SEGMENTS } from "@/lib/categories";
 import { Stars } from "@/components/Stars";
 import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
@@ -47,8 +48,14 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 }) {
   const tabParam = typeof sp.tab === "string" ? sp.tab : undefined;
   const sf = storefrontFor(store.segment, store.slug);
+  // Tipos "ownWords": menus e filtros só com o que a loja tem.
+  const has = (term: string) => ads.some((a) => plain(`${a.title} ${a.description}`).includes(plain(term)));
+  const menus = sf.ownWords ? sf.menus.map((mm) => ({ ...mm, items: mm.items.filter((it) => has(it.q)) })).filter((mm) => mm.items.length > 0) : sf.menus;
+  const academy = sf.theme === "academy";
+  const week = academy ? weekOf(ads) : [];
+  const heading = (sf.ownWords && store.cardTagline) || sf.headline;
   const adHref = (id: string) => (live ? `/listing/${id}` : `${base}?item=${id}#item`);
-  const price = (ad: ViewAd) => (!live && ad.priceCents === 0 ? "Ask for a quote" : formatPrice(ad.priceCents));
+  const price = (ad: ViewAd) => (academy && ad.kind === "SERVICE" ? (ad.priceCents === 0 ? "Ask about fees" : `From ${formatPrice(ad.priceCents)}`) : (!live || sf.ownWords) && ad.priceCents === 0 ? (sf.ownWords ? "Ask for the price" : "Ask for a quote") : formatPrice(ad.priceCents));
   const item = live ? undefined : ads.find((a) => a.id === sp.item);
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase().slice(0, 40) : "";
   const services = ads.filter((a) => a.kind === "SERVICE");
@@ -59,20 +66,20 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const matches = q ? find(q) : [];
   // Um cartão por submenu; a foto é de um produto que ainda não apareceu em outro cartão.
   const tiles: { label: string; q: string; count: number; img: string }[] = [];
-  for (const it of sf.tiles ? sf.menus.flatMap((mm) => mm.items) : []) {
+  for (const it of sf.tiles ? menus.flatMap((mm) => mm.items) : []) {
     const found = find(it.q).filter((a) => a.images[0]);
     const pick = found.find((a) => !tiles.some((t) => t.img === a.images[0])) ?? found[0];
     if (pick) tiles.push({ label: it.label, q: it.q, count: found.length, img: pick.images[0] });
   }
   const filterHref = (term: string) => `${base}?q=${encodeURIComponent(term)}#catalogue`;
   const list = q ? matches : tabList;
-  const activeSub = q ? sf.menus.flatMap((mm) => mm.items).find((i) => i.q === q) : undefined;
+  const activeSub = q ? menus.flatMap((mm) => mm.items).find((i) => i.q === q) : undefined;
   const popular = [...ads].sort((a, b) => b.views - a.views).slice(0, 3);
   const heroImg = popular[0]?.images[0];
   const bandImg = sf.band.img ?? (popular[1] ?? popular[0])?.images[0];
   const fg = store.darkText ? "#1c1b1a" : "#ffffff";
-  const segment = CATEGORIES.find((c) => c.slug === store.segment)?.name;
-  const firstAd = ads[0];
+  const segment = STORE_SEGMENTS.find((c) => c.slug === store.segment)?.name;
+  const firstAd = (academy && ads.find((a) => /trial/i.test(a.title))) || ads[0];
   const owner = !!live?.owner;
   const verified = live?.verification === "APPROVED";
   const chatHref = live && firstAd ? `/listing/${firstAd.id}` : "#contact";
@@ -92,7 +99,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           <nav className="sf-menu" aria-label={`${store.name} menu`}>
             <ul>
               <li><Link href={base}>Home</Link></li>
-              {sf.menus.map((mm) => (
+              {menus.map((mm) => (
                 <li key={mm.label} className="has-drop">
                   <Link href={`${base}#catalogue`}>{mm.label} <Ph.CaretDown size={12} weight="bold" /></Link>
                   <ul className="sf-drop">
@@ -102,6 +109,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
                   </ul>
                 </li>
               ))}
+              {week.length > 0 && <li><Link href={`${base}#timetable`}>Timetable</Link></li>}
               <li><a href="#about">About</a></li>
               {live && <li><a href="#reviews">Reviews</a></li>}
               <li><a href="#contact">Contact</a></li>
@@ -110,7 +118,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   );
 
   return (
-    <div className={`store sf sf-theme-${theme}`} id="top" style={(theme === "classic" ? { "--store": store.color, "--store-fg": fg } : {}) as React.CSSProperties}>
+    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}`} id="top" style={(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": store.darkText ? "#12161c" : store.color } : {}) as React.CSSProperties}>
       {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       {owner && (
         <div className="sf-owner">
@@ -124,7 +132,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       <header className="sf-nav">
         <Link href={base} className="sf-brand">
           <span className="sf-brand-logo">{logo}</span>
-          <span><b>{store.name}</b>{store.cardTagline && <small>{store.cardTagline}</small>}</span>
+          <span><b>{store.name}</b>{store.cardTagline && heading !== store.cardTagline && <small>{store.cardTagline}</small>}</span>
         </Link>
         <div className="sf-desk">{menu}</div>
         <details className="sf-burger">
@@ -137,12 +145,21 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       <section className={`sf-hero${full ? " sf-hero-full" : ""}`}>
         {full && <HeroSlides slides={slides} />}
         <div className="sf-hero-text">
-          <span className="sf-kicker">{sf.kicker}</span>
-          <h1>{sf.headline}</h1>
+          <span className="sf-kicker">{sf.kicker}{sf.ownWords && city ? ` in ${city}` : ""}</span>
+          <h1>{heading}</h1>
           <p>{store.description ? shortText(store.description, 180) : sf.sub}</p>
           <div className="sf-hero-btns">
-            <a href="#catalogue" className="sf-btn">Explore {sf.noun} <Ph.ArrowRight size={16} weight="bold" /></a>
-            <a href="#contact" className="sf-btn-line">Contact us</a>
+            {academy ? (
+              <>
+                <Link href={chatHref} className="sf-btn">{sf.cta} <Ph.ArrowRight size={16} weight="bold" /></Link>
+                <a href={week.length > 0 ? "#timetable" : "#catalogue"} className="sf-btn-line">{week.length > 0 ? "See the timetable" : "See our classes"}</a>
+              </>
+            ) : (
+              <>
+                <a href="#catalogue" className="sf-btn">Explore {sf.noun} <Ph.ArrowRight size={16} weight="bold" /></a>
+                <a href="#contact" className="sf-btn-line">Contact us</a>
+              </>
+            )}
           </div>
           {(theme === "motor" || theme === "market") && (
             <form className="sf-search" action={`${base}#catalogue`}>
@@ -194,7 +211,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </section>
       )}
 
-      {popular.length > 0 && !q && (
+      {popular.length > 0 && !q && !academy && (
         <section className="sf-popular">
           <span className="sf-kicker sf-center">Our popular {sf.noun}</span>
           <span className="sf-rule" aria-hidden="true" />
@@ -212,7 +229,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
       {sf.occasions && !q && (
         <section className="sf-occasions" aria-label="Ideas">
-          <h2>Cook something Brazilian</h2>
+          <h2>{sf.occasionsTitle ?? "Cook something Brazilian"}</h2>
           <div className="sf-occ-grid">
             {sf.occasions.map((o) => (
               <Link key={o.q} href={filterHref(o.q)} className="sf-occ">
@@ -225,6 +242,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           </div>
         </section>
       )}
+
+      {sf.channels && !q && <Channels c={sf.channels} href={chatHref} icon={Icon} />}
 
       {item && (
         <section id="item" className="sf-about sf-item">
@@ -240,10 +259,10 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
       <section id="catalogue" className="sf-catalogue">
         <div className="sf-cat-head">
-          <h2>{activeSub ? activeSub.label : q ? `“${q}”` : `All ${sf.noun}`}</h2>
+          <h2>{activeSub ? activeSub.label : q ? `“${q}”` : academy ? "Our classes" : `All ${sf.noun}`}</h2>
           <div className="sf-chips">
             <Link href={`${base}#catalogue`} className={!q ? "on" : ""}>All</Link>
-            {sf.menus.flatMap((mm) => mm.items).map((it) => (
+            {menus.flatMap((mm) => mm.items).map((it) => (
               <Link key={it.q} href={`${base}?q=${encodeURIComponent(it.q)}#catalogue`} className={q === it.q ? "on" : ""}>{it.label}</Link>
             ))}
           </div>
@@ -256,9 +275,9 @@ export function StoreView({ store, city, ads, sp, base, live }: {
             </div>
           )}
         </div>
-        {!q && (
+        {!q && (!academy || (services.length > 0 && products.length > 0)) && (
           <div className="tabs" role="tablist">
-            {services.length > 0 && <Link href={`${base}?tab=services#catalogue`} role="tab" aria-selected={tab === "services"}>Services ({services.length})</Link>}
+            {services.length > 0 && <Link href={`${base}?tab=services#catalogue`} role="tab" aria-selected={tab === "services"}>{academy ? "Classes" : "Services"} ({services.length})</Link>}
             <Link href={`${base}?tab=products#catalogue`} role="tab" aria-selected={tab === "products"}>Products ({products.length})</Link>
           </div>
         )}
@@ -267,15 +286,18 @@ export function StoreView({ store, city, ads, sp, base, live }: {
             <Link key={ad.id} href={adHref(ad.id)} className="card">
               <div className="card-img">
                 {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}
-                <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{price(ad)}</span>
+                {!(academy && ad.priceCents === 0) && <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{price(ad)}</span>}
               </div>
-              <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{ad.images.length} {ad.images.length === 1 ? "photo" : "photos"}</small></div>
+              <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{academy && ad.kind === "SERVICE" ? daysLabel(ad.description) || "Ask for times" : `${ad.images.length} ${ad.images.length === 1 ? "photo" : "photos"}`}</small></div>
             </Link>
           ))}
         </div>
         {list.length === 0 && <p className="muted">{q ? `Nothing in ${activeSub?.label ?? "this section"} right now. ${live ? `Ask ${store.name} in the chat, they may have it.` : ""}` : "Nothing here yet."}</p>}
         {owner && <AddListingCta status={live?.verification} count={ads.length} />}
       </section>
+
+      {academy && !q && (week.length > 0 || owner) && <Timetable week={week} href={adHref} owner={owner} />}
+      {sf.steps && !q && <Steps s={sf.steps} />}
 
       <section className="sf-band">
         <div>

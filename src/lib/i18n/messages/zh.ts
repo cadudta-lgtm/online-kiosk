@@ -57,6 +57,8 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "cat.vehicles": "车辆",
   "cat.viewAll": "查看全部",
   "cat.bar": "分类",
+  "cat.academy": "武术与健身课程",
+  "cat.market": "食品杂货与进口商",
   "featured.gaming.title": "游戏",
   "featured.gaming.sub": "游戏机、游戏和配件",
   "featured.home.title": "家居",

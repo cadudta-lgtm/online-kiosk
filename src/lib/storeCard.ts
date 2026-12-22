@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { db } from "./db";
 import { externalUrl } from "./format";
-import { CATEGORIES } from "./categories";
+import { STORE_SEGMENTS } from "./categories";
 
 import { isCardTheme, type CardTheme, type CardContact } from "./cardThemes";
 export { CARD_THEMES, isCardTheme, type CardTheme } from "./cardThemes";
@@ -32,7 +32,7 @@ export async function loadCard(slug: string): Promise<CardData | null> {
   const store = await db.store.findUnique({ where: { slug }, include: { user: { select: { city: true, verification: { select: { status: true } } } } } });
   if (!store) return null;
   const base = await siteUrl();
-  const segment = CATEGORIES.find((c) => c.slug === store.segment)?.name;
+  const segment = STORE_SEGMENTS.find((c) => c.slug === store.segment)?.name;
   const contacts = [
     store.cardPhone && { label: "Phone", value: store.cardPhone, href: `tel:${store.cardPhone.replace(/[^\d+]/g, "")}` },
     store.cardEmail && { label: "Email", value: store.cardEmail, href: `mailto:${store.cardEmail}` },

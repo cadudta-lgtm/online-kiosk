@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
 import { submitVerification } from "@/lib/actions";
-import { CATEGORIES } from "@/lib/categories";
+import { STORE_SEGMENTS } from "@/lib/categories";
 import { ActionForm } from "@/components/ActionForm";
 import { IdUploads } from "@/components/PhotoUpload";
 
@@ -59,7 +59,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
         <div className="row">
           <label>Date of birth<input name="birthDate" type="date" required /></label>
           <label>Main category
-            <select name="segment" defaultValue={store?.segment ?? ""}><option value="">Choose</option>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
+            <select name="segment" defaultValue={store?.segment ?? ""}><option value="">Choose</option>{STORE_SEGMENTS.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
           </label>
         </div>
         <label>Full address<input name="address" required placeholder="e.g. 12 Queen Street, Auckland Central, Auckland 1010" /></label>

@@ -87,6 +87,7 @@ export function StoreDraftForm({ draft, services = [], segments, categories, max
               </label>
             </div>
             <label>Description<textarea name={`s${n}_description`} rows={3} defaultValue={s?.description} /></label>
+            <small className="muted">Is it a class? Add a line like <b>Times: Mon, Wed 6pm-7pm; Sat 10am-11am</b> and it goes into the weekly timetable (Martial arts &amp; fitness classes pages).</small>
             <PhotoUploader name={`s${n}_photos`} min={0} max={MAX_PHOTOS} initial={s?.photos ?? []} label={`Photos (at least ${MIN_PHOTOS} if you add this item)`} hint="Use photos the business sent you and is happy to publish." />
           </fieldset>
         );

@@ -59,6 +59,8 @@ export const en = {
   "cat.vehicles": "Vehicles",
   "cat.viewAll": "View all",
   "cat.bar": "Categories",
+  "cat.academy": "Martial arts & fitness classes",
+  "cat.market": "Groceries & importers",
   "featured.gaming.title": "Gaming",
   "featured.gaming.sub": "Consoles, games and accessories",
   "featured.home.title": "Home",

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
-import { CATEGORIES } from "@/lib/categories";
+import { STORE_SEGMENTS } from "@/lib/categories";
 
 /**
  * Imagem do "cartão botão" (1200x630): aparece na prévia de links no WhatsApp/Facebook
@@ -19,7 +19,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     if (a && a.status === "APPROVED" && (a.mime === "image/png" || a.mime === "image/jpeg")) logo = `data:${a.mime};base64,${Buffer.from(a.data).toString("base64")}`;
   }
   const fg = store.darkText ? "#1c1b1a" : "#ffffff";
-  const subtitle = [CATEGORIES.find((c) => c.slug === store.segment)?.name ?? "Local store", store.user.city].filter(Boolean).join(" · ");
+  const subtitle = [STORE_SEGMENTS.find((c) => c.slug === store.segment)?.name ?? "Local store", store.user.city].filter(Boolean).join(" · ");
   const verified = store.user.verification?.status === "APPROVED";
   const download = new URL(req.url).searchParams.get("download") === "1";
 

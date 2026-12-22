@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
-import { CATEGORIES } from "@/lib/categories";
+import { STORE_SEGMENTS } from "@/lib/categories";
 import { CONSENT_METHODS, MAX_SERVICES, STATUS_LABEL, previewToken, readHistory, readServices } from "@/lib/storeDrafts";
 import { deleteDraft, recordConsent, revokeInvite, setPreview } from "@/lib/storeDraftActions";
 import { ActionForm } from "@/components/ActionForm";
@@ -74,7 +74,7 @@ export default async function AdminStoreDraft({ params, searchParams }: { params
           <StoreDraftForm
             draft={d}
             services={readServices(d.services)}
-            segments={CATEGORIES.filter((c) => c.slug !== "vehicles").map(({ slug, name }) => ({ slug, name }))}
+            segments={STORE_SEGMENTS.filter((c) => c.slug !== "vehicles").map(({ slug, name }) => ({ slug, name }))}
             categories={categories}
             maxServices={MAX_SERVICES}
             servicesCategoryId={categories.find((c) => c.name === "Services")?.id}

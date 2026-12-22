@@ -56,6 +56,8 @@ export const pt: Partial<Record<MessageKey, string>> = {
   "cat.vehicles": "Veículos",
   "cat.viewAll": "Ver tudo",
   "cat.bar": "Categorias",
+  "cat.academy": "Artes marciais e aulas",
+  "cat.market": "Mercados e importadoras",
   "featured.gaming.title": "Games",
   "featured.gaming.sub": "Consoles, jogos e acessórios",
   "featured.home.title": "Casa",
