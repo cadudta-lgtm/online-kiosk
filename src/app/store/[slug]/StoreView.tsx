@@ -196,7 +196,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
       {popular.length > 0 && !q && (
         <section className="sf-popular">
-          <span className="sf-kicker sf-center">Our popular {sf.noun}</span>
+          <span className="sf-kicker sf-center">{popular[0].views > 0 ? "Our popular" : "Featured"} {sf.noun}</span>
           <span className="sf-rule" aria-hidden="true" />
           <div className="sf-pop-grid">
             {popular.map((ad) => (
@@ -216,7 +216,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           <div className="sf-occ-grid">
             {sf.occasions.map((o) => (
               <Link key={o.q} href={filterHref(o.q)} className="sf-occ">
-                <img src={o.img} alt="" />
+                <img src={o.img} alt="" loading="lazy" />
                 <b>{o.title}</b>
                 <span>{o.text}</span>
                 <em>See what you need <Ph.ArrowRight size={14} weight="bold" /></em>
@@ -266,7 +266,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           {list.map((ad) => (
             <Link key={ad.id} href={adHref(ad.id)} className="card">
               <div className="card-img">
-                {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}
+                {ad.images[0] ? <img src={ad.images[0]} alt="" loading="lazy" /> : <span>No photo</span>}
                 <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{price(ad)}</span>
               </div>
               <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{ad.images.length} {ad.images.length === 1 ? "photo" : "photos"}</small></div>
@@ -314,6 +314,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           {city && <small className="muted"><Ph.MapPin size={14} /> {city}</small>}
         </div>
       </section>
+
+      {!owner && <Link href={chatHref} className="sf-btn sf-sticky-cta"><Ph.ChatsCircle size={18} weight="fill" /> {sf.cta}</Link>}
 
       {live && (
         <div className="box" style={{ marginTop: 32 }}>
