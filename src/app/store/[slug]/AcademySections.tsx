@@ -42,7 +42,7 @@ export const Cut = ({ children }: { children: string }) => <span className="ac-c
 /** Capa: a arte marcial em branco, o resto da frase na cor da academia, a foto saindo do preto e a palavra gigante na vertical. */
 export function AcademyHero({ word, kicker, title, text, photo, children }: { word: string; kicker: string; title: string; text: string; photo?: string; children: React.ReactNode }) {
   // "Jiu-jitsu for all" não repete a palavra: fica "JIU-JITSU" e depois "FOR ALL".
-  const rest = title.toLowerCase().startsWith(word.toLowerCase()) ? title.slice(word.length).trim() : title;
+  const rest = title.toLowerCase().startsWith(word.toLowerCase()) ? title.slice(word.length).replace(/^[\s:,.!–—-]+/, "") : title;
   return (
     <section className="ac-hero" style={{ "--n": word.length } as React.CSSProperties}>
       {photo && <img src={photo} alt="" fetchPriority="high" />}
