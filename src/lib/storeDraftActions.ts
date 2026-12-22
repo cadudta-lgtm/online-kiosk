@@ -55,23 +55,26 @@ export async function saveStoreDraft(id: string | null, _: FormState, form: Form
   const photos = (v?: string) => [...new Set((v ?? "").split("\n").map((s) => s.trim()).filter(okPhoto))];
 
   const logoUrl = photos(raw.logo)[0] ?? null;
+  // Item que já estava no rascunho com as mesmas fotos (ex.: catálogo montado pela equipe) pode ser salvo com menos fotos.
+  const samePhotos = (list: string[]) => list.length > 0 && readServices(existing?.services).some((s) => s.photos.join() === list.join());
   const services: DraftService[] = [];
   for (let i = 1; i <= MAX_SERVICES; i++) {
     const title = (raw[`s${i}_title`] ?? "").trim();
     if (!title) continue;
-    const s = {
+    const s: DraftService = {
+      kind: raw[`s${i}_kind`] === "PRODUCT" ? "PRODUCT" : "SERVICE",
       title,
       description: (raw[`s${i}_description`] ?? "").trim(),
       price: (raw[`s${i}_price`] ?? "").replace(/[\s,$]/g, ""),
       categoryId: raw[`s${i}_category`] ?? "",
       photos: photos(raw[`s${i}_photos`]).slice(0, MAX_PHOTOS),
     };
-    if (title.length < 5 || title.length > 120) return { error: `Service ${i}: the title needs 5 to 120 characters.` };
-    if (s.description.length < 30) return { error: `Service ${i}: the description needs at least 30 characters.` };
-    if (!/^\d+(\.\d{1,2})?$/.test(s.price)) return { error: `Service ${i}: invalid price (e.g. 80.00, or 0 for "ask for a quote").` };
-    if (s.photos.length < MIN_PHOTOS) return { error: `Service ${i}: add at least ${MIN_PHOTOS} photos (it has ${s.photos.length}).` };
+    if (title.length < 5 || title.length > 120) return { error: `Item ${i}: the title needs 5 to 120 characters.` };
+    if (s.description.length < 30) return { error: `Item ${i}: the description needs at least 30 characters.` };
+    if (!/^\d+(\.\d{1,2})?$/.test(s.price)) return { error: `Item ${i}: invalid price (e.g. 80.00, or 0 for "ask for a quote").` };
+    if (s.photos.length < MIN_PHOTOS && !samePhotos(s.photos)) return { error: `Item ${i}: add at least ${MIN_PHOTOS} photos (it has ${s.photos.length}).` };
     const cat = await db.category.findUnique({ where: { id: s.categoryId }, select: { slug: true } });
-    if (!cat || cat.slug === "vehicles") return { error: `Service ${i}: choose a category.` };
+    if (!cat || cat.slug === "vehicles") return { error: `Item ${i}: choose a category.` };
     services.push(s);
   }
 
@@ -211,9 +214,9 @@ export async function acceptStore(token: string, _: FormState, form: FormData): 
     for (const sv of services) {
       await tx.ad.create({
         data: {
-          kind: "SERVICE", title: sv.title, description: sv.description, priceCents: Math.round(Number(sv.price) * 100), condition: "NEW",
+          kind: sv.kind ?? "SERVICE", title: sv.title, description: sv.description, priceCents: Math.round(Number(sv.price) * 100), condition: "NEW",
           city: d.city ?? "New Zealand", categoryId: sv.categoryId, images: sv.photos, sellerId: userId, fromDraftId: d.id,
-          // Serviços só aparecem quando o dono passar pela verificação de vendedor.
+          // Anúncios só aparecem quando o dono passar pela verificação de vendedor.
           status: verified ? "ACTIVE" : "PAUSED",
         },
       });
@@ -225,7 +228,7 @@ export async function acceptStore(token: string, _: FormState, form: FormData): 
         // A loja agora está na Store do dono: o rascunho perde a cópia do conteúdo. O hash fica, para o link dizer "já foi usado".
         ...WIPE, tokenHash: d.tokenHash, expiresAt: d.expiresAt,
         claimedById: userId, claimedAt: new Date(), storeId: store.id, ownerAgreedTerms: true,
-        history: addHistory(d.history, email, `Owner accepted the store and the Terms (signed in with Google, email verified)${verified ? "" : "; services wait for seller verification"}`),
+        history: addHistory(d.history, email, `Owner accepted the store and the Terms (signed in with Google, email verified)${verified ? "" : "; listings wait for seller verification"}`),
       },
     });
     return store;

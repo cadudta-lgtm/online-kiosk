@@ -12,16 +12,19 @@ export type Storefront = {
   cta: string;           // botão principal do topo
   features: Feature[];   // 4 destaques com ícone Phosphor
   menus: MenuItem[];     // 2 menus com submenus
-  band: { kicker: string; title: string; button: string; badge: string };
+  band: { kicker: string; title: string; button: string; badge: string; img?: string }; // img: foto fixa da faixa (senão, a de um anúncio)
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
   heroSlides?: { img: string; label?: string; href?: string }[]; // fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
-/** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho). */
-export type Theme = "classic" | "luxe" | "salon" | "motor";
+/** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
+ *  market = mercearia e importadora (claro, verde e amarelo), escolhido por loja em STORE_OVERRIDES. */
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
+
+const unsplash = (id: string, w = 1800) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&fit=crop&auto=format`;
 
 const DEFAULT: Storefront = {
   kicker: "Local business · Verified on Kiosk",
@@ -625,6 +628,31 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     heroSlides: [{ img: "https://raw.githubusercontent.com/cadudta-lgtm/online-kiosk/kiosk-site/public/demo/cookielab/banner-nutella.jpg", label: "Nutella gourmet cookie", href: "/listing/demo_ad_cookielab_1" }],
     band: { kicker: "Freshly baked · Made with love", title: "Big cookies,\ngenerous fillings", button: "Order a box", badge: "120g\ncookies" },
   },
+  // Brazil Express é uma empresa real (brasil.co.nz): fatos (desde 2009, prazos, atacado) conferidos no site dela em 22/dez/2026.
+  // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen).
+  "brazil-express": {
+    theme: "market",
+    kicker: "Brazilian groceries · Importing since 2009",
+    headline: "The taste of Brazil, delivered across New Zealand",
+    noun: "products",
+    cta: "Ask about an order",
+    features: [
+      { icon: "Package", label: "Importing from Brazil since 2009" },
+      { icon: "Truck", label: "North Island in 2–3 working days" },
+      { icon: "MapTrifold", label: "South Island in 3–5 working days" },
+      { icon: "Storefront", label: "Retail and wholesale" },
+    ],
+    menus: [
+      { label: "Pantry", items: [s("Beans & grains", "beans"), s("Flours & mixes", "flour"), s("Spices & sauces", "seasoning"), s("Snacks & sweets", "snack"), s("Drinks", "drink")] },
+      { label: "Home & BBQ", items: [s("Churrasco", "churrasco"), s("Hair care", "hair"), s("Outdoor", "outdoor")] },
+    ],
+    heroSlides: [
+      { img: unsplash("1784217066854-f2d84aa49532"), label: "Pão de queijo" },
+      { img: unsplash("1647545401750-6dd5539879ac"), label: "Feijão preto" },
+      { img: unsplash("1558030154-d3605e91d892"), label: "Churrasco" },
+    ],
+    band: { kicker: "Cafés, restaurants and shops", title: "Stock up on\nBrazilian favourites", button: "Ask about wholesale", badge: "Wholesale\navailable", img: unsplash("1559141680-d0bd7bc5af84", 1200) },
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -632,7 +660,7 @@ export function storefrontFor(segment: string | null | undefined, slug?: string)
     ...DEFAULT,
     ...(segment ? STOREFRONTS[segment] : {}),
     ...(slug ? STORE_OVERRIDES[slug] : {}),
-    theme: (segment && THEME_BY_SEGMENT[segment]) || "classic",
+    theme: (slug && STORE_OVERRIDES[slug]?.theme) || (segment && THEME_BY_SEGMENT[segment]) || "classic",
   };
 }
 
@@ -641,4 +669,5 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   luxe: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap",
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
+  market: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap",
 };

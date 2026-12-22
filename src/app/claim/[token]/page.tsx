@@ -91,7 +91,7 @@ export default async function ClaimStore({ params }: { params: Promise<{ token: 
             <p><strong>What happens next</strong></p>
             <ul>
               <li>Your store page goes live on Kiosk, in your account.</li>
-              <li>Your services stay hidden until you complete the quick <Link href="/seller-policy">seller verification</Link> (photo ID). It keeps scammers off Kiosk.</li>
+              <li>Your listings stay hidden until you complete the quick <Link href="/seller-policy">seller verification</Link> (photo ID). It keeps scammers off Kiosk.</li>
               <li>Buyers talk to you in the Kiosk chat. Kiosk doesn&rsquo;t take payments or commissions.</li>
             </ul>
             <label className="inline"><input type="checkbox" name="agree" required /> <span>I own or am authorised to represent {d.name}, I&rsquo;m happy for this content to be published, and I accept the <Link href="/terms" target="_blank">Terms of use</Link> and <Link href="/privacy" target="_blank">Privacy policy</Link>.</span></label>

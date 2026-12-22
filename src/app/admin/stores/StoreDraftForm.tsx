@@ -68,27 +68,30 @@ export function StoreDraftForm({ draft, services = [], segments, categories, max
         <label>Card tagline<input name="cardTagline" defaultValue={draft?.cardTagline ?? ""} maxLength={80} /></label>
       </div>
 
-      <h2>Services (optional)</h2>
-      <p className="muted small">Each service becomes a listing when the owner accepts. It stays hidden until they pass seller verification. Leave the title empty to skip a slot. Each needs at least {MIN_PHOTOS} photos.</p>
+      <h2>Products and services (optional)</h2>
+      <p className="muted small">Each item becomes a listing when the owner accepts. It stays hidden until they pass seller verification. Leave the title empty to skip a slot. Each needs at least {MIN_PHOTOS} photos.</p>
       {Array.from({ length: maxServices }, (_, i) => {
         const s = services[i];
         const n = i + 1;
         const slot = (
           <fieldset className="box stack draft-service">
-            <legend>Service {n}</legend>
+            <legend>Item {n}</legend>
             <div className="row">
+              <label>Type
+                <select name={`s${n}_kind`} defaultValue={s?.kind ?? "SERVICE"}><option value="SERVICE">Service</option><option value="PRODUCT">Product</option></select>
+              </label>
               <label>Title<input name={`s${n}_title`} defaultValue={s?.title} maxLength={120} placeholder="e.g. Full house clean (3 bedrooms)" /></label>
-              <label>Price from (NZ$)<input name={`s${n}_price`} defaultValue={s?.price} inputMode="decimal" placeholder="0 = ask for a quote" /></label>
+              <label>Price (NZ$)<input name={`s${n}_price`} defaultValue={s?.price} inputMode="decimal" placeholder="0 = ask for a quote" /></label>
               <label>Category
                 <select name={`s${n}_category`} defaultValue={s?.categoryId ?? servicesCategoryId}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
               </label>
             </div>
             <label>Description<textarea name={`s${n}_description`} rows={3} defaultValue={s?.description} /></label>
-            <PhotoUploader name={`s${n}_photos`} min={0} max={MAX_PHOTOS} initial={s?.photos ?? []} label={`Photos (at least ${MIN_PHOTOS} if you add this service)`} hint="Use photos the business sent you and is happy to publish." />
+            <PhotoUploader name={`s${n}_photos`} min={0} max={MAX_PHOTOS} initial={s?.photos ?? []} label={`Photos (at least ${MIN_PHOTOS} if you add this item)`} hint="Use photos the business sent you and is happy to publish." />
           </fieldset>
         );
         // Mostra os serviços preenchidos e um vazio; os outros ficam recolhidos.
-        return i <= services.length ? <div key={n}>{slot}</div> : <details key={n} className="draft-more"><summary>+ Add service {n}</summary>{slot}</details>;
+        return i <= services.length ? <div key={n}>{slot}</div> : <details key={n} className="draft-more"><summary>+ Add item {n}</summary>{slot}</details>;
       })}
     </ActionForm>
   );

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Ad, Store, VerificationStatus } from "@prisma/client";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhIcon } from "@phosphor-icons/react";
-import { storefrontFor } from "@/lib/storefronts";
+import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { externalUrl, formatPrice } from "@/lib/format";
@@ -57,7 +57,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const activeSub = q ? sf.menus.flatMap((mm) => mm.items).find((i) => i.q === q) : undefined;
   const popular = [...ads].sort((a, b) => b.views - a.views).slice(0, 3);
   const heroImg = popular[0]?.images[0];
-  const bandImg = (popular[1] ?? popular[0])?.images[0];
+  const bandImg = sf.band.img ?? (popular[1] ?? popular[0])?.images[0];
   const fg = store.darkText ? "#1c1b1a" : "#ffffff";
   const segment = CATEGORIES.find((c) => c.slug === store.segment)?.name;
   const firstAd = ads[0];
@@ -68,15 +68,12 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const theme = sf.theme;
   // Banner carrossel: fotos fixas da loja (se houver) e depois as fotos dos anúncios mais vistos.
   const slides: Slide[] = [];
-  for (const s of [...(sf.heroSlides ?? []), ...popular.concat(ads).filter((a) => a.images[0]).map((a) => ({ img: a.images[0], label: a.title, href: adHref(a.id) }))]) {
+  // No tema "market" as fotos dos anúncios são embalagens em fundo branco: o banner usa só as fotos da loja, se houver.
+  const adSlides = theme === "market" && sf.heroSlides?.length ? [] : popular.concat(ads).filter((a) => a.images[0]).map((a) => ({ img: a.images[0], label: a.title, href: adHref(a.id) }));
+  for (const s of [...(sf.heroSlides ?? []), ...adSlides]) {
     if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
   }
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
-  const THEME_FONTS: Record<string, string> = {
-    luxe: "family=Playfair+Display:wght@600;700",
-    salon: "family=Cormorant+Garamond:wght@500;600",
-    motor: "family=Montserrat:wght@700;800",
-  };
   const logo = store.logoUrl ? <img src={store.logoUrl} alt="" /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
   const menu = (
@@ -102,7 +99,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
   return (
     <div className={`store sf sf-theme-${theme}`} id="top" style={(theme === "classic" ? { "--store": store.color, "--store-fg": fg } : {}) as React.CSSProperties}>
-      {THEME_FONTS[theme] && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${THEME_FONTS[theme]}&display=swap`} precedence="default" />}
+      {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       {owner && (
         <div className="sf-owner">
           <span>This is your store page.</span>
@@ -221,7 +218,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
                 {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}
                 <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{price(ad)}</span>
               </div>
-              <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{ad.images.length} photos</small></div>
+              <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{ad.images.length} {ad.images.length === 1 ? "photo" : "photos"}</small></div>
             </Link>
           ))}
         </div>
