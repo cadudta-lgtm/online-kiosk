@@ -470,12 +470,6 @@ body:has(.sf-theme-academy, .sf-pt-academy) :is(.btn-sell, .footer .btn-accent) 
 
 @media (max-width: 980px) {
   .ac-numbers { grid-template-columns: minmax(0, 1fr); }
-  .ac-hero { min-height: 84svh; align-items: flex-end; padding-top: 27svh; padding-bottom: 34px; }
-  .ac-hero > div { max-width: 640px; }
-  .ac-hero > img { inset: 0 0 auto; width: 100%; height: 56svh; mask-image: linear-gradient(180deg, transparent, #000 12%, #000 34%, rgba(0,0,0,.28) 66%, transparent); mask-composite: add; }
-  .ac-side { --h: 40svh; top: 2svh; right: 8px; transform: rotate(180deg); color: rgba(255,255,255,.2); }
-  .ac-hero h1 { font-size: clamp(36px, 10.4vw, 68px); }
-  .ac-hero h1 > .ac-cut { font-size: clamp(68px, 20.5vw, 150px); }
   .ac-mosaic { grid-template-columns: minmax(0, 1fr); }
   .ac-class { min-height: 210px; }
   .ac-class:nth-child(n) .ac-photo { order: 0; }
@@ -488,6 +482,22 @@ body:has(.sf-theme-academy, .sf-pt-academy) :is(.btn-sell, .footer .btn-accent) 
   .sf-theme-academy .sf-week, .sf-theme-academy .sf-steps, .sf-theme-academy .sf-about { padding: 60px var(--pad); }
   .sf-theme-academy .sf-band > div:first-child { padding: 48px var(--pad); }
   .sf-theme-academy .sf-band-media > :is(img, .sf-plate-logo) { min-height: 300px; max-height: 380px; }
+}
+@media (max-width: 980px) and (orientation: portrait) {
+  .ac-hero { min-height: 84svh; align-items: flex-end; padding-top: min(27svh, 40vw); padding-bottom: 34px; }
+  .ac-hero > div { max-width: 640px; }
+  .ac-hero > img { inset: 0 0 auto; width: 100%; height: 56svh; mask-image: linear-gradient(180deg, transparent, #000 12%, #000 34%, rgba(0,0,0,.28) 66%, transparent); mask-composite: add; }
+  .ac-side { --h: 40svh; top: 2svh; right: 8px; transform: rotate(180deg); color: rgba(255,255,255,.2); }
+  .ac-hero h1 { font-size: clamp(36px, 10.4vw, 68px); }
+  .ac-hero h1 > .ac-cut { font-size: clamp(68px, 20.5vw, 150px); }
+}
+@media (max-height: 520px) and (orientation: landscape) { /* celular deitado: a capa inteira cabe na tela */
+  .ac-hero { min-height: 0; padding-top: 22px; padding-bottom: 22px; }
+  .ac-hero h1 { font-size: 34px; margin: 4px 0 8px; }
+  .ac-hero h1 > .ac-cut { font-size: 74px; }
+  .ac-hero p { font-size: 15px; line-height: 1.4; margin-bottom: 14px; }
+  .ac-hero .sf-hero-btns { margin-bottom: 0; }
+  .sf-theme-academy .sf-nav { padding-top: 6px; padding-bottom: 6px; }
 }
 @media (max-width: 560px) {
   .ac-text { display: none; }
@@ -681,3 +691,10 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 .sf-own.sf-theme-market .sf-band { background: var(--sf-tint); }
 .sf-own.sf-theme-market .sf-band-media > img { opacity: 1; }
 .sf-own.sf-theme-market .sf-channels a { border-radius: 34px; }
+/* tablet: o nome da loja aparece inteiro e os destaques ficam lado a lado */
+@media (min-width: 641px) and (max-width: 980px) {
+  .sf-own .sf-brand b { max-width: none; font-size: 20px; }
+  .sf-own .sf-pop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .sf-own .sf-features { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (pointer: coarse) { .sf-own .sf-chips a { padding-block: 11px; } }
