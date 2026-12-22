@@ -200,7 +200,7 @@ body:has(.sf-theme-salon, .sf-pt-salon) .footer a:not(.btn-accent), body:has(.sf
 /* Banner carrossel do topo (lojas com tema) */
 .sf-hero-full { overflow: hidden; }
 .sf-slides { position: absolute; inset: 0; z-index: -2; }
-.sf-slide { position: absolute; inset: 0; background-size: cover; background-position: center 45%; opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 6.5s ease-out; }
+.sf-slide { position: absolute; inset: 0; background-size: cover; background-position: var(--pos, center 45%); opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 6.5s ease-out; }
 .sf-slide.on { opacity: 1; transform: scale(1); }
 .sf-slide-ctl { position: absolute; right: 22px; bottom: 20px; z-index: 2; display: flex; align-items: center; gap: 10px; background: rgba(10,10,12,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 6px 8px 6px 16px; color: #fff; }
 .sf-slide-ctl > button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
@@ -293,7 +293,7 @@ body:has(.sf-theme-market, .sf-pt-market) { --mk-head: "Outfit", sans-serif; --m
 @media (max-width: 980px) { .sf-theme-market .sf-item { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .sf-theme-market .sf-hero-full { background: #0A3B27; }
-  .sf-theme-market .sf-hero-full .sf-slide { background-position: center 78%; }
+  .sf-theme-market .sf-hero-full .sf-slide { background-position: var(--pos, center 78%); }
 }
 
 /* Vitrine por categoria, ideias de receita e marcas (usadas no estilo market) */
@@ -343,7 +343,7 @@ body:has(.sf-theme-market, .sf-pt-market) { --mk-head: "Outfit", sans-serif; --m
 .sf-theme-market .sf-nav { margin-bottom: -38px; background: rgba(255,255,255,.78); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border-color: rgba(255,255,255,.9); border-radius: 999px; padding-left: 22px; }
 .sf-theme-market :is(.sf-cta, .sf-chips a.on, .sf-chips a:hover, .sf-pop-go, .sf-band .sf-btn, .sf-reach .sf-btn) { background: rgba(11,93,59,.86); }
 .sf-theme-market .sf-hero-full { border-radius: 40px; }
-.sf-theme-market .sf-hero-full::before { background: linear-gradient(90deg, rgba(5,46,30,.8) 0%, rgba(5,46,30,.58) 40%, rgba(5,46,30,0) 82%); }
+.sf-theme-market .sf-hero-full::before { background: linear-gradient(90deg, rgba(5,46,30,.84) 0%, rgba(5,46,30,.7) 44%, rgba(5,46,30,0) 84%); }
 .sf-theme-market .sf-hero-full .sf-btn { background: rgba(255,198,41,.92); }
 .sf-theme-market .sf-search { border-radius: 999px; background: rgba(255,255,255,.9); }
 .sf-theme-market .sf-search .sf-btn { border-radius: 999px; font: inherit; font-weight: 600; }
@@ -368,6 +368,15 @@ body:has(.sf-theme-market, .sf-pt-market) { --mk-head: "Outfit", sans-serif; --m
 .sf-theme-market .sf-features b { font-weight: 500; font-size: 17px; line-height: 1.3; max-width: 19ch; text-wrap: balance; }
 .sf-theme-market :is(.sf-features b, .sf-tile :is(b, small), .sf-cat-head h2, .sf-brands) { text-shadow: 0 0 10px #fff, 0 0 4px rgba(255,255,255,.9); } /* leitura firme sobre a paisagem */
 .sf-theme-market .sf-feat-icon { width: 72px; height: 72px; background: rgba(255,255,255,.72); color: #0B5D3B; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 14px 30px -16px rgba(10,59,39,.45); }
+
+/* marcas que a loja importa: logos em pílulas brancas */
+.sf-brandwall h2 { margin: 0 0 22px; text-align: center; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.15; text-wrap: balance; }
+.sf-brandwall ul { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.sf-brandwall li > * { display: flex; align-items: center; justify-content: center; height: 96px; padding: 14px; background: #fff; border-radius: 28px; box-shadow: 0 18px 36px -26px rgba(10,59,39,.42); transition: transform .4s ease, box-shadow .4s ease; }
+.sf-brandwall a:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -22px rgba(10,59,39,.5); }
+.sf-brandwall img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+@media (max-width: 1250px) { .sf-brandwall ul { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .sf-brandwall ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .sf-brandwall li > * { height: 70px; padding: 9px; border-radius: 20px; } }
 
 /* categorias: a embalagem repousa numa forma orgânica branca, sem caixa */
 .sf-theme-market .sf-tile { background: none; border: 0; padding: 0; }

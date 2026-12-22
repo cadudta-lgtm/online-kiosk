@@ -15,10 +15,11 @@ export type Storefront = {
   band: { kicker: string; title: string; button: string; badge: string; img?: string }; // img: foto fixa da faixa (senão, a de um anúncio)
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
   tiles?: boolean;       // vitrine "Shop by category": um cartão com foto por submenu que tem produto
+  brandWall?: { title: string; logos: { name: string; img: string }[] }; // logos das marcas em destaque; as que têm produto filtram o catálogo
   brands?: string[];     // marcas que filtram o catálogo
   occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
   scenery?: { features?: string; tiles?: string; catalogue?: string }; // paisagens claras ao fundo das seções
-  heroSlides?: { img: string; label?: string; href?: string }[]; // fotos extras do banner carrossel (antes das fotos dos anúncios)
+  heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
@@ -29,6 +30,9 @@ const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon",
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
 
 const unsplash = (id: string, w = 1800) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&fit=crop&auto=format`;
+
+/** Imagem no site do cliente (Wix), no tamanho de um logo. */
+const wix = (id: string, crop?: string) => `https://static.wixstatic.com/media/${id}/v1/${crop ? `crop/${crop}/` : ""}fit/w_360,h_220,q_90/logo.${id.split(".").pop()}`;
 
 const DEFAULT: Storefront = {
   kicker: "Local business · Verified on Kiosk",
@@ -633,7 +637,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     band: { kicker: "Freshly baked · Made with love", title: "Big cookies,\ngenerous fillings", button: "Order a box", badge: "120g\ncookies" },
   },
   // Brazil Express é uma empresa real (brasil.co.nz): fatos (desde 2009, prazos, atacado) conferidos no site dela em 22/dez/2026.
-  // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen, Junior Bazzo, Snappr, Chantal Lim).
+  // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen, Junior Bazzo, Snappr, Chantal Lim, Farhad Ibrahimzade, Lee Milo, David Foodphototasty).
   // Paisagens de fundo: Unsplash (Fernando de Noronha: Rodolfo Barretto e Ze Paulo; Lençóis Maranhenses: Léo Castro).
   "brazil-express": {
     theme: "market",
@@ -652,12 +656,40 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { label: "Home & BBQ", items: [s("Churrasco", "churrasco"), s("Hair care", "hair cream"), s("Outdoor", "outdoor")] },
     ],
     heroSlides: [
-      { img: unsplash("1784217066854-f2d84aa49532"), label: "Pão de queijo" },
-      { img: unsplash("1647545401750-6dd5539879ac"), label: "Feijão preto" },
-      { img: unsplash("1558030154-d3605e91d892"), label: "Churrasco" },
+      // Os três temas do carrossel do site deles, com fotos em alta resolução
+      { img: unsplash("1626203047621-5d7a84c9812b", 2400), label: "Grape juice", q: "grape juice", pos: "center 44%" },
+      { img: unsplash("1762304887659-7d4127c1e2e6", 2400), label: "Panettone", q: "panettone", pos: "center 42%" },
+      { img: unsplash("1581636625402-29b2a704ef13", 2002), label: "Cold drinks", q: "drink", pos: "center 24%" },
+      { img: unsplash("1784217066854-f2d84aa49532"), label: "Pão de queijo", q: "pão de queijo" },
+      { img: unsplash("1558030154-d3605e91d892"), label: "Churrasco", q: "churrasco" },
     ],
     band: { kicker: "Cafés, restaurants and shops", title: "Stock up on\nBrazilian favourites", button: "Ask about wholesale", badge: "Wholesale\navailable", img: unsplash("1709229851054-a09c8f7bd7e3", 1200) },
     tiles: true,
+    brandWall: {
+      title: "Imported brands since 2009", // as marcas da página inicial deles
+      logos: [
+        { name: "Bauducco", img: wix("d6f6f9_9b8d21bc2e234c1ea3a01d902dd94d79~mv2.png") },
+        { name: "Guaraná Antarctica", img: wix("d6f6f9_70cca2bcd959457fa4ba4365a595610b~mv2.jpg") },
+        { name: "Casa Madeira", img: wix("d6f6f9_ee356b48fc5e41d191f2c91636d834f3~mv2.jpg") },
+        { name: "Amafil", img: wix("d6f6f9_8f0f964506a0416694bb3a5ab9738fc3~mv2.png") },
+        { name: "Yoki", img: wix("844a04_007e6627a22146b7a5530bd7cc9b6a2b~mv2.jpg", "x_36,y_0,w_1679,h_870") },
+        { name: "Maguary", img: wix("d6f6f9_7c7b596c714845bf8cc813bb0090afc6~mv2.png") },
+        { name: "Cepêra", img: wix("844a04_1a12ed3c6cd640bdacc713db7370fbf1~mv2.png") },
+        { name: "Pampero", img: wix("d6f6f9_4e7eea67a88e42e990397bcb3c14df91~mv2.jpg", "x_0,y_0,w_241,h_70") },
+        { name: "Skala", img: wix("d6f6f9_bb73645dce674bffbb50ff3817786fca~mv2.jpg") },
+        { name: "Mor", img: wix("844a04_e991626e73cd42ac9483089da29b1ebb~mv2.png") },
+        { name: "Nestlé", img: wix("d6f6f9_554b6da9e58d4d1ba7d29244c3212bf2~mv2.jpg") },
+        { name: "Lacta", img: wix("844a04_9fe9e8f0bfd64345bc0538c8800ceb7b~mv2.jpg") },
+        { name: "Melitta", img: wix("d6f6f9_a5de9b8421f34df09fa9a879afff1b3b~mv2.png") },
+        { name: "Pilão", img: wix("844a04_72ce997779094254a40fa6a189a209f1~mv2.png") },
+        { name: "Predilecta", img: wix("844a04_8168713fbe9c4a41840a6c152c98bbb8~mv2.png", "x_0,y_0,w_237,h_119") },
+        { name: "Da Terrinha", img: wix("d6f6f9_9b62b492370047a193181d10e099af0d~mv2.webp") },
+        { name: "Oderich", img: wix("844a04_3243b89dc96d4d5b87ecd19642627fd9~mv2.png") },
+        { name: "Barão", img: wix("844a04_70eab8a95d82496196af8a59e6007d4d~mv2.png") },
+        { name: "Natupalm", img: wix("d6f6f9_422617ba6fe24f4488bc7ebf0212fe6f~mv2.jpg") },
+        { name: "Aroma D'Minas", img: wix("d6f6f9_146e1892b8e44ea998dcd2bbb07419ab~mv2.jpg") },
+      ],
+    },
     scenery: {
       features: unsplash("1583078576664-667ef9c59be4", 1600),
       tiles: unsplash("1672271688662-3a03bbb75ec9", 1600),
