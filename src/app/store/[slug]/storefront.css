@@ -294,3 +294,29 @@ body:has(.sf-theme-market, .sf-pt-market) { --pg: #FBFCF7; --pg-ink: #14213D; --
 @media (max-width: 640px) {
   .sf-theme-market .sf-hero-full { background: #0A3B27; }
 }
+
+/* Vitrine por categoria, ideias de receita e marcas (usadas no estilo market) */
+.sf-tiles h2, .sf-occasions h2 { margin: 14px 0 16px; }
+.sf-tile-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.sf-tile { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: #14213D; background: #fff; border: 1px solid var(--sf-tint2); border-radius: 18px; padding: 16px 10px 14px; transition: border-color .15s, transform .15s; }
+.sf-tile:hover { border-color: var(--store); transform: translateY(-3px); }
+.sf-tile img { width: 100%; height: 104px; object-fit: contain; margin-bottom: 12px; }
+.sf-tile b { font-size: 14.5px; line-height: 1.2; }
+.sf-tile small { color: #6b7280; }
+.sf-occ-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.sf-occ { overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 0 22px 22px; border-radius: 22px; background: #0A3B27; color: #fff; text-decoration: none; }
+.sf-occ img { width: calc(100% + 44px); max-width: none; margin: 0 -22px 14px; aspect-ratio: 3 / 2; object-fit: cover; }
+.sf-occ:hover { color: #fff; }
+.sf-occ b { font-family: "Bricolage Grotesque", var(--display, inherit); font-size: 25px; line-height: 1.1; }
+.sf-occ span { color: rgba(255,255,255,.88); }
+.sf-occ em { font-style: normal; font-weight: 700; color: var(--sun, #fff); display: inline-flex; align-items: center; gap: 6px; }
+.sf-occ:hover em { text-decoration: underline; }
+.sf-brands { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 14px; }
+.sf-brands span { color: #6b7280; }
+.sf-brands a { color: var(--store); font-weight: 700; text-decoration: none; padding: 4px 0; }
+.sf-brands a:hover, .sf-brands a.on { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 900px) { .sf-occ-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .sf-tile-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 38%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .sf-tile { scroll-snap-align: start; }
+}

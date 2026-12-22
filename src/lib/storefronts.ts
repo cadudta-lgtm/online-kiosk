@@ -14,6 +14,9 @@ export type Storefront = {
   menus: MenuItem[];     // 2 menus com submenus
   band: { kicker: string; title: string; button: string; badge: string; img?: string }; // img: foto fixa da faixa (senão, a de um anúncio)
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
+  tiles?: boolean;       // vitrine "Shop by category": um cartão com foto por submenu que tem produto
+  brands?: string[];     // marcas que filtram o catálogo
+  occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
   heroSlides?: { img: string; label?: string; href?: string }[]; // fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
@@ -629,7 +632,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     band: { kicker: "Freshly baked · Made with love", title: "Big cookies,\ngenerous fillings", button: "Order a box", badge: "120g\ncookies" },
   },
   // Brazil Express é uma empresa real (brasil.co.nz): fatos (desde 2009, prazos, atacado) conferidos no site dela em 22/dez/2026.
-  // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen).
+  // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen, Junior Bazzo, Snappr, Chantal Lim).
   "brazil-express": {
     theme: "market",
     kicker: "Brazilian groceries · Importing since 2009",
@@ -644,14 +647,21 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     ],
     menus: [
       { label: "Pantry", items: [s("Beans & grains", "beans"), s("Flours & mixes", "flour"), s("Spices & sauces", "seasoning"), s("Snacks & sweets", "snack"), s("Drinks", "drink")] },
-      { label: "Home & BBQ", items: [s("Churrasco", "churrasco"), s("Hair care", "hair"), s("Outdoor", "outdoor")] },
+      { label: "Home & BBQ", items: [s("Churrasco", "churrasco"), s("Hair care", "hair cream"), s("Outdoor", "outdoor")] },
     ],
     heroSlides: [
       { img: unsplash("1784217066854-f2d84aa49532"), label: "Pão de queijo" },
       { img: unsplash("1647545401750-6dd5539879ac"), label: "Feijão preto" },
       { img: unsplash("1558030154-d3605e91d892"), label: "Churrasco" },
     ],
-    band: { kicker: "Cafés, restaurants and shops", title: "Stock up on\nBrazilian favourites", button: "Ask about wholesale", badge: "Wholesale\navailable", img: unsplash("1559141680-d0bd7bc5af84", 1200) },
+    band: { kicker: "Cafés, restaurants and shops", title: "Stock up on\nBrazilian favourites", button: "Ask about wholesale", badge: "Wholesale\navailable", img: unsplash("1709229851054-a09c8f7bd7e3", 1200) },
+    tiles: true,
+    brands: ["Amafil", "Bauducco", "Casa Madeira", "Cepêra", "Maguary", "Mor", "Pampero", "Skala", "Yoki"],
+    occasions: [
+      { title: "Pão de queijo morning", text: "Warm cheese bread and coffee, from a mix or from scratch.", q: "pão de queijo", img: unsplash("1559141680-d0bd7bc5af84", 900) },
+      { title: "Feijoada at home", text: "Black beans, farofa and a little heat on the side.", q: "feijoada", img: unsplash("1734771771447-d943e2b5f4d5", 900) },
+      { title: "Sunday churrasco", text: "Good charcoal and cassava flour for the farofa.", q: "churrasco", img: unsplash("1586058584825-c1e87ed735b4", 900) },
+    ],
   },
 };
 
