@@ -221,6 +221,7 @@ body:has(.sf-theme-salon, .sf-pt-salon) .footer a:not(.btn-accent), body:has(.sf
 /* ---------- Celular (22/dez): nome inteiro na barra, foto do banner acima do texto, vitrine compacta ---------- */
 .sf-theme-luxe .sf-brand small, .sf-theme-motor .sf-brand small, .sf-theme-luxe .sf-pop small, .sf-theme-motor .sf-pop small { color: var(--muted); }
 @media (max-width: 640px) {
+  .sf-nav { position: relative; top: auto; } /* fixa, ela passava por baixo do cabeçalho do Kiosk ao rolar */
   /* o botão da barra sai no celular: o banner logo abaixo já traz os botões */
   .sf-nav > .sf-cta { display: none; }
   .sf-brand > span:last-child { flex: 1; }
