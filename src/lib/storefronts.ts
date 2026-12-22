@@ -25,7 +25,7 @@ export type Storefront = {
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
- *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (claro, com a cor da própria academia e grade de horários). */
+ *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários). */
 export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy" };
 
@@ -744,6 +744,6 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   luxe: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap",
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
-  academy: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700..900&display=swap",
+  academy: "https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800;900&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap",
 };

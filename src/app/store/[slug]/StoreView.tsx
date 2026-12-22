@@ -4,7 +4,8 @@ import type { Ad, Store, VerificationStatus } from "@prisma/client";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhIcon } from "@phosphor-icons/react";
 import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
-import { Channels, Steps, Timetable, daysLabel, weekOf } from "./TypeSections";
+import { AcademyHero, ClassMosaic, Cut, WeekNumbers, WordWall, readableOnBlack, sportOf } from "./AcademySections";
+import { Channels, Steps, Timetable, weekOf } from "./TypeSections";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { externalUrl, formatPrice } from "@/lib/format";
@@ -95,6 +96,18 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
   const logo = store.logoUrl ? <img src={store.logoUrl} alt="" /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
+  const proof = (
+    <div className="sf-proof">
+      {verified && <span className="sf-proof-badge"><Ph.SealCheck size={18} weight="fill" /> Verified seller</span>}
+      {live && live.metrics.reviews > 0 && <a href="#reviews"><Stars avg={live.metrics.avg} count={live.metrics.reviews} /></a>}
+      {live && (!academy || live.metrics.deals > 0) && <span><b>{live.metrics.deals}</b> confirmed deals</span>}
+      {live?.ambassador && <span>🏅 Kiosk Ambassador</span>}
+    </div>
+  );
+  // Academia: palavra da capa e fotos das aulas, uma de cada.
+  const word = academy ? sportOf([store.name, store.cardTagline, store.description, ...ads.map((a) => a.title)]) : "";
+  const photos = [...new Set([...(sf.heroSlides ?? []).map((x) => x.img), ...ads.flatMap((a) => a.images.slice(0, 1)), ...ads.flatMap((a) => a.images.slice(1))])];
+
   const menu = (
           <nav className="sf-menu" aria-label={`${store.name} menu`}>
             <ul>
@@ -118,7 +131,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   );
 
   return (
-    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}`} id="top" style={(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": store.darkText ? "#12161c" : store.color } : {}) as React.CSSProperties}>
+    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}`} id="top" style={(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}) as React.CSSProperties}>
       {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       {owner && (
         <div className="sf-owner">
@@ -142,6 +155,15 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         <Link href={owner ? "/store/settings" : chatHref} className="sf-cta">{owner ? "Customise" : sf.cta}</Link>
       </header>
 
+      {academy ? (
+        <AcademyHero word={word} kicker={`${sf.kicker}${city ? ` in ${city}` : ""}`} title={heading} text={store.description ? shortText(store.description, 180) : sf.sub} photo={photos[0]}>
+          <div className="sf-hero-btns">
+            <Link href={chatHref} className="sf-btn">{sf.cta} <Ph.ArrowRight size={16} weight="bold" /></Link>
+            <Link href={week.length > 0 ? `${base}#timetable` : "#catalogue"} className="sf-btn-line">{week.length > 0 ? "See the timetable" : "See our classes"}</Link>
+          </div>
+          {proof}
+        </AcademyHero>
+      ) : (
       <section className={`sf-hero${full ? " sf-hero-full" : ""}`}>
         {full && <HeroSlides slides={slides} />}
         <div className="sf-hero-text">
@@ -149,17 +171,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           <h1>{heading}</h1>
           <p>{store.description ? shortText(store.description, 180) : sf.sub}</p>
           <div className="sf-hero-btns">
-            {academy ? (
-              <>
-                <Link href={chatHref} className="sf-btn">{sf.cta} <Ph.ArrowRight size={16} weight="bold" /></Link>
-                <a href={week.length > 0 ? "#timetable" : "#catalogue"} className="sf-btn-line">{week.length > 0 ? "See the timetable" : "See our classes"}</a>
-              </>
-            ) : (
-              <>
-                <a href="#catalogue" className="sf-btn">Explore {sf.noun} <Ph.ArrowRight size={16} weight="bold" /></a>
-                <a href="#contact" className="sf-btn-line">Contact us</a>
-              </>
-            )}
+            <a href="#catalogue" className="sf-btn">Explore {sf.noun} <Ph.ArrowRight size={16} weight="bold" /></a>
+            <a href="#contact" className="sf-btn-line">Contact us</a>
           </div>
           {(theme === "motor" || theme === "market") && (
             <form className="sf-search" action={`${base}#catalogue`}>
@@ -168,24 +181,20 @@ export function StoreView({ store, city, ads, sp, base, live }: {
               <button type="submit" className="sf-btn">Search</button>
             </form>
           )}
-          <div className="sf-proof">
-            {verified && <span className="sf-proof-badge"><Ph.SealCheck size={18} weight="fill" /> Verified seller</span>}
-            {live && live.metrics.reviews > 0 && <a href="#reviews"><Stars avg={live.metrics.avg} count={live.metrics.reviews} /></a>}
-            {live && <span><b>{live.metrics.deals}</b> confirmed deals</span>}
-            {live?.ambassador && <span>🏅 Kiosk Ambassador</span>}
-          </div>
+          {proof}
         </div>
         {!full && <div className="sf-hero-media">
           <div className="sf-plate">{heroImg ? <img src={heroImg} alt="" /> : <span className="sf-plate-logo">{logo}</span>}</div>
         </div>}
       </section>
+      )}
 
-      <section className="sf-features" aria-label="Why choose us">
+      {!academy && <section className="sf-features" aria-label="Why choose us">
         {sf.features.map((f) => {
           const I = Icon(f.icon);
           return <div key={f.label}><span className="sf-feat-icon"><I size={28} weight="duotone" /></span><b>{f.label}</b></div>;
         })}
-      </section>
+      </section>}
 
       {store.couponCode && (
         <div className="coupon-banner">
@@ -281,14 +290,15 @@ export function StoreView({ store, city, ads, sp, base, live }: {
             <Link href={`${base}?tab=products#catalogue`} role="tab" aria-selected={tab === "products"}>Products ({products.length})</Link>
           </div>
         )}
+        {academy && <ClassMosaic ads={list.filter((a) => a.kind === "SERVICE")} href={adHref} price={(id) => { const a = ads.find((x) => x.id === id)!; return a.priceCents > 0 ? price(a) : null; }} />}
         <div className="grid">
-          {list.map((ad) => (
+          {list.filter((a) => !academy || a.kind !== "SERVICE").map((ad) => (
             <Link key={ad.id} href={adHref(ad.id)} className="card">
               <div className="card-img">
                 {ad.images[0] ? <img src={ad.images[0]} alt="" loading="lazy" /> : <span>No photo</span>}
-                {!(academy && ad.priceCents === 0) && <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{price(ad)}</span>}
+                <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{price(ad)}</span>
               </div>
-              <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{academy && ad.kind === "SERVICE" ? daysLabel(ad.description) || "Ask for times" : `${ad.images.length} ${ad.images.length === 1 ? "photo" : "photos"}`}</small></div>
+              <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{ad.images.length} {ad.images.length === 1 ? "photo" : "photos"}</small></div>
             </Link>
           ))}
         </div>
@@ -297,6 +307,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       </section>
 
       {academy && !q && (week.length > 0 || owner) && <Timetable week={week} href={adHref} owner={owner} />}
+      {academy && !q && <WeekNumbers week={week} photo={photos[3] ?? photos[2]} />}
       {sf.steps && !q && <Steps s={sf.steps} />}
 
       <section className="sf-band">
@@ -307,11 +318,13 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </div>
         <div className="sf-band-media">
           {bandImg ? <img src={bandImg} alt="" /> : <span className="sf-plate-logo">{logo}</span>}
+          {academy && <Cut>{word}</Cut>}
           <span className="sf-band-badge"><Ph.SealCheck size={22} weight="fill" /><span>{sf.band.badge.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}</span></span>
         </div>
       </section>
 
       <section id="about" className="sf-about">
+        {academy && <WordWall word={word} />}
         <div>
           <span className="sf-kicker">About us</span>
           <h2>{store.name}</h2>

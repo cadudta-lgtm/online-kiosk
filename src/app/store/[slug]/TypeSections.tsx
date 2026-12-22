@@ -7,7 +7,7 @@ import { DAYS, DAY_NAMES, clock, parseTimes, todayNZ } from "@/lib/timetable";
 // Seções próprias de alguns tipos de página: grade de aulas e primeira aula (academy), formas de comprar (market).
 
 type ClassAd = { id: string; kind: string; title: string; description: string };
-type Entry = { id: string; title: string; day: number; start: number; end: number | null };
+export type Entry = { id: string; title: string; day: number; start: number; end: number | null };
 
 /** Todas as aulas da semana, tiradas da linha "Times:" de cada anúncio de aula. */
 export const weekOf = (ads: ClassAd[]): Entry[] =>
