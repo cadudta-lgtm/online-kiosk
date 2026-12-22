@@ -17,6 +17,7 @@ export type Storefront = {
   tiles?: boolean;       // vitrine "Shop by category": um cartão com foto por submenu que tem produto
   brands?: string[];     // marcas que filtram o catálogo
   occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
+  scenery?: { features?: string; tiles?: string; catalogue?: string }; // paisagens claras ao fundo das seções
   heroSlides?: { img: string; label?: string; href?: string }[]; // fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
@@ -633,6 +634,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   },
   // Brazil Express é uma empresa real (brasil.co.nz): fatos (desde 2009, prazos, atacado) conferidos no site dela em 22/dez/2026.
   // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen, Junior Bazzo, Snappr, Chantal Lim).
+  // Paisagens de fundo: Unsplash (Fernando de Noronha: Rodolfo Barretto e Ze Paulo; Lençóis Maranhenses: Léo Castro).
   "brazil-express": {
     theme: "market",
     kicker: "Brazilian groceries · Importing since 2009",
@@ -641,8 +643,8 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     cta: "Ask about an order",
     features: [
       { icon: "Package", label: "Importing from Brazil since 2009" },
-      { icon: "Truck", label: "North Island in 2–3 working days" },
-      { icon: "MapTrifold", label: "South Island in 3–5 working days" },
+      { icon: "Truck", label: "North Island in 2\u2060–\u20603 working days" },
+      { icon: "MapTrifold", label: "South Island in 3\u2060–\u20605 working days" },
       { icon: "Storefront", label: "Retail and wholesale" },
     ],
     menus: [
@@ -656,6 +658,11 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     ],
     band: { kicker: "Cafés, restaurants and shops", title: "Stock up on\nBrazilian favourites", button: "Ask about wholesale", badge: "Wholesale\navailable", img: unsplash("1709229851054-a09c8f7bd7e3", 1200) },
     tiles: true,
+    scenery: {
+      features: unsplash("1583078576664-667ef9c59be4", 1600),
+      tiles: unsplash("1672271688662-3a03bbb75ec9", 1600),
+      catalogue: unsplash("1614723141070-2eec18977122", 1600),
+    },
     brands: ["Amafil", "Bauducco", "Casa Madeira", "Cepêra", "Maguary", "Mor", "Pampero", "Skala", "Yoki"],
     occasions: [
       { title: "Pão de queijo morning", text: "Warm cheese bread and coffee, from a mix or from scratch.", q: "pão de queijo", img: unsplash("1559141680-d0bd7bc5af84", 900) },
@@ -679,5 +686,5 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   luxe: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap",
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
-  market: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap",
+  market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };
