@@ -855,11 +855,12 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // A foto do topo é a do site dela, recortada para ficar sem o texto. As fotos de campanha das marcas ficam só no rascunho, não aqui.
   "pure-brazil": {
     logoColors: { main: "#1e71b7", second: "#3aab35", sun: "#fcd22e" },
+    priceNote: "All prices are in New Zealand dollars. Delivery is free in New Zealand on orders over $199.",
     kicker: "Brazilian beauty store",
     features: [
       { icon: "SealCheck", label: "100% original Brazilian brands" },
       { icon: "Leaf", label: "Vegan and natural options" },
-      { icon: "Truck", label: "Free NZ delivery over $199" },
+      { icon: "Truck", label: "Free NZ delivery on larger orders" },
       { icon: "Storefront", label: "Free pick-up in Mount Albert" },
     ],
     heroSlides: [
@@ -879,7 +880,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     },
     faq: [
       { q: "How long does delivery take?", a: "Parcels are sent Monday to Friday and take 2 to 5 working days in New Zealand. Aerosols take 5 to 7 working days and can't go to a PO box." },
-      { q: "How much is delivery?", a: "Delivery is free in New Zealand on orders over $199. For smaller orders, send us your suburb and we'll tell you the cost." },
+      { q: "How much is delivery?", a: "Delivery is free in New Zealand on larger orders. The minimum order is on our prices page. For smaller orders, send us your suburb and we'll tell you the cost." },
       { q: "Can I pick up my order?", a: "Yes, pick-up is free at 6A Lloyd Ave, Mount Albert, Auckland. Message us first so your order is ready." },
       { q: "Do you send to Australia?", a: "Yes. The only products we can't send to Australia are perfumes." },
       { q: "Are the products original?", a: "Yes. We sell 100% original products from Brazilian brands." },
