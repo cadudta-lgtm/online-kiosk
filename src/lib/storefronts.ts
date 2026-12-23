@@ -1170,7 +1170,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     theme: "trailer",
     ownWords: true,
     kicker: "Açaí trailer",
-    headline: "Real Brazilian açaí, served from the window",
+    headline: "Real Brazilian açaí",
     sub: "Organic açaí bowls and smoothies from Eduardo and Daniel's trailer, on the move around Auckland.",
     noun: "items",
     cta: "Book the trailer",
@@ -1202,7 +1202,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
-  trailer: "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap",
+  trailer: "https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap",
 };
 
 /** Fonte da loja: a dela, se tiver, ou a do tema. */

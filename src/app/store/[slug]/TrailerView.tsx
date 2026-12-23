@@ -1,4 +1,4 @@
-// Trailer de comida (tema "trailer"): a página é a lateral do trailer. A estampa dele corre atrás de tudo e a capa é a janela de atendimento.
+// Trailer de comida (tema "trailer"): a página passa do fim de tarde à noite, com os produtos recortados soltos sobre o céu.
 import "./trailer.css";
 import Link from "next/link";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
@@ -10,14 +10,17 @@ import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
 import { PricesPage } from "./PricesPage";
 import { TrailerBooking } from "./TrailerBooking";
+import { TrailerCut } from "./TrailerCut";
+import { TrailerLights } from "./TrailerLights";
 import { TrailerMenu } from "./TrailerMenu";
 import { TrailerOrder } from "./TrailerOrder";
 import { TrailerRig } from "./TrailerRig";
-import { TrailerWindow } from "./TrailerWindow";
+import { TrailerSky } from "./TrailerSky";
+import { TrailerStage } from "./TrailerStage";
 import type { Live, ViewAd, ViewStore } from "./StoreView";
 
 type Social = "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin";
-const Pic = ({ shot }: { shot: Shot }) => <img src={shot.img} alt={shot.alt} className={shot.whole ? "whole" : undefined} style={{ objectPosition: shot.pos }} loading="lazy" />;
+const Pic = ({ shot }: { shot: Shot }) => <img src={shot.img} alt={shot.alt} style={{ objectPosition: shot.pos }} loading="lazy" />;
 
 export function TrailerView({ store, sf, rig: t, ads, item, heading, chat, base, prices, onPrices, price, href, sp, live, socials }: {
   store: ViewStore; sf: Storefront; rig: Trailer; ads: ViewAd[]; item?: ViewAd; heading: string; chat: string; base: string; prices?: string; onPrices: boolean;
@@ -30,12 +33,12 @@ export function TrailerView({ store, sf, rig: t, ads, item, heading, chat, base,
   const extra = ads.filter((a) => a.kind === "PRODUCT" && !known.has(a.title) && !a.title.startsWith("Purple Tub")); // o que o dono anunciar além do cardápio
   const links: [string, string][] = [[`${home}#menu`, "Bowls"], [`${home}#smoothies`, "Smoothies"], ...(prices ? [[prices, "Prices"] as [string, string]] : []), [`${home}#story`, "Story"], [`${home}#events`, "Events"], [`${home}#find-us`, "Find us"]];
   const list = links.map(([to, label]) => <Link key={to} href={to} aria-current={onPrices && to === prices ? "page" : undefined}>{label}</Link>);
-  const colors = { "--logo": sf.logoColors?.main, "--logo2": sf.logoColors?.second, "--sun": sf.logoColors?.sun, "--wall": `url("${t.wall}")` };
+  const colors = { "--logo": sf.logoColors?.main, "--logo2": sf.logoColors?.second, "--sun": sf.logoColors?.sun };
 
   return (
     <div className={`store sf sf-theme-trailer sf-own tk${onPrices ? " sf-prices" : ""}`} id="top" style={colors as React.CSSProperties}>
       <link rel="stylesheet" href={fontUrl(sf)} precedence="default" />
-      <div className="tk-wall" aria-hidden="true" />
+      <TrailerSky sky={t.sky} />
       {owner && (
         <div className="sf-owner">
           <span>This is your store page.</span>
@@ -48,7 +51,7 @@ export function TrailerView({ store, sf, rig: t, ads, item, heading, chat, base,
       <header className="tk-nav">
         <Link href={base || "#top"} className="tk-brand">{store.logoUrl ? <img src={store.logoUrl} alt={store.name} /> : <b>{store.name}</b>}</Link>
         <nav aria-label={`${store.name} menu`}>{list}</nav>
-        <Link href={`${home}#events`} className="tk-btn tk-quiet">{sf.cta}</Link>
+        <Link href={`${home}#events`} className="tk-btn">{sf.cta}</Link>
         <TrailerMenu>{list}</TrailerMenu>
       </header>
 
@@ -58,16 +61,17 @@ export function TrailerView({ store, sf, rig: t, ads, item, heading, chat, base,
       ) : (
         <>
           <section className="tk-hero">
+            <TrailerLights />
             <div>
               <h1>{heading}</h1>
               <p>{sf.sub}</p>
               <div className="tk-actions"><a href="#menu" className="tk-btn">Build your bowl</a><a href="#find-us" className="tk-link">Find the trailer</a></div>
             </div>
-            <TrailerWindow shots={t.slides} />
+            <TrailerStage sizes={t.sizes} />
           </section>
 
           {item && (
-            <section id="item" className="tk-card tk-item">
+            <section id="item" className="tk-glass tk-item">
               {item.images[0] && <img src={framing(item.images[0]).url} alt="" />}
               <div>
                 <h2>{item.title}</h2>
@@ -80,8 +84,10 @@ export function TrailerView({ store, sf, rig: t, ads, item, heading, chat, base,
 
           <TrailerOrder menu={{ sizes: t.sizes, comesWith: t.comesWith, plainAd: t.plainAd, extras: t.extras, smoothies: t.smoothies, smoothieNote: t.smoothieNote, mix: t.mix, smoothieShot: t.smoothieShot }} prices={cents} name={store.name} chat={chat} live={!!live} />
 
+          <section className="tk-shots" aria-label="At the trailer">{t.slides.map((x) => <Pic key={x.img} shot={x} />)}</section>
+
           <section className="tk-home">
-            {t.more.map((m) => { const a = ads.find((x) => x.title === m.ad); const inside = <><Pic shot={m.shot} /><div><h2>{m.title}</h2><p>{m.text}</p></div></>; return a ? <Link key={m.ad} href={href(a.id)}>{inside}</Link> : <div key={m.ad}>{inside}</div>; })}
+            {t.more.map((m) => { const a = ads.find((x) => x.title === m.ad); const inside = <>{m.shot && <Pic shot={m.shot} />}{m.cut && <TrailerCut cut={m.cut} id="more" alt={m.title} />}<div><h2>{m.title}</h2><p>{m.text}</p></div></>; return a ? <Link key={m.ad} href={href(a.id)}>{inside}</Link> : <div key={m.ad}>{inside}</div>; })}
           </section>
           {extra.length > 0 && <ul className="tk-extra">{extra.map((a) => <li key={a.id}><Link href={href(a.id)}>{a.images[0] && <img src={framing(a.images[0]).url} alt="" loading="lazy" />}{a.title}</Link></li>)}</ul>}
           {owner && <AddListingCta status={live?.verification} count={ads.length} />}
@@ -91,18 +97,17 @@ export function TrailerView({ store, sf, rig: t, ads, item, heading, chat, base,
             <div><h2>{t.story.title}</h2>{t.story.text.map((x) => <p key={x}>{x}</p>)}</div>
           </section>
 
-          <section className="tk-card tk-facts">
-            <Pic shot={t.berries} />
+          <section className="tk-facts">
             <div>
               <h2>Know what you&rsquo;re eating</h2>
-              <dl>{t.facts.map((f) => <div key={f.title}><dt>{f.title}</dt><dd>{f.text}</dd></div>)}</dl>
               <a href={t.factsUrl} target="_blank" rel="noopener noreferrer" className="tk-link">Nutrition table <Ph.ArrowUpRight size={18} weight="bold" /></a>
             </div>
+            <dl>{t.facts.map((f) => <div key={f.title}><dt>{f.title}</dt><dd>{f.text}</dd></div>)}</dl>
           </section>
 
           <section id="events" className="tk-events">
-            <div className="tk-road"><h2>We&rsquo;ll drive the açaí to you</h2><TrailerRig rig={t.rig} alt={`The ${store.name} trailer`} /></div>
-            <div className="tk-card">
+            <div className="tk-road"><TrailerLights /><h2>We&rsquo;ll drive the açaí to you</h2><TrailerRig rig={t.rig} alt={`The ${store.name} trailer`} /></div>
+            <div className="tk-glass">
               <p className="tk-lead">{t.eventText}</p>
               <TrailerBooking events={t.events} name={store.name} chat={chat} live={!!live} cta={sf.cta} />
             </div>

@@ -742,9 +742,9 @@ body:has(.sf-theme-brasa, .sf-pt-brasa) :is(.btn-sell, .footer .btn-accent) { ba
 @media (max-width: 640px) { .sf-brand-logo.wide + span small { display: none; } } /* sem espaço ao lado do logo, a frase aparecia cortada */
 
 /* TRAILER: trailer de comida. A página da loja fica em trailer.css; aqui, o que também vale no anúncio e no cartão. */
-body:has(.sf-theme-trailer, .sf-pt-trailer) { --pg: #3e1968; --pg-ink: #fff; --pg-muted: #e2d9ee; --pg-acc: #f6a13a; --pg-foot: #0e193b; --pg-line: rgba(255,255,255,.2); background: #3e1968; }
-.sf-pt-trailer { font-family: Rubik, system-ui, sans-serif; }
-.sf-pt-trailer :is(h1, h2, h3) { font-family: Rubik, sans-serif; font-weight: 700; letter-spacing: -.02em; }
+body:has(.sf-theme-trailer, .sf-pt-trailer) { --pg: #2a1147; --pg-ink: #fff; --pg-muted: #e2d9ee; --pg-acc: #f6a13a; --pg-foot: #0e193b; --pg-line: rgba(255,255,255,.2); background: #2a1147; }
+.sf-pt-trailer { font-family: Urbanist, system-ui, sans-serif; }
+.sf-pt-trailer :is(h1, h2, h3) { font-family: Urbanist, sans-serif; font-weight: 800; letter-spacing: -.02em; }
 .sf-pt-trailer > .crumbs, .sf-pt-trailer > .crumbs a { color: #e2d9ee; }
 /* o logo tem letras brancas e é mais largo que alto: no cartão ele aparece inteiro, sobre o roxo */
 .sf-pt-trailer .bizcard-logo { width: 190px; height: 150px; background: none; box-shadow: none; border-radius: 0; overflow: visible; }

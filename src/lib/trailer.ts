@@ -1,19 +1,21 @@
 // Trailer de comida (tema "trailer"): dados da Purple Vibes Açaí. Fotos e cardápio são do site e do trailer deles (purplevibes.co.nz).
 // Os preços dos adicionais são os impressos no cardápio colado no trailer (foto do site, dezembro de 2025). Confirmar com o cliente.
 
-export type Shot = { img: string; alt: string; pos?: string; whole?: boolean }; // whole: foto de produto em fundo branco, mostrada inteira
+import { CUT_CONE, CUT_FRUIT, CUT_GOOD, CUT_KING, CUT_MINI, type Cut } from "./trailerCuts";
+
+export type Shot = { img: string; alt: string; pos?: string };
 /** Um adicional. dip: cor do molho, quando não há foto dele. */
 export type Extra = { name: string; cents: number; img?: string; dip?: string };
 export type Trailer = {
-  wall: string;                                   // estampa do trailer, atrás da página inteira
-  slides: Shot[];                                 // o que aparece na janela de atendimento
-  sizes: { ad: string; name: string; size: string; img: string }[]; // ad: título do anúncio de onde vem o preço
+  sky: { wide: string; tall: string; late: string }; // fundo da página: entardecer (computador e celular) e o céu mais tarde
+  slides: Shot[];                                 // fotos do trailer atendendo
+  sizes: { ad: string; name: string; size: string; cut: Cut }[]; // ad: título do anúncio de onde vem o preço
   comesWith: string; plainAd: string;             // plainAd: o tamanho que não leva os acompanhamentos
   extras: { title: string; list: Extra[] }[];
   smoothies: { ad: string; name: string; with: string }[];
   smoothieNote: string; mix: string; smoothieShot: Shot;
-  more: { ad: string; title: string; text: string; shot: Shot }[];
-  owners: Shot; berries: Shot;
+  more: { ad: string; title: string; text: string; shot?: Shot; cut?: Cut }[];
+  owners: Shot;
   story: { title: string; text: string[] };
   facts: { title: string; text: string }[]; factsUrl: string;
   rig: { img: string; w: number; h: number; view: string; body: string; tyres: [number, number, number, number][]; rims: [number, number, number, number][] }; // recorte do trailer na foto, em px do arquivo
@@ -28,17 +30,22 @@ const SAUCES = "07e436d723a14a8f8354b83432530230~mv2.png", TOPS = "56aa02dc6e9b4
 const dot = (id: string, x: number, y: number, r: number) => media(id, [x - r, y - r, r * 2, r * 2], 160, 160);
 
 export const PURPLE_VIBES: Trailer = {
-  wall: "https://static.wixstatic.com/media/6d2a3d_697bad4a72f84d3cbb2d752b259f6ee8~mv2.png/v1/fit/w_2600,h_1220,q_85/wall.jpg",
+  // Fotos gratuitas do Unsplash: Prometey Sánchez Noskov, Alex Voulgaris e Bjarne Vijfvinkel.
+  sky: {
+    wide: "https://images.unsplash.com/photo-1502759683299-cdcd6974244f?w=2200&q=75&auto=format",
+    tall: "https://images.unsplash.com/photo-1502759683299-cdcd6974244f?w=1000&h=1700&fit=crop&crop=focalpoint&fp-x=.66&fp-y=.5&q=75&auto=format",
+    late: "https://images.unsplash.com/photo-1623408861457-908d7ca02381?w=2000&q=70&auto=format",
+  },
   slides: [
     { img: media("c849af520ebc4de6ba6e668ce4215721~mv2.jpg", null, 1320, 1500), alt: "Two açaí bowls handed over the trailer counter", pos: "50% 100%" },
     { img: media("b83165f0677845e0ad57f2e62e39532a~mv2.jpg", null, 1200, 1586), alt: "Granola being poured over a swirl of açaí with strawberry and banana", pos: "50% 45%" },
     { img: media("dd530edb5e194c7e96f8142195c2e3ee~mv2.jpg", [2300, 500, 4400, 3700], 1500, 1261), alt: "Friends holding up açaí bowls outside the trailer", pos: "40% 60%" },
   ],
   sizes: [
-    { ad: "Açaí cone", name: "Cone", size: "Waffle", img: media("1c1d79e3bf8e4f518c8775b999081d11~mv2.png", [28, 130, 937, 1250], 480, 640) },
-    { ad: "Mini Vibe bowl", name: "Mini Vibe", size: "Small", img: media("b90de21548344776bf367dcc687e3fa1~mv2.png", [39, 8, 952, 1270], 480, 640) },
-    { ad: "Feel Good bowl", name: "Feel Good", size: "Regular", img: media("c334eb20378043a4bb664c8cd8a3ac54~mv2.png", [131, 263, 788, 1050], 480, 640) },
-    { ad: "Purple King bowl", name: "Purple King", size: "Large", img: media("21e953fb0d0e4410918b24039567a800~mv2.png", [147, 196, 757, 1010], 480, 640) },
+    { ad: "Açaí cone", name: "Cone", size: "Waffle", cut: CUT_CONE },
+    { ad: "Mini Vibe bowl", name: "Mini Vibe", size: "Small", cut: CUT_MINI },
+    { ad: "Feel Good bowl", name: "Feel Good", size: "Regular", cut: CUT_GOOD },
+    { ad: "Purple King bowl", name: "Purple King", size: "Large", cut: CUT_KING },
   ],
   comesWith: "Comes with homemade granola, banana and seasonal fruit.",
   plainAd: "Açaí cone",
@@ -80,10 +87,9 @@ export const PURPLE_VIBES: Trailer = {
   smoothieShot: { img: media("8e7521b5c5d74dc89f657f30d2b7d83b~mv2.jpg", null, 1100, 1650), alt: "An açaí smoothie held up in front of the painted trailer", pos: "50% 45%" },
   more: [
     { ad: "Purple Tub, 700 ml", title: "Purple Tub", text: "Scoopable organic açaí to take home, share, or keep in the freezer.", shot: { img: media("ad5b2738965547bf82d6c8522b14983b~mv2.jpg", null, 1200, 800), alt: "A tub of Purple Vibes açaí beside coconut, blueberries, strawberries and banana" } },
-    { ad: "Fruit salad", title: "Fruit salad", text: "Seasonal fruit chopped daily, with no syrup and no added sugar.", shot: { img: media("1c2be2f4114142789eb3da105abd1aa2~mv2.png", [12, 390, 1000, 850], 1000, 850), whole: true, alt: "A cup of chopped seasonal fruit" } },
+    { ad: "Fruit salad", title: "Fruit salad", text: "Seasonal fruit chopped daily, with no syrup and no added sugar.", cut: CUT_FRUIT },
   ],
   owners: { img: media("0ddd0200d52a4556bb4fe7dd59337fe1~mv2.jpg", null, 1800, 1200), alt: "Eduardo and Daniel in front of their trailer", pos: "40% 50%" },
-  berries: { img: "https://static.wixstatic.com/media/6d2a3d_b19c3a15e69042188f2bc63f0df8512a~mv2.webp/v1/crop/x_820,y_150,w_1100,h_930/fill/w_1100,h_930,q_85/photo.jpg", alt: "Hands full of fresh açaí berries", pos: "60% 50%" },
   story: {
     title: "Eduardo and Daniel missed the açaí from home",
     text: [
