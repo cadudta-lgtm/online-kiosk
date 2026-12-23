@@ -24,8 +24,11 @@ main:has(> .sf-theme-parade:where(:not(.sf-prices)) > .pd-nav), main:has(> * > .
 .sf-theme-parade:where(:not(.sf-prices)) section { scroll-margin-top: 20px; }
 .sf-theme-parade:where(:not(.sf-prices)) small { font-size: 16px; }
 .pd-sapucai { position: fixed; z-index: -1; inset: 0 0 auto; height: 100vh; height: 100lvh; background: #002141; pointer-events: none; }
-.pd-sapucai img { width: 100%; height: 100%; object-fit: cover; object-position: 46% 60%; }
-.pd-sapucai::after { content: ""; position: absolute; inset: 0; background: rgba(0, 33, 65, .68); }
+.pd-sapucai { overflow: hidden; }
+.pd-sapucai img { width: 100%; height: 185% !important; object-fit: cover; object-position: 51% 0; } /* só a metade de cima da foto: pista e arquibancadas */
+.pd-sapucai::after { content: ""; position: absolute; inset: 0; background: rgba(0, 33, 65, .66); }
+.pd-hero-text, .pd-event-text, .pd-events blockquote, .pd-extra, .pd-about, .pd-contact, .pd-form > p { text-shadow: 0 0 12px rgba(0, 33, 65, .9); }
+.sf-theme-parade .pd-btn { text-shadow: none; }
 .pd-in { width: min(100%, 1480px); margin-inline: auto; }
 .sf-theme-parade:where(:not(.sf-prices)) .pd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 30px; border: 0; border-radius: 27px; background: var(--gold); color: var(--navy) !important; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .2s; }
 .sf-theme-parade:where(:not(.sf-prices)) .pd-btn:hover { background: var(--gold2); }
@@ -42,7 +45,7 @@ main:has(> .sf-theme-parade:where(:not(.sf-prices)) > .pd-nav), main:has(> * > .
 
 /* Capa: palco azul-marinho com a luz da fantasia que passa */
 .pd-hero { --light: #b5303a; position: relative; margin-inline: var(--bleed) !important; padding: clamp(28px, 3.6vw, 60px) 0 clamp(26px, 3vw, 48px); color: #fff; background: #002141; isolation: isolate; overflow: hidden; transition: --light 1.4s linear; }
-.pd-hero-back { position: absolute; z-index: -2; left: 0; top: -34%; width: 100%; height: 134% !important; object-fit: cover; object-position: 46% 100%; }
+.pd-hero-back { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100% !important; object-fit: cover; object-position: 52% 0; }
 .pd-hero::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgba(0, 33, 65, .5), rgba(0, 33, 65, .2)), radial-gradient(ellipse 100% 90% at 50% 100%, color-mix(in srgb, var(--light) 78%, transparent) 10%, transparent 90%); }
 .pd-hero-text { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px 48px; align-items: end; width: min(100% - 56px, 1480px); margin: 0 auto clamp(24px, 3vw, 44px); }
 .pd-hero-text p { margin-bottom: 20px; font-size: 21px; line-height: 1.4; }
@@ -161,6 +164,8 @@ main:has(> .sf-theme-parade:where(:not(.sf-prices)) > .pd-nav), main:has(> * > .
 .pd-contact-links { display: flex; flex-wrap: wrap; gap: 4px 34px; }
 .pd-contact-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; text-decoration: none; }
 .pd-contact-links a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.pd-credit { margin-top: 28px !important; font-size: 14px; }
+.pd-credit a { display: inline-block; padding: 12px 0; color: var(--mute); }
 .pd-report { margin: 24px 0 !important; font-size: 14px; color: var(--mute); }
 .pd-report a { color: inherit; text-decoration: underline; }
 

@@ -27,7 +27,7 @@ export function ParadeView({ store, sf, troupe, ads, heading, chat, base, sp, li
   return (
     <div className="store sf sf-theme-parade sf-own" id="top">
       <link rel="stylesheet" href={THEME_FONT_URL.parade} precedence="default" />
-      {troupe.backdrop && <div className="pd-sapucai" aria-hidden="true"><img src={troupe.backdrop} alt="" /></div>}
+      {troupe.backdrop && <div className="pd-sapucai" aria-hidden="true"><img src={troupe.backdrop.img} alt="" /></div>}
       {owner && (
         <div className="sf-owner">
           <span>This is your store page.</span>
@@ -49,7 +49,7 @@ export function ParadeView({ store, sf, troupe, ads, heading, chat, base, sp, li
       </header>
 
       <section className="pd-hero">
-        {troupe.backdrop && <img src={troupe.backdrop} alt="" className="pd-hero-back" />}
+        {troupe.backdrop && <img src={troupe.backdrop.img} alt="" className="pd-hero-back" />}
         <div className="pd-hero-text">
           <h1>{heading}</h1>
           <div>
@@ -120,6 +120,7 @@ export function ParadeView({ store, sf, troupe, ads, heading, chat, base, sp, li
             {store.website && <a href={externalUrl(store.website)!} target="_blank" rel="noopener noreferrer">Official website</a>}
             {live && <Link href={`${base}/card`}>Business card</Link>}
           </div>
+          {troupe.backdrop && <p className="pd-credit"><a href={troupe.backdrop.href} target="_blank" rel="noopener noreferrer">{troupe.backdrop.credit}</a></p>}
         </div>
       </section>
 
