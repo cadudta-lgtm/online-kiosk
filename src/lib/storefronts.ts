@@ -1,7 +1,7 @@
 // Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
-export type SubItem = { label: string; q: string };
+export type SubItem = { label: string; q: string; img?: string };
 export type MenuItem = { label: string; items: SubItem[] };
 export type Feature = { icon: string; label: string };
 /** Turnos de um dia em minutos desde a meia-noite, por dia da semana (0 = domingo). Dia sem turno = fechado. */
@@ -30,6 +30,9 @@ export type House = {
   story?: { title: string; text: string; img: string; pos?: string };
   menuNote?: string;
 };
+/** Um grupo de fotos com legenda (ver Photos em TradeSections). */
+export type PhotoSet = { title: string; text: string; shots: { img: string; alt: string; title: string; pos?: string }[] };
+
 export type Storefront = {
   kicker: string;        // linha pequena acima do título
   headline: string;      // título padrão (o vendedor pode trocar pela descrição)
@@ -41,7 +44,8 @@ export type Storefront = {
   band: { kicker: string; title: string; button: string; badge: string; img?: string }; // img: foto fixa da faixa (senão, a de um anúncio)
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
   tiles?: boolean;       // vitrine "Shop by category": um cartão com foto por submenu que tem produto
-  brandWall?: { title: string; logos: { name: string; img: string }[] }; // logos das marcas em destaque; as que têm produto filtram o catálogo
+  wideLogo?: boolean;    // o logo já traz o nome da loja: aparece inteiro na barra, sem repetir o nome ao lado
+  brandWall?: { title: string; logos: { name: string; img: string; dark?: boolean }[] }; // logos das marcas em destaque; as que têm produto filtram o catálogo
   brands?: string[];     // marcas que filtram o catálogo
   occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
   occasionsTitle?: string;
@@ -54,9 +58,17 @@ export type Storefront = {
   brandNotes?: Record<string, string>; // uma frase por marca (as marcas vêm da linha "Brand:" dos produtos)
   faq?: { q: string; a: string }[];
   visit?: { address: string; hours: string; phone?: string };
+  backdrop?: { img: string; sm: string; color: string; credit?: string }; // uma imagem que corre por trás da página inteira (repete na vertical); sm: celular; credit: crédito das fotos, no fim da página
+  font?: string;         // fonte própria da loja (da lista do Design Studio), no lugar da fonte do tema
+  bowlCost?: { title: string; text: string; serves: string; tubs: { label: string; kg: number; price: number; units: number; note: string }[] }; // calculadora de custo por porção
+  compare?: { title: string; text: string; items: { name: string; q: string; img: string; wide: string; big: string; unit: string; tags: string[]; specs: [string, string][] }[] }; // modelos lado a lado
+  recipes?: { title: string; text: string; img: string; alt: string; items: { name: string; with: string }[] }; // ideias de cardápio
+  origin?: PhotoSet;     // de onde vem: fotos da própria empresa, em mosaico
+  gallery?: PhotoSet;    // o produto servido: fotos da própria empresa, em mosaico
+  stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
-  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (tema glow)
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow e market)
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
@@ -81,6 +93,15 @@ const unsplash = (id: string, w = 1800) => `https://images.unsplash.com/photo-${
 
 /** Imagem no site do cliente (Wix), no tamanho de um logo. */
 const wix = (id: string, crop?: string) => `https://static.wixstatic.com/media/${id}/v1/${crop ? `crop/${crop}/` : ""}fit/w_360,h_220,q_90/logo.${id.split(".").pop()}`;
+
+/** Foto de máquina no site da Branz: só a vista da direita, que mostra a frente e a lateral. */
+const machine = (id: string) => `https://static.wixstatic.com/media/e3103e_${id}~mv2.png/v1/crop/x_575,y_0,w_575,h_885/fill/w_520,h_800,q_90/machine.jpg`;
+
+/** Fotos do site da Savor Amazon, marca da Branz. */
+const savor = (name: string) => `https://savoramazon.co.nz/assets/acai/${name}-web.webp`;
+
+/** As duas vistas da máquina na mesma foto (telas menores). */
+const machineWide = (id: string) => `https://static.wixstatic.com/media/e3103e_${id}~mv2.png/v1/fit/w_900,h_700,q_90/machine.jpg`;
 
 /** Bandeira redonda do site da Latino Foods. */
 const flag = (id: string) => `https://static.wixstatic.com/media/b0568f_${id}~mv2.png/v1/fit/w_140,h_140,q_90/flag.png`;
@@ -785,8 +806,11 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // Brazil Express é uma empresa real (brasil.co.nz): fatos (desde 2009, prazos, atacado) conferidos no site dela em 22/dez/2026.
   // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen, Junior Bazzo, Snappr, Chantal Lim, Farhad Ibrahimzade, Lee Milo, David Foodphototasty).
   // Paisagens de fundo: Unsplash (Fernando de Noronha: Rodolfo Barretto e Ze Paulo; Lençóis Maranhenses: Léo Castro).
+  // Logos: sempre a arte original, sem cortar nem mexer (regra do Carlos, 23/dez/2026).
   "brazil-express": {
     theme: "market",
+    wideLogo: true,
+    logoColors: { main: "#0F7A49", second: "#20528B", sun: "#FBD215" }, // medidas no arquivo do logo
     kicker: "Brazilian groceries · Importing since 2009",
     headline: "The taste of Brazil, delivered across New Zealand",
     noun: "products",
@@ -819,10 +843,10 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
         { name: "Guaraná Antarctica", img: wix("d6f6f9_70cca2bcd959457fa4ba4365a595610b~mv2.jpg") },
         { name: "Casa Madeira", img: wix("d6f6f9_ee356b48fc5e41d191f2c91636d834f3~mv2.jpg") },
         { name: "Amafil", img: wix("d6f6f9_8f0f964506a0416694bb3a5ab9738fc3~mv2.png") },
-        { name: "Yoki", img: wix("844a04_007e6627a22146b7a5530bd7cc9b6a2b~mv2.jpg", "x_36,y_0,w_1679,h_870") },
+        { name: "Yoki", img: wix("844a04_007e6627a22146b7a5530bd7cc9b6a2b~mv2.jpg") },
         { name: "Maguary", img: wix("d6f6f9_7c7b596c714845bf8cc813bb0090afc6~mv2.png") },
         { name: "Cepêra", img: wix("844a04_1a12ed3c6cd640bdacc713db7370fbf1~mv2.png") },
-        { name: "Pampero", img: wix("d6f6f9_4e7eea67a88e42e990397bcb3c14df91~mv2.jpg", "x_0,y_0,w_241,h_70") },
+        { name: "Pampero", img: wix("d6f6f9_4e7eea67a88e42e990397bcb3c14df91~mv2.jpg") },
         { name: "Skala", img: wix("d6f6f9_bb73645dce674bffbb50ff3817786fca~mv2.jpg") },
         { name: "Mor", img: wix("844a04_e991626e73cd42ac9483089da29b1ebb~mv2.png") },
         { name: "Nestlé", img: wix("d6f6f9_554b6da9e58d4d1ba7d29244c3212bf2~mv2.jpg") },
@@ -883,6 +907,133 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "Are the products original?", a: "Yes. We sell 100% original products from Brazilian brands." },
     ],
     visit: { address: "6A Lloyd Ave, Mount Albert, Auckland", hours: "Monday to Saturday, 9am to 6pm", phone: "+64 210 870 5674" },
+  },
+  // Branz Market Group é uma empresa real (branzmarketgroup.com e savoramazon.co.nz, mesmo endereço): preços, medidas das máquinas,
+  // endereços e pedidos conferidos nos sites dela em 23/dez/2026.
+  "branz-market-group": {
+    theme: "market",
+    kicker: "Açaí, soft-serve machines and Brazilian food",
+    noun: "products",
+    cta: "Ask for a quote",
+    font: "Urbanist",
+    // Açaí no pé: Kawê Rodrigues (Unsplash). Folhas: só açaizeiro, com a espécie confirmada no iNaturalist. A licença CC BY pede o crédito na página.
+    backdrop: { img: "/demo/branz/natureza.webp", sm: "/demo/branz/natureza-sm.webp", color: "#0b1f15", credit: "Background photos of the açaí palm: Kawê Rodrigues, Guillaume Delaitre and Jackson Frost (CC BY 4.0, edited), Pedro Beja" },
+    features: [
+      { icon: "Leaf", label: "Organic açaí, certified by Ecocert" },
+      { icon: "Boat", label: "Imported directly from Brazil" },
+      { icon: "IceCream", label: "One tub to scoop or soft-serve" },
+      { icon: "Storefront", label: "Served in 50+ stores in New Zealand" },
+    ],
+    heroSlides: [
+      { img: "https://static.wixstatic.com/media/e3103e_68005e097da344bcbdd49985a95692aa~mv2.png/v1/fit/w_1100,h_1100,q_90/acai.png", label: "Açaí sorbet", q: "açaí sorbet", bg: "transparent" },
+      { img: "https://static.wixstatic.com/media/e3103e_19ba52ca43f046779f5d4bbd0971b56b~mv2.png/v1/fit/w_1100,h_1100,q_90/machine.png", label: "Soft-serve machines", q: "soft-serve machine", bg: "transparent" },
+    ],
+    menus: [
+      { label: "Frozen", items: [s("Açaí", "açaí sorbet"), s("Cupuaçu", "cupuaçu"), s("Pitaya", "pitaya")] },
+      { label: "Pantry", items: [s("Beans", "beans")] },
+      { label: "For your business", items: [{ ...s("Machines", "soft-serve machine"), img: "https://static.wixstatic.com/media/e3103e_4514b28aad4c4d3a9aba2b31512bef57~mv2.png/v1/crop/x_250,y_0,w_1980,h_1418/fit/w_500,h_360,q_90/machines.png" }, s("Wholesale packs", "wholesale")] },
+    ],
+    bowlCost: {
+      title: "What does a bowl cost you?",
+      text: "Pick a tub, set your bowl size and see the açaí cost before you order.",
+      serves: "açaí sorbet",
+      tubs: [
+        { label: "10 kg tub", kg: 10, price: 150, units: 1, note: "$150 + GST, minimum 2 tubs" },
+        { label: "6 × 3 kg tubs", kg: 18, price: 350, units: 6, note: "$350 + GST per pack of 6" },
+      ],
+    },
+    compare: {
+      title: "Find the machine for your counter",
+      text: "Four Savor Soft models, all with France Tecumseh compressors and single-phase power. Team training and technical support come with every one.",
+      items: [
+        { name: "Macaw", q: "macaw", img: machine("af09e4966db84daebb0b93ed44b72420"), wide: machineWide("af09e4966db84daebb0b93ed44b72420"), big: "300", unit: "serves an hour", tags: ["Countertop", "Single flavour"], specs: [["Hopper", "8 L"], ["Cylinder", "2.1 L"], ["Size", "795 × 440 × 885 mm"], ["Power", "1,800 W"]] },
+        { name: "Tucan", q: "soft tucan", img: machine("5cf2c114928f4e40b2f0ff8e17cb5ede"), wide: machineWide("5cf2c114928f4e40b2f0ff8e17cb5ede"), big: "400", unit: "serves an hour", tags: ["Countertop", "Twin twist"], specs: [["Hoppers", "2 × 8 L"], ["Cylinders", "2 × 1.8 L"], ["Size", "760 × 540 × 920 mm"], ["Power", "2,600 W"]] },
+        { name: "Tucan Altu", q: "tucan altu", img: machine("673a66498a104cdb908b8ed31c3f4c14"), wide: machineWide("673a66498a104cdb908b8ed31c3f4c14"), big: "500", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "770 × 540 × 1,435 mm"], ["Power", "2,600 W"]] },
+        { name: "Curassow", q: "curassow", img: machine("dd6c3ca8d9b74f488535fbd69afa7a12"), wide: machineWide("dd6c3ca8d9b74f488535fbd69afa7a12"), big: "650", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "800 × 620 × 1,460 mm"], ["Power", "2 × 2,600 W"]] },
+      ],
+    },
+    origin: {
+      title: "From the Amazon to your freezer",
+      text: "Savor Amazon açaí grows in Pará, in the north of Brazil. We bring it to New Zealand ourselves.",
+      shots: [
+        { img: savor("harvest-1"), alt: "Men unloading baskets full of açaí berries from boats at sunset", title: "Baskets arriving at the port, Pará", pos: "50% 60%" },
+        { img: savor("harvest-3"), alt: "Harvester holding a freshly cut bunch of açaí", title: "Picked by hand", pos: "50% 30%" },
+        { img: savor("harvest-2"), alt: "Harvester in the forest with a tall bunch of açaí", title: "Straight from the forest", pos: "50% 25%" },
+        { img: "https://static.wixstatic.com/media/e3103e_04a463b8d0ec48c6a0812ba71554a9fb~mv2.png/v1/crop/x_30,y_24,w_735,h_700/fit/w_1050,h_1000,q_90/plantation.jpg", alt: "Rows of açaí palms seen from above", title: "Palms as far as you can see" },
+        { img: "https://static.wixstatic.com/media/e3103e_30c06d190d2e46f29337e381a7e6164a~mv2.png/v1/fit/w_1200,h_800,q_88/container.jpg", alt: "Green Branz Market Group container lifted by a crane at the port", title: "Our container at the port", pos: "30% 50%" },
+      ],
+    },
+    gallery: {
+      title: "What lands on the counter",
+      text: "Savor Amazon bowls, the way customers get them.",
+      shots: [
+        { img: savor("proof-store"), alt: "Hand holding a Savor Amazon açaí bowl in front of a soft-serve machine", title: "Swirled in store" },
+        { img: savor("proof-matcha"), alt: "Açaí bowl with matcha drizzle, kiwifruit and banana", title: "With matcha and kiwifruit" },
+        { img: savor("proof-macro"), alt: "Close-up of a golden spoon in creamy açaí with a blueberry", title: "Thick and creamy" },
+        { img: savor("proof-hands"), alt: "Customer spooning granola onto an açaí bowl outdoors", title: "Finished with granola" },
+      ],
+    },
+    recipes: {
+      alt: "Savor Amazon açaí bowl with banana, strawberries, kiwifruit and blueberries",
+      title: "Five bowls for your menu",
+      text: "Start with two or three toppings, then let regulars choose their own.",
+      img: savor("proof-fruit"),
+      items: [
+        { name: "The classic", with: "Granola, banana, strawberries" },
+        { name: "The Brazilian", with: "Granola, banana, condensed milk, powdered milk" },
+        { name: "The Kiwi", with: "Gold kiwifruit, blueberries, toasted coconut, honey" },
+        { name: "The nutty one", with: "Banana, peanut butter, crushed paçoca" },
+        { name: "The twist", with: "Vanilla soft-serve with açaí, berries, granola" },
+      ],
+    },
+    steps: {
+      kicker: "Ordering",
+      title: "From message to freezer",
+      items: [
+        { title: "Tell us what you need", text: "Send the products, quantities and your delivery address." },
+        { title: "Get your invoice", text: "Freight depends on where you are, so we add it to the invoice. No payment before that." },
+        { title: "We send it out", text: "Your order leaves once the invoice is paid. Keep açaí below \u221218 °C." },
+      ],
+    },
+    stockists: {
+      title: "Taste it first",
+      text: "These places serve Savor Amazon açaí. Hours change, so check with the store before you go.",
+      groups: [
+        { area: "Auckland", places: [
+          { name: "Duck, Duck, Goose", address: "6/56 Apollo Drive, Rosedale" },
+          { name: "Casa Açaí", address: "17a Clyde Road, Browns Bay" },
+          { name: "Reflekt Wellness", address: "1 Te Oranui Way, Westgate" },
+          { name: "Flip Henderson", address: "2/151 Lincoln Road, Henderson" },
+          { name: "Flip CBD", address: "11/350 Queen Street, Auckland CBD" },
+          { name: "Atmosphere", address: "21 Remuera Road, Newmarket" },
+          { name: "Solacia", address: "501 New North Road, Auckland" },
+          { name: "Jungle Cave", address: "157a Onehunga Mall, Onehunga" },
+        ] },
+        { area: "Beyond Auckland", places: [
+          { name: "Olah Açaí", address: "Coastlands Shoppingtown, Paraparaumu" },
+          { name: "Savor kiosk at Bin Inn", address: "688 Main Street, Palmerston North" },
+        ] },
+      ],
+    },
+    brandWall: {
+      title: "Our brands and distributors",
+      logos: [
+        { name: "Savor Amazon", img: wix("e3103e_23fcf3b231d144468f751d11796f486d~mv2.png"), dark: true },
+        { name: "Camil", img: wix("e3103e_ac710e7af6374efaae67d823139db2db~mv2.png") },
+        { name: "Bauducco", img: wix("e3103e_8f53f76150a64c689d8794098368225d~mv2.png") },
+        { name: "Bidfood", img: wix("e3103e_474a4e2639ac446cb108595ce940e788~mv2.png") },
+        { name: "Service Foods", img: wix("e3103e_26f065d9bdb644c88122ccbebe306e94~mv2.png") },
+      ],
+    },
+    faq: [
+      { q: "Is the açaí vegan and gluten-free?", a: "Yes. It is plant-based, dairy-free and gluten-free. It contains guarana extract, a natural source of caffeine, so let your team and customers know." },
+      { q: "How do I store it?", a: "Keep it frozen below \u221218 °C. Scoop straight from the freezer, or give a firm tub a few minutes in the chiller. Don't refreeze it once thawed." },
+      { q: "Can I use the same tub in a soft-serve machine?", a: "Yes. The 10 kg and 3 kg tubs work for scooping and for soft-serve." },
+      { q: "Is there a minimum order?", a: "For açaí, two 10 kg tubs or one pack of six 3 kg tubs. Pantry orders are limited to 25 kg each." },
+      { q: "Can I order through Bidfood?", a: "Yes. If you already buy from Bidfood, you can add Savor Amazon açaí to your usual order." },
+    ],
+    band: { kicker: "Cafés, bowl shops, gyms and distributors", title: "Put açaí\non your menu", button: "Ask for a quote", badge: "Machines, açaí\nand training", img: "https://savoramazon.co.nz/assets/journal/soft-serve-vs-scooped-acai-1600-web.webp" },
+    visit: { address: "7/63 Arrenway Drive, Rosedale, Auckland 0632", hours: "Message us to book a visit", phone: "+64 22 384 8086" },
   },
   // Latino Foods é uma empresa real (latinofoods.co.nz): entrega, retirada, atacado e lojas parceiras conferidos no site dela em 23/dez/2026.
   // Bandeiras, estampa, mapa e fotos de arepa e de entrega são do site dela. Paisagens e outros pratos: Unsplash (Sebastian Laverde,
@@ -1092,3 +1243,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };
+
+/** Fonte da loja: a dela, se tiver, ou a do tema. */
+export const fontUrl = (sf: Storefront) =>
+  sf.font ? `https://fonts.googleapis.com/css2?family=${sf.font.replace(/ /g, "+")}:wght@400;500;600;700;800&display=swap` : THEME_FONT_URL[sf.theme];
