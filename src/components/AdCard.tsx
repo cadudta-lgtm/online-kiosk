@@ -6,6 +6,7 @@ import { Countdown } from "./Countdown";
 import { getI18n } from "@/lib/i18n/server";
 import { StarMeter } from "./Stars";
 import { sellerRating } from "@/lib/ranking";
+import { FramedPhoto } from "./FramedPhoto";
 
 export type CardAd = {
   id: string; sellerId?: string; kind?: "PRODUCT" | "SERVICE"; title: string; priceCents: number; city: string; images: string[];
@@ -49,7 +50,7 @@ export async function AdCard({ ad, saved = false, back = "/", countdown = false 
     <div className={ad.previewHref ? "card card-yours" : "card"}>
       <Link href={adHref(ad)} className="card-link">
         <div className="card-img">
-          {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>{t("card.noPhoto")}</span>}
+          {ad.images[0] ? <FramedPhoto src={ad.images[0]} /> : <span>{t("card.noPhoto")}</span>}
           <span className="badges">
             {ad.previewHref && <span className="badge badge-yours">Your ad</span>}
             {deal && <span className="badge badge-deal">-{deal.percent}%</span>}

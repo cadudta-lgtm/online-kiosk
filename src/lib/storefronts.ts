@@ -45,6 +45,7 @@ export type Storefront = {
   house?: House;         // restaurante (tema "brasa"): mesa, tábua, casa e horários
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (tema glow)
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
@@ -838,6 +839,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // Pure Brazil é uma empresa real (purebrazil.co.nz): entregas, horário, endereço e frases conferidos no site dela em 23/dez/2026.
   // A foto do topo é a do site dela, recortada para ficar sem o texto. As fotos de campanha das marcas ficam só no rascunho, não aqui.
   "pure-brazil": {
+    logoColors: { main: "#1e71b7", second: "#3aab35", sun: "#fcd22e" },
     kicker: "Brazilian beauty store",
     features: [
       { icon: "SealCheck", label: "100% original Brazilian brands" },
