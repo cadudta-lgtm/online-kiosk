@@ -8,7 +8,6 @@ import type { Icon as PhIcon } from "@phosphor-icons/react";
 import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
 import { AcademyHero, ClassMosaic, Cut, WeekNumbers, WordWall, readableOnBlack, sportOf } from "./AcademySections";
 import { Channels, Steps, Timetable, weekOf } from "./TypeSections";
-import { StageSlides, type StageSlide } from "./StageSlides";
 import { Brands, Faq, Finder, GlowBand, GlowCatalogue, GlowItem, Lookbook, Offers, Visit } from "./GlowSections";
 import { BrasaView } from "./BrasaView";
 import { Delivery, Dishes, Trade, WorldCatalogue, WorldItem } from "./WorldSections";
@@ -93,7 +92,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const activeSub = q ? menus.flatMap((mm) => mm.items).find((i) => i.q === q) : undefined;
   const popular = [...ads].sort((a, b) => b.views - a.views).slice(0, 3);
   const heroImg = popular[0]?.images[0];
-  const bandImg = sf.band.img ?? (popular[1] ?? popular[0])?.images[0];
+  const worn = ads.filter((a) => a.images.length > 1); // tema glow: a primeira foto é a de quem usa o produto
+  const bandImg = sf.band.img ?? ((sf.theme === "glow" && (worn[1] ?? worn[0])) || (popular[1] ?? popular[0]))?.images[0];
   const fg = store.darkText ? "#1c1b1a" : "#ffffff";
   const segment = STORE_SEGMENTS.find((c) => c.slug === store.segment)?.name;
   const firstAd = (academy && ads.find((a) => /trial/i.test(a.title))) || ads[0];
@@ -115,14 +115,6 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   for (const s of [...fixedSlides, ...adSlides]) {
     if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
   }
-  // Banner com as embalagens na frente: só entram produtos que a loja tem agora; sem nenhum, o slide sai.
-  const stage: StageSlide[] = glow ? (sf.heroStage ?? []).flatMap((s) => {
-    const found = s.packs.flatMap((p) => { const ad = ads.find((a) => a.title.replace(/\s+/g, " ") === p.title && a.images[0]); return ad ? [{ ad, x: p.x, size: p.size }] : []; });
-    if (!found.length) return [];
-    const model = s.img ?? framing(found[0].ad.images[0]).url;
-    const min = Math.min(...found.map((p) => p.ad.priceCents));
-    return [{ model, pos: s.pos, tint: s.tint, label: s.label, price: min > 0 ? `From ${formatPrice(min)}` : "Ask for the price", href: filterHref(s.q), packs: found.map((p) => ({ src: p.ad.images[p.ad.images.length - 1], x: p.x, size: p.size })) }];
-  }) : [];
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
   const logo = store.logoUrl ? <img src={store.logoUrl} alt="" /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
@@ -207,8 +199,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           {live && proof}
         </CountryStage>
       ) : (
-      <section className={`sf-hero${full || stage.length ? " sf-hero-full" : ""}${stage.length ? " gl-staged" : ""}`}>
-        {stage.length ? <StageSlides slides={stage} /> : full && <HeroSlides slides={slides} />}
+      <section className={`sf-hero${full ? " sf-hero-full" : ""}`}>
+        {full && <HeroSlides slides={slides} />}
         <div className="sf-hero-text">
           <span className="sf-kicker">{sf.kicker}{sf.ownWords && city ? ` in ${city}` : ""}</span>
           <h1>{heading}</h1>
@@ -226,7 +218,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           )}
           {proof}
         </div>
-        {!full && !stage.length && <div className="sf-hero-media">
+        {!full && <div className="sf-hero-media">
           <div className="sf-plate">{heroImg ? <img src={heroImg} alt="" /> : <span className="sf-plate-logo">{logo}</span>}</div>
         </div>}
       </section>

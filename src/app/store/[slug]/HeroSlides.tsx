@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export type Slide = { img: string; label?: string; href?: string; pos?: string; sm?: string; mpos?: string; bg?: string };
+export type Slide = { img: string; label?: string; href?: string; pos?: string; sm?: string; mpos?: string; bg?: string; wide?: boolean };
 
 export function HeroSlides({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
@@ -19,7 +19,7 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
     <>
       <div className="sf-slides" aria-hidden="true">
         {slides.map((s, k) => (
-          <div key={s.img} className={`sf-slide${s.sm ? " has-sm" : ""}${s.bg ? " fit" : ""}${k === i ? " on" : ""}`} style={{ ...(s.bg ? { "--img": `url("${s.img}")`, "--bg": s.bg } : { backgroundImage: `url("${s.img}")` }), ...(s.mpos ? { "--mpos": s.mpos } : {}), ...(s.pos ? { "--pos": s.pos } : {}), ...(s.sm ? { "--sm": `url("${s.sm}")` } : {}) } as React.CSSProperties} />
+          <div key={s.img} className={`sf-slide${s.sm ? " has-sm" : ""}${s.bg ? " fit" : ""}${s.wide ? " wide" : ""}${k === i ? " on" : ""}`} style={{ ...(s.bg ? { "--img": `url("${s.img}")`, "--bg": s.bg } : { backgroundImage: `url("${s.img}")` }), ...(s.mpos ? { "--mpos": s.mpos } : {}), ...(s.pos ? { "--pos": s.pos } : {}), ...(s.sm ? { "--sm": `url("${s.sm}")` } : {}) } as React.CSSProperties} />
         ))}
       </div>
       {n > 1 && (
