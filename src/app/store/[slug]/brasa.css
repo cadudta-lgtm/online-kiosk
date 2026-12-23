@@ -1,5 +1,5 @@
-/* BRASA: churrascaria. Verde-garrafa ao fundo, papel de comanda e o amarelo do logo como único destaque. */
-.sf-theme-brasa { --g: #0a2c1f; --g2: #123d2c; --g3: #23543f; --cream: #f6ead2; --soft: #c6d0b9; --ember: #ffd21f; --ember-ink: #1b1a08; --paper: #f8efdc; --ink: #21170f;
+/* BRASA: churrascaria. Verde-garrafa ao fundo e papel de comanda. --ember e --logo são o amarelo e o verde exatos do logo do cliente. */
+.sf-theme-brasa { --g: #0a2c1f; --g2: #123d2c; --g3: #23543f; --cream: #f6ead2; --soft: #c6d0b9; --ember: #ffdd15; --logo: #046839; --ember-ink: #1b1a08; --paper: #f8efdc; --ink: #21170f;
   display: block; padding: 0 0 48px; color: var(--cream); font-family: "Work Sans", system-ui, sans-serif; font-size: 17px; line-height: 1.55; }
 .sf-theme-brasa :is(h1, h2, h3) { font-family: "Alfa Slab One", "Rockwell", serif; font-weight: 400; letter-spacing: 0; color: var(--cream); margin: 0; text-wrap: balance; }
 .sf-theme-brasa h2 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.05; }
@@ -145,8 +145,8 @@ a.br-small { padding: 12px 0; text-decoration: underline; color: var(--ink); fon
 .br-plates a:hover img { transform: scale(1.05); }
 
 /* Preços: o papel que entra pela direita */
-.br-burger { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--g3); color: var(--cream); font-weight: 600; }
-.br-burger:hover { background: #2d674e; }
+.br-burger { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--logo); color: #fff; font-weight: 600; }
+.br-burger:hover { background: #057a43; }
 button.br-btn-line { background: none; }
 html:has(.br-prices[open]) { overflow: hidden; }
 .br-prices { position: fixed; inset: 0 0 0 auto; width: min(500px, 100%); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
@@ -159,7 +159,7 @@ html:has(.br-prices[open]) { overflow: hidden; }
 .sf-theme-brasa .br-prices :focus-visible { outline-color: #0a5c3b; }
 .br-tabs { display: flex; flex: none; flex-wrap: wrap; gap: 8px; padding: 4px 28px 18px; overflow-x: auto; scrollbar-width: none; }
 .br-tabs button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #ebdfc5; color: var(--ink); font-weight: 600; }
-.br-tabs button[aria-pressed="true"] { background: var(--g); color: var(--cream); }
+.br-tabs button[aria-pressed="true"] { background: var(--logo); color: #fff; }
 .br-prices-list { flex: 1; overflow-y: auto; padding: 0 28px calc(28px + env(safe-area-inset-bottom)); }
 .br-prices-list > p { color: #5d4c3a; font-size: 16px; }
 .br-prices-list ul { list-style: none; margin: 8px 0 18px; padding: 0; }
@@ -270,7 +270,7 @@ html:has(.br-prices[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) { html:has(.sf-theme-brasa) { scroll-behavior: smooth; } }
 
 /* Avaliações do Kiosk dentro da página publicada */
-.sf-theme-brasa .box { --ink: #f6ead2; --ink-2: #dfd8c2; --muted: #c6d0b9; --line: #23543f; --surface: #123d2c; --awning: #ffd21f; margin: 24px 48px 0; background: var(--g2); border-color: var(--g3); color: var(--cream); box-shadow: none; }
+.sf-theme-brasa .box { --ink: #f6ead2; --ink-2: #dfd8c2; --muted: #c6d0b9; --line: #23543f; --surface: #123d2c; --awning: #ffdd15; margin: 24px 48px 0; background: var(--g2); border-color: var(--g3); color: var(--cream); box-shadow: none; }
 .sf-theme-brasa .box h2 { font-size: 27px; }
 .sf-theme-brasa .box a { color: var(--ember); }
 @media (max-width: 1100px) { .sf-theme-brasa .box { margin-inline: 28px; } }
