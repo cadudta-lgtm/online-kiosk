@@ -36,7 +36,9 @@ export const discount = (priceCents: number, wasCents?: number) =>
 /**
  * Enquadramento da foto no fim do endereço, depois de "#":
  *   crop=x,y,w  recorte quadrado (em %: canto esquerdo, topo e largura)
- *   pos=75,50   ponto da foto que fica no centro;  mpos = o mesmo no banner do celular;  sq = o mesmo nos quadros quadrados
+ *   pos=75,50   ponto da foto que fica no centro;  mpos = o mesmo no banner do celular
+ *   fit=42,46   foto larga em quadro quadrado: mostra inteira a faixa que começa em 42% e tem 46% da largura (sem cortar logos nem pessoas)
+ *   top=50a9c7  cor do alto da foto, que completa o quadro acima dela
  *   bg=7a0d2a   cor do fundo da foto: ela entra no banner, e o fundo continua nessa cor
  *   hero=1      foto recortada (fundo transparente) que vira a capa do restaurante (tema "brasa")
  */
@@ -46,14 +48,16 @@ export function framing(src: string) {
   const nums = (k: string) => (p.get(k) ?? "").split(",").map(Number).filter((n) => Number.isFinite(n) && n >= 0 && n <= 100);
   const at = (k: string) => { const n = nums(k); return p.has(k) && n.length === 2 ? `${n[0]}% ${n[1]}%` : undefined; };
   const c = p.has("crop") ? nums("crop") : [];
-  const bg = p.get("bg");
+  const fit = p.has("fit") ? nums("fit") : [];
+  const hex = (v: string | null) => (v && /^[0-9a-f]{6}$/i.test(v) ? `#${v}` : undefined);
   return {
     url,
     pos: at("pos"),
     mpos: at("mpos"),
     hero: p.has("hero"),
-    sq: at("sq"),
+    fit: fit.length === 2 && fit[1] > 0 ? { x: fit[0], w: fit[1] } : undefined,
+    top: hex(p.get("top")),
     crop: c.length === 3 && c[2] > 0 && c[2] < 100 ? { x: c[0], y: c[1], w: c[2] } : undefined,
-    bg: bg && /^[0-9a-f]{6}$/i.test(bg) ? `#${bg}` : undefined,
+    bg: hex(p.get("bg")),
   };
 }
