@@ -11,6 +11,7 @@ import { AcademyHero, ClassMosaic, Cut, WeekNumbers, WordWall, readableOnBlack, 
 import { Channels, Steps, Timetable, weekOf } from "./TypeSections";
 import { Brands, Faq, Finder, GlowBand, GlowCatalogue, GlowItem, Lookbook, Offers, Visit } from "./GlowSections";
 import { BrasaView } from "./BrasaView";
+import { AcaiView } from "./AcaiView";
 import { Compare, Photos, Recipes, Stockists } from "./TradeSections";
 import { Delivery, Dishes, Trade, WorldCatalogue, WorldItem } from "./WorldSections";
 import { CountryStage } from "./CountryStage";
@@ -128,6 +129,9 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
   const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
   if (sf.theme === "brasa" && sf.house) return <BrasaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} prices={pricesHref} onPrices={onPrices} />;
+
+  // Tema "cacho": página própria. A de preços, se um dia houver preço, é a compartilhada.
+  if (sf.acai && !onPrices) return <AcaiView store={store} sf={sf} range={sf.acai} ads={ads} heading={heading} chat={chatHref} base={base} prices={pricesHref} sp={sp} live={live} socials={SOCIALS} />;
 
   const proof = (
     <div className="sf-proof">
