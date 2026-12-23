@@ -40,7 +40,7 @@ export const discount = (priceCents: number, wasCents?: number) =>
  *   fit=42,46   foto larga em quadro quadrado: mostra inteira a faixa que começa em 42% e tem 46% da largura (sem cortar logos nem pessoas)
  *   top=50a9c7  cor do alto da foto, que completa o quadro acima dela
  *   bg=7a0d2a   cor do fundo da foto: ela entra no banner, e o fundo continua nessa cor
- *   hero=1      foto recortada (fundo transparente) que vira a capa do restaurante (tema "brasa")
+ *   hero=1      foto grande que passa na capa do restaurante (tema "brasa")
  */
 export function framing(src: string) {
   const [url, hash = ""] = src.split("#");

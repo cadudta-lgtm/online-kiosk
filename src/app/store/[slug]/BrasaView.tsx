@@ -9,6 +9,7 @@ import { externalUrl, formatPrice } from "@/lib/format";
 import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
 import { Comanda } from "./Comanda";
+import { HeroSlides } from "./HeroSlides";
 import { OpenNow } from "./OpenNow";
 import { PriceButton, PriceList } from "./PriceList";
 import type { Live, ViewAd, ViewStore } from "./StoreView";
@@ -41,8 +42,9 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
   const dishes = (live ? [...ads].reverse() : ads).map((ad) => ({ ad, ...productLines(ad.description) }));
   const order = [...Object.keys(house.courseNotes ?? {}), ...dishes.map((d) => d.course ?? "Menu")];
   const courses = [...new Set(order)].map((name) => ({ name, list: dishes.filter((d) => (d.course ?? "Menu") === name) })).filter((c) => c.list.length > 0);
-  // Capa: a foto recortada que o dono marcou com #hero=1; sem ela, a foto de ponta a ponta do tema.
-  const cutout = ads.flatMap((a) => a.images).map(framing).find((f) => f.hero)?.url;
+  // Capa em movimento: as fotos dos pratos marcadas com #hero=1; sem nenhuma, a foto do tema.
+  const own = ads.flatMap((a) => a.images).map(framing).filter((f) => f.hero).map((f) => ({ img: f.url, pos: f.pos, mpos: f.mpos }));
+  const slides = own.length ? own : [house.hero];
   const photos = (ad: ViewAd) => ad.images.filter((src) => !framing(src).hero);
   const plates = tile(dishes.filter((d) => photos(d.ad).length > 0).slice(0, 16).map(({ ad }) => ({ ad, star: ad.images.some((src) => framing(src).hero) })));
   const main = house.places[0];
@@ -60,26 +62,20 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
         </div>
       )}
 
-      <section className={`br-hero${cutout ? " cut" : ""}`}>
-        {cutout ? <img className="br-hero-cut" src={cutout} alt={house.board ? "Sharing board with grilled meats, cassava and fries" : ""} fetchPriority="high" /> : (
-          <>
-            <img className="br-hero-img" src={house.hero.img} alt="" fetchPriority="high" style={{ "--pos": house.hero.pos, "--mpos": house.hero.mpos ?? house.hero.pos } as React.CSSProperties} />
-            <span className="br-embers" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>
-          </>
-        )}
-        <header className="br-nav">
-          <Link href={base || "#top"} className="br-brand">
-            {store.logoUrl && <img src={store.logoUrl} alt="" />}
-            <b>{store.name}</b>
-          </Link>
-          <nav aria-label={`${store.name} menu`}>
-            <a href="#menu">Menu</a>
-            {house.board && <a href="#board">Sharing board</a>}
-            <a href="#visit">Visit</a>
-          </nav>
-          {courses.length > 0 && <PriceButton className="br-burger">Prices</PriceButton>}
-        </header>
+      <header className="br-nav">
+        {courses.length > 0 && <PriceButton className="br-burger">Prices</PriceButton>}
+        <nav aria-label={`${store.name} menu`}>
+          <a href="#menu">Menu</a>
+          {house.board && <a href="#board">Sharing board</a>}
+          <a href="#visit">Visit</a>
+        </nav>
+        <Link href={base || "#top"} className="br-brand"><b>{store.name}</b></Link>
+        <a href="#table" className="br-btn-line">{sf.cta}</a>
+      </header>
+      <section className="br-hero">
+        <HeroSlides slides={slides} />
         <div className="br-hero-text">
+          {store.logoUrl && <img src={store.logoUrl} alt={`${store.name} logo`} />}
           <h1>{heading}</h1>
           <p>{sf.sub}</p>
           <div className="br-actions">
@@ -122,7 +118,7 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
         {owner && <AddListingCta status={live?.verification} count={ads.length} />}
       </section>
       {courses.length > 0 && (
-        <PriceList note={house.menuNote} courses={courses.map((c) => ({
+        <PriceList note={house.menuNote} links={[["#menu", "Dishes"], ...(house.board ? [["#board", "Sharing board"]] : []), ["#visit", "Visit"]]} courses={courses.map((c) => ({
           name: c.name, note: house.courseNotes?.[c.name],
           items: c.list.map(({ ad, text }) => ({ id: ad.id, href: href(ad.id), title: ad.title, text: text.split("\n")[0], price: price(ad) })),
         }))} />

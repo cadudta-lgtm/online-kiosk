@@ -16,7 +16,7 @@ export function PriceButton({ children, className }: { children: React.ReactNode
   );
 }
 
-export function PriceList({ courses, note }: { courses: PriceCourse[]; note?: string }) {
+export function PriceList({ courses, note, links }: { courses: PriceCourse[]; note?: string; links: string[][] }) {
   const box = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState(0);
   useEffect(() => {
@@ -54,6 +54,7 @@ export function PriceList({ courses, note }: { courses: PriceCourse[]; note?: st
           </ul>
           {note && <p>{note}</p>}
         </div>
+        <nav className="br-prices-nav" aria-label="On this page">{links.map(([to, label]) => <a key={to} href={to} onClick={close}>{label}</a>)}</nav>
       </div>
     </dialog>
   );
