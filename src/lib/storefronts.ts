@@ -31,6 +31,7 @@ export type Storefront = {
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
   pattern?: string;      // estampa da marca, bem clara ao fundo
+  logoColors?: [string, string]; // cores exatas do logo do cliente, usadas em detalhes da página
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
@@ -853,7 +854,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   },
   // Latino Foods é uma empresa real (latinofoods.co.nz): entrega, retirada, atacado e lojas parceiras conferidos no site dela em 23/dez/2026.
   // Bandeiras, estampa, mapa e fotos de arepa e de entrega são do site dela. Paisagens e outros pratos: Unsplash (Sebastian Laverde,
-  // gustavo nacht, stephan de MARANTHI, Samuel Quek, Eddie Kiszka, Cynthia Winward, Felippe Lopes, Frankie Lopez, Alexandre Debiève, Pirata Studio Film).
+  // Lena Polishko, gustavo nacht, stephan de MARANTHI, Samuel Quek, Eddie Kiszka, Cynthia Winward, Felippe Lopes, Frankie Lopez, Alexandre Debiève, Pirata Studio Film).
   "latino-foods": {
     theme: "world",
     ownWords: true,
@@ -864,6 +865,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { label: "Countries", items: [s("Colombia", "from: colombia"), s("Brazil", "from: brazil"), s("Mexico", "from: mexico"), s("Argentina", "from: argentina"), s("Peru", "from: peru"), s("Venezuela", "from: venezuela")] },
       { label: "Pantry", items: [s("Coffee & mate", "kind: coffee"), s("Flours & tapioca", "kind: flours"), s("Chillies & sauces", "kind: chillies"), s("Sweets", "kind: sweets")] },
     ],
+    logoColors: ["#78BA5F", "#009EE1"], // verde de "Latino" e azul de "Foods", medidos no logo do cartão-presente do site deles
     pattern: "https://static.wixstatic.com/media/b0568f_03457fdaf09b457ca8b481f576eda737~mv2.png/v1/fit/w_1200,h_1200,q_80/pattern.png",
     countries: [
       { name: "Colombia", flag: flag("ad467329806b453baf152608721f5c40"), stage: { color: "#FFC21A", img: unsplash("1768407683196-521a0764da27", 2000), sm: unsplash("1768407683196-521a0764da27", 1000), line: "Single-origin coffee, drinking chocolate and guava sweets." } },
@@ -882,8 +884,8 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     ],
     delivery: {
       title: "From our warehouse to your kitchen",
-      img: "https://static.wixstatic.com/media/58924e_22f07e627a1f4fb09464c22e7a3df17c~mv2.png/v1/fit/w_1000,h_1250,q_85/delivery.png",
-      alt: "Unpacking Latin American groceries on a kitchen bench",
+      img: "https://images.unsplash.com/photo-1696229487537-db1a10542298?w=1000&h=1150&q=78&fit=crop&auto=format", // sem marcas: a foto gerada por IA do site deles deforma os rótulos
+      alt: "Pineapple, oranges and lemons spilling out of a shopping bag in the sun",
       items: [
         { title: "Free over $100", text: "Delivery is free on orders of $100 or more. Below that, we'll tell you the cost for your address." },
         { title: "Anywhere in New Zealand", text: "Sent with NZ Post, Monday to Friday, rural addresses included." },

@@ -18,7 +18,8 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 
 /* barra */
 .sf-theme-world .sf-nav { margin-bottom: -96px; border: 0; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-radius: 99px; padding: 10px 10px 10px 28px; background: rgba(255,255,255,.93); box-shadow: var(--lift); }
-.sf-theme-world .sf-brand b { font-size: 19px; font-weight: 700; color: var(--store); white-space: nowrap; }
+/* sem o arquivo do logo, o nome fica em texto comum: não imitamos a arte deles */
+.sf-theme-world .sf-brand b { font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
 .sf-theme-world .sf-menu a { color: var(--ink); font-size: 15px; }
 .sf-theme-world .sf-cta { min-height: 46px; background: var(--store); color: #fff; }
 .sf-theme-world .sf-drop { border: 0; border-radius: 24px; }
@@ -44,7 +45,7 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .wd-shelf ul { list-style: none; margin: 16px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .wd-shelf li a { display: block; color: var(--ink); text-decoration: none; }
 .wd-shelf li span { display: block; aspect-ratio: 1; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--sf-tint2); }
-.wd-shelf li img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform .5s ease; }
+.wd-shelf li img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s ease; }
 .wd-shelf li a:hover img { transform: scale(1.07); }
 .wd-shelf li b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 10px; font-size: 14.5px; line-height: 1.3; font-weight: 600; }
 .wd-shelf li em { font-style: normal; font-weight: 700; font-size: 16px; }
@@ -61,11 +62,11 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .sf-theme-world .wd-cat { margin-top: -16px; }
 .wd-cat-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .sf-theme-world .sf-search { flex: 0 1 460px; margin: 0; border-radius: 99px; padding: 5px 5px 5px 20px; box-shadow: var(--lift); }
-.sf-theme-world .sf-search .sf-btn { border-radius: 99px; background: var(--store); color: #fff; }
+.sf-theme-world .sf-search .sf-btn { border-radius: 99px; background: var(--logo-b, var(--store)); color: var(--ink); }
 .wd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 30px; }
 .wd-filters a { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px; border-radius: 99px; background: rgba(255,255,255,.85); color: var(--ink); font-size: 15.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .25s; }
 .wd-filters a:hover { background: var(--sf-tint2); }
-.wd-filters a.on { background: var(--store); color: #fff; }
+.wd-filters a.on { background: var(--logo-b, var(--store)); color: var(--ink); }
 .wd-filters img { width: 24px; height: 24px; margin-left: -6px; }
 .wd-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
 .wd-grid > li { display: flex; flex-direction: column; background: #fff; border-radius: 34px; padding: 14px 14px 16px; box-shadow: var(--lift); transition: transform .4s ease; }
@@ -134,15 +135,15 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .wd-cities { display: flex; flex-wrap: wrap; gap: 8px; }
 .wd-cities button { min-height: 44px; padding: 0 17px; border: 0; border-radius: 99px; background: rgba(255,255,255,.8); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .wd-cities button:hover { background: #fff; }
-.wd-cities button[aria-pressed="true"] { background: var(--store); color: #fff; }
+.wd-cities button[aria-pressed="true"] { background: var(--logo-b, var(--store)); color: var(--ink); }
 .wd-places ul { list-style: none; margin: 22px 0 0; padding: 0; min-height: 316px; }
 .wd-places li a { display: flex; align-items: center; gap: 14px; min-height: 72px; margin-bottom: 7px; padding: 10px 20px; border-radius: 26px; background: #fff; color: var(--soft); font-size: 15.5px; line-height: 1.4; text-decoration: none; }
-.wd-places li svg { flex: none; color: var(--store); }
+.wd-places li svg { flex: none; color: var(--logo-b, var(--store)); }
 .wd-places li b { display: block; color: var(--ink); font-size: 17px; }
 .wd-places li em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--store); }
 .wd-places li a:hover em { text-decoration: underline; }
 
-.wd-trade { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 44px 56px; border-radius: 44px; background: rgba(255,194,26,.4); }
+.wd-trade { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 44px 56px; border-radius: 44px; background: var(--logo-a, var(--sun)); }
 .sf-theme-world .wd-trade h2 { font-size: clamp(24px, 2.6vw, 38px); }
 .sf-theme-world .wd-trade .sf-btn { flex: none; background: var(--ink); color: #fff; }
 .sf-theme-world .gl-faq { grid-template-columns: 1fr 2fr; }
@@ -175,8 +176,8 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .wd-box p { margin: 16px 0; }
 .wd-free progress { display: block; width: 100%; height: 12px; margin-top: 10px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--sf-tint); }
 .wd-free progress::-webkit-progress-bar { background: var(--sf-tint); }
-.wd-free progress::-webkit-progress-value { background: var(--sun); border-radius: 99px; transition: width .4s ease; }
-.wd-free progress::-moz-progress-bar { background: var(--sun); }
+.wd-free progress::-webkit-progress-value { background: var(--logo-a, var(--sun)); border-radius: 99px; transition: width .4s ease; }
+.wd-free progress::-moz-progress-bar { background: var(--logo-a, var(--sun)); }
 .wd-box ul { list-style: none; margin: 0; padding: 0; }
 .wd-box li { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--sf-tint2); }
 .wd-box li img { width: 58px; height: 58px; object-fit: contain; }

@@ -153,7 +153,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   );
 
   return (
-    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}`} id="top" style={(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color, ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}) } : {}) as React.CSSProperties}>
+    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}`} id="top" style={(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color, ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo-a": sf.logoColors[0], "--logo-b": sf.logoColors[1] } : {}) } : {}) as React.CSSProperties}>
       {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       {owner && (
         <div className="sf-owner">
