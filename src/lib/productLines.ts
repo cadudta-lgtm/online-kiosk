@@ -2,17 +2,21 @@
 //   Brand: Natura        -> a marca, acima do nome
 //   Was: $65             -> preço antigo riscado e o desconto
 //   Photo: Natura        -> crédito da foto de campanha, na página do produto
+//   From: Brazil         -> país de origem (lojas com vitrine por país, tema "world")
+//   Kind: Sweets         -> prateleira da loja, usada nos filtros (q: "kind: sweets")
 // Elas saem do texto e viram parte do cartão. Nenhuma mudança no banco.
 
-const LINE = /^[ \t]*(brand|was|photo):[ \t]*(.+?)[ \t]*$/gim;
+const LINE = /^[ \t]*(brand|was|photo|from|kind):[ \t]*(.+?)[ \t]*$/gim;
 
-export type ProductLines = { brand?: string; wasCents?: number; credit?: string; text: string };
+export type ProductLines = { brand?: string; wasCents?: number; credit?: string; from?: string; text: string };
 
 export function productLines(description: string): ProductLines {
   const out: ProductLines = { text: description.replace(LINE, "").replace(/\n{3,}/g, "\n\n").trim() };
   for (const [, key, value] of description.matchAll(LINE)) {
     if (/^brand$/i.test(key)) out.brand = value;
     else if (/^photo$/i.test(key)) out.credit = value;
+    else if (/^from$/i.test(key)) out.from = value;
+    else if (/^kind$/i.test(key)) continue; // só para os filtros
     else {
       const cents = Math.round(Number(value.replace(/[^\d.]/g, "")) * 100);
       if (cents > 0) out.wasCents = cents;
