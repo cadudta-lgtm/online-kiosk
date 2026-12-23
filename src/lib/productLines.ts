@@ -2,19 +2,23 @@
 //   Brand: Natura        -> a marca, acima do nome
 //   Was: $65             -> preço antigo riscado e o desconto
 //   Photo: Natura        -> crédito da foto de campanha, na página do produto
+//   Course: Churrasco    -> parte do cardápio (restaurantes, tema "brasa")
+//   Say: pee-KAHN-ya     -> como se fala o nome do prato
 //   From: Brazil         -> país de origem (lojas com vitrine por país, tema "world")
 //   Kind: Sweets         -> prateleira da loja, usada nos filtros (q: "kind: sweets")
 // Elas saem do texto e viram parte do cartão. Nenhuma mudança no banco.
 
-const LINE = /^[ \t]*(brand|was|photo|from|kind):[ \t]*(.+?)[ \t]*$/gim;
+const LINE = /^[ \t]*(brand|was|photo|from|kind|course|say):[ \t]*(.+?)[ \t]*$/gim;
 
-export type ProductLines = { brand?: string; wasCents?: number; credit?: string; from?: string; text: string };
+export type ProductLines = { brand?: string; wasCents?: number; credit?: string; from?: string; course?: string; say?: string; text: string };
 
 export function productLines(description: string): ProductLines {
   const out: ProductLines = { text: description.replace(LINE, "").replace(/\n{3,}/g, "\n\n").trim() };
   for (const [, key, value] of description.matchAll(LINE)) {
     if (/^brand$/i.test(key)) out.brand = value;
     else if (/^photo$/i.test(key)) out.credit = value;
+    else if (/^course$/i.test(key)) out.course = value;
+    else if (/^say$/i.test(key)) out.say = value;
     else if (/^from$/i.test(key)) out.from = value;
     else if (/^kind$/i.test(key)) continue; // só para os filtros
     else {
@@ -36,6 +40,7 @@ export const discount = (priceCents: number, wasCents?: number) =>
  *   fit=42,46   foto larga em quadro quadrado: mostra inteira a faixa que começa em 42% e tem 46% da largura (sem cortar logos nem pessoas)
  *   top=50a9c7  cor do alto da foto, que completa o quadro acima dela
  *   bg=7a0d2a   cor do fundo da foto: ela entra no banner, e o fundo continua nessa cor
+ *   hero=1      foto grande que passa na capa do restaurante (tema "brasa")
  */
 export function framing(src: string) {
   const [url, hash = ""] = src.split("#");
@@ -49,6 +54,7 @@ export function framing(src: string) {
     url,
     pos: at("pos"),
     mpos: at("mpos"),
+    hero: p.has("hero"),
     fit: fit.length === 2 && fit[1] > 0 ? { x: fit[0], w: fit[1] } : undefined,
     top: hex(p.get("top")),
     crop: c.length === 3 && c[2] > 0 && c[2] < 100 ? { x: c[0], y: c[1], w: c[2] } : undefined,
