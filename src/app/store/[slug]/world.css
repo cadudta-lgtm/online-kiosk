@@ -62,11 +62,11 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .sf-theme-world .wd-cat { margin-top: -16px; }
 .wd-cat-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .sf-theme-world .sf-search { flex: 0 1 460px; margin: 0; border-radius: 99px; padding: 5px 5px 5px 20px; box-shadow: var(--lift); }
-.sf-theme-world .sf-search .sf-btn { border-radius: 99px; background: var(--logo-b, var(--store)); color: var(--ink); }
+.sf-theme-world .sf-search .sf-btn { border-radius: 99px; background: var(--logo, var(--store)); color: var(--ink); }
 .wd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 30px; }
 .wd-filters a { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px; border-radius: 99px; background: rgba(255,255,255,.85); color: var(--ink); font-size: 15.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .25s; }
 .wd-filters a:hover { background: var(--sf-tint2); }
-.wd-filters a.on { background: var(--logo-b, var(--store)); color: var(--ink); }
+.wd-filters a.on { background: var(--logo, var(--store)); color: var(--ink); }
 .wd-filters img { width: 24px; height: 24px; margin-left: -6px; }
 .wd-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
 .wd-grid > li { display: flex; flex-direction: column; background: #fff; border-radius: 34px; padding: 14px 14px 16px; box-shadow: var(--lift); transition: transform .4s ease; }
@@ -135,15 +135,15 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .wd-cities { display: flex; flex-wrap: wrap; gap: 8px; }
 .wd-cities button { min-height: 44px; padding: 0 17px; border: 0; border-radius: 99px; background: rgba(255,255,255,.8); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .wd-cities button:hover { background: #fff; }
-.wd-cities button[aria-pressed="true"] { background: var(--logo-b, var(--store)); color: var(--ink); }
+.wd-cities button[aria-pressed="true"] { background: var(--logo, var(--store)); color: var(--ink); }
 .wd-places ul { list-style: none; margin: 22px 0 0; padding: 0; min-height: 316px; }
 .wd-places li a { display: flex; align-items: center; gap: 14px; min-height: 72px; margin-bottom: 7px; padding: 10px 20px; border-radius: 26px; background: #fff; color: var(--soft); font-size: 15.5px; line-height: 1.4; text-decoration: none; }
-.wd-places li svg { flex: none; color: var(--logo-b, var(--store)); }
+.wd-places li svg { flex: none; color: var(--logo, var(--store)); }
 .wd-places li b { display: block; color: var(--ink); font-size: 17px; }
 .wd-places li em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--store); }
 .wd-places li a:hover em { text-decoration: underline; }
 
-.wd-trade { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 44px 56px; border-radius: 44px; background: var(--logo-a, var(--sun)); }
+.wd-trade { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 44px 56px; border-radius: 44px; background: var(--logo2, var(--sun)); }
 .sf-theme-world .wd-trade h2 { font-size: clamp(24px, 2.6vw, 38px); }
 .sf-theme-world .wd-trade .sf-btn { flex: none; background: var(--ink); color: #fff; }
 .sf-theme-world .gl-faq { grid-template-columns: 1fr 2fr; }
@@ -176,8 +176,8 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .wd-box p { margin: 16px 0; }
 .wd-free progress { display: block; width: 100%; height: 12px; margin-top: 10px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--sf-tint); }
 .wd-free progress::-webkit-progress-bar { background: var(--sf-tint); }
-.wd-free progress::-webkit-progress-value { background: var(--logo-a, var(--sun)); border-radius: 99px; transition: width .4s ease; }
-.wd-free progress::-moz-progress-bar { background: var(--logo-a, var(--sun)); }
+.wd-free progress::-webkit-progress-value { background: var(--logo2, var(--sun)); border-radius: 99px; transition: width .4s ease; }
+.wd-free progress::-moz-progress-bar { background: var(--logo2, var(--sun)); }
 .wd-box ul { list-style: none; margin: 0; padding: 0; }
 .wd-box li { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--sf-tint2); }
 .wd-box li img { width: 58px; height: 58px; object-fit: contain; }
