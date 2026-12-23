@@ -148,11 +148,11 @@ export const BONITA: Salon = {
     },
   ],
   hero: { img: room("newphoto1"), alt: "Bonita Brazilian reception: orange velvet chairs and a monstera in front of a plaster wall with the studio's name" },
-  // Fotos de banco (Unsplash, uso livre), até o estúdio mandar as próprias. Na primeira, só o fundo cinza virou branco.
+  // Fotos de banco (Unsplash, uso livre), até o estúdio mandar as próprias. A primeira usa o fundo da própria foto, que continua na faixa.
   services: {
     title: "Smooth for up to three weeks",
     text: "One small area or head to toe. Choose where to start, then add anything else you'd like done on the same day.",
-    lead: { img: "/store/salon-woman.webp", alt: "Woman in a white towel, seen from the side, with smooth bare shoulders and arms", w: 1200, h: 1798 },
+    lead: { img: "/store/salon-woman.webp", alt: "Woman seen from behind, hair up, a black jacket off her shoulders and her smooth back bare", w: 1200, h: 1800 },
     photos: [
       { label: "Legs", tab: "women:1", img: stock("1655812981900-9eea780ba993"), alt: "Smooth legs resting over the arm of a green velvet sofa", w: 1400, h: 933 },
       { label: "Arms", tab: "women:2", img: stock("1791232776234-083dddacf26a"), alt: "Smiling woman in a white halter top with bare arms", w: 1400, h: 2098 },

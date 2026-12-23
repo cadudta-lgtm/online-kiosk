@@ -35,6 +35,7 @@ export function PriceList({ menus, packs, studios, tanStudio, start, book, extra
           <button type="button" aria-pressed={tab === TAN} onClick={() => setTab(TAN)}>Spray tan</button>
         </div>
       </div>
+      <div className="vl-sheet">
       <div className="vl-cols">
         {menu && block("Sets", menu.sets.map((s) => {
           const apart = s.parts.reduce((n, alt) => n + price.get(alt[0])!, 0);
@@ -46,8 +47,9 @@ export function PriceList({ menus, packs, studios, tanStudio, start, book, extra
         }))))}
         {!menu && block(tanTitle, packs.map((p) => ({ name: p.count === 1 ? "One tan" : `${p.count} tans`, price: money(p.price), text: p.count > 1 ? `${money(p.price / p.count)} each` : undefined })))}
       </div>
+      </div>
       {extra.length > 0 && (
-        <div className="vl-extra">
+        <div className="vl-extra vl-sheet">
           <h2>More from the studio</h2>
           <ul>{extra.map((x) => { const l = <><span><b>{x.title}</b><small>{x.text}</small></span><strong>{x.price}</strong></>; return <li key={x.id}>{x.href ? <a href={x.href}>{l}</a> : <div>{l}</div>}</li>; })}</ul>
         </div>

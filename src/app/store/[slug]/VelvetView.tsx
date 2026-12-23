@@ -1,4 +1,4 @@
-// Página de estúdio de depilação (tema "velvet"): a recepção de veludo laranja na capa, os serviços em fotos, a visita montada pelo cliente, os preços em página à parte (?view=prices) e as cabines pretas e douradas do bronzeamento.
+// Página de estúdio de depilação (tema "velvet"): a recepção de veludo laranja na capa, os serviços em fotos, a visita montada pelo cliente, os preços em página à parte (/prices) e as cabines pretas e douradas do bronzeamento.
 import "./velvet.css";
 import Link from "next/link";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
@@ -15,9 +15,9 @@ import type { Live, ViewAd, ViewStore } from "./StoreView";
 
 type Social = "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin";
 
-export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, live, socials }: {
+export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, view, live, socials }: {
   store: ViewStore; sf: Storefront; salon: Salon; ads: ViewAd[]; heading: string; chat: string; base: string;
-  sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[];
+  sp: Record<string, string | string[] | undefined>; view?: "prices"; live?: Live; socials: readonly (readonly [Social, string])[];
 }) {
   const owner = !!live?.owner;
   // O preço do anúncio manda; os anúncios que não estão na lista aparecem depois dela.
@@ -27,9 +27,9 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
   const packs = salon.tan.packs.map((p) => (p.count === 1 && priced.has("Full body spray tan") ? { ...p, price: priced.get("Full body spray tan")! } : p));
   const extra = ads.filter((a) => !known.has(a.title));
   const { studios, open, closed, growth } = salon;
-  // Regra do Carlos: nenhum preço na primeira página. A lista fica em ?view=prices; na visita, o preço só aparece quando o cliente escolhe.
+  // Regra do Carlos: nenhum preço na primeira página. A lista fica em /prices, com o desenho desta loja; na visita, o preço só aparece quando o cliente escolhe.
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
-  const priceView = one("view") === "prices", home = priceView ? base || "/" : "", pricesUrl = `${base}?view=prices`;
+  const priceView = view === "prices", home = priceView ? base || "/" : "", pricesUrl = `${base}/prices`;
 
   return (
     <div className="store sf sf-theme-velvet sf-own" id="top">
@@ -72,12 +72,12 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
 
       <section id="services" className="vl-serv" aria-labelledby="vl-serv-h">
         <div className="vl-serv-top">
-          <img src={salon.services.lead.img} alt={salon.services.lead.alt} width={salon.services.lead.w} height={salon.services.lead.h} />
           <div>
             <h2 id="vl-serv-h">{salon.services.title}</h2>
             <p>{salon.services.text}</p>
             <a href="#book" className="vl-btn">Choose your services</a>
           </div>
+          <img src={salon.services.lead.img} alt={salon.services.lead.alt} width={salon.services.lead.w} height={salon.services.lead.h} />
         </div>
         <div className="vl-serv-band">
           <ul>{salon.services.photos.map((p) => <li key={p.label} style={{ "--r": p.w / p.h } as React.CSSProperties}><a href="#book" data-tab={p.tab}><img src={p.img} alt={p.alt} width={p.w} height={p.h} loading="lazy" /><b>{p.label}</b></a></li>)}</ul>
@@ -87,7 +87,7 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
       <PlanVisit salon={{ studios, open, closed, growth, menus, tan: { studio: salon.tan.studio, packs } }} name={store.name} chat={chat} live={!!live} start={one("tab")} />
 
       {extra.length > 0 && (
-        <section className="vl-extra" aria-label="More from the studio">
+        <section className="vl-extra vl-sand" aria-label="More from the studio">
           <h2>More from the studio</h2>
           <ul>{extra.map((a) => <li key={a.id}><Link href={live ? `/listing/${a.id}` : pricesUrl}><span><b>{a.title}</b><small>{a.description.split("\n")[0]}</small></span></Link></li>)}</ul>
         </section>
@@ -109,7 +109,7 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
             <p>{salon.tan.text}</p>
             <div className="vl-actions">
               <a href="#book" className="vl-btn" data-pick="tan1">Add a spray tan</a>
-              <Link href={`${pricesUrl}&list=tan`} className="vl-link">Tan prices and packs</Link>
+              <Link href={`${pricesUrl}?list=tan`} className="vl-link">Tan prices and packs</Link>
             </div>
           </div>
           <div className="vl-tan-tips">
