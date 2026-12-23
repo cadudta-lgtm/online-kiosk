@@ -19,7 +19,7 @@ export type Storefront = {
   brands?: string[];     // marcas que filtram o catálogo
   occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
   scenery?: { features?: string; tiles?: string; catalogue?: string }; // paisagens claras ao fundo das seções
-  heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; fotos extras do banner carrossel (antes das fotos dos anúncios)
+  heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
@@ -656,11 +656,11 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { label: "Home & BBQ", items: [s("Churrasco", "churrasco"), s("Hair care", "hair cream"), s("Outdoor", "outdoor")] },
     ],
     heroSlides: [
-      // Os três temas do carrossel do site deles, com fotos em alta resolução
-      { img: unsplash("1626203047621-5d7a84c9812b", 2400), label: "Grape juice", q: "grape juice", pos: "center 44%" },
-      { img: unsplash("1762304887659-7d4127c1e2e6", 2400), label: "Panettone", q: "panettone", pos: "center 42%" },
-      // Foto do carrossel do próprio cliente, sem a faixa clara do topo. O Guaraná está esgotado lá: a legenda abre as bebidas, sem prometer a lata.
-      { img: "https://static.wixstatic.com/media/d6f6f9_28938ef2578247058c2312038757fccb~mv2.jpg/v1/crop/x_118,y_13,w_1200,h_487/fill/w_1200,h_487,al_c,q_92/guarana.jpg", label: "Brazilian drinks", q: "drink", pos: "88% center" },
+      // Os três temas do carrossel do site deles. Fotos enviadas ou indicadas pelo Carlos (suco: casamadeira.com.br), tratadas: sem ícones, resolução maior. `sm` = foto do celular (5:4).
+      { img: "/demo/brazil-express/suco-uva.jpg", sm: "/demo/brazil-express/suco-uva-sm.jpg", label: "Grape juice", q: "grape juice", pos: "right center" },
+      { img: "/demo/brazil-express/chocottone.jpg", sm: "/demo/brazil-express/chocottone-sm.jpg", label: "Panettone", q: "panettone", pos: "right center" },
+      // O Guaraná está esgotado no site deles: a legenda abre as bebidas, sem prometer a lata.
+      { img: "/demo/brazil-express/guarana.jpg", sm: "/demo/brazil-express/guarana-sm.jpg", label: "Brazilian drinks", q: "drink", pos: "right center" },
       { img: unsplash("1784217066854-f2d84aa49532"), label: "Pão de queijo", q: "pão de queijo" },
       { img: unsplash("1558030154-d3605e91d892"), label: "Churrasco", q: "churrasco" },
     ],

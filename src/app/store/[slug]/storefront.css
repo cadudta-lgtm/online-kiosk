@@ -234,6 +234,7 @@ body:has(.sf-theme-salon, .sf-pt-salon) .footer a:not(.btn-accent), body:has(.sf
   .sf-hero-full::before { display: none; }
   .sf-hero-full .sf-slides { position: relative; inset: auto; grid-area: 1 / 1; width: 100%; aspect-ratio: 5 / 4; z-index: 0; overflow: hidden; }
   .sf-hero-full .sf-slide { background-position: center top; transform: none; transition: opacity .4s ease; }
+  .sf-hero-full .sf-slide.has-sm { background-image: var(--sm) !important; }
   .sf-hero-full .sf-slide-ctl { position: relative; inset: auto; grid-area: 1 / 1; align-self: end; justify-self: center; margin-bottom: 12px; padding: 5px 8px; }
   .sf-hero-full .sf-hero-text { grid-row: 2; padding: 22px 20px 24px; }
   .sf-theme-salon .sf-hero-full .sf-hero-text { padding-bottom: 76px; }
