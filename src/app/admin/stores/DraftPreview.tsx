@@ -28,15 +28,15 @@ export function DraftPreview({ d }: { d: D }) {
       </nav>
       {services.length > 0 && (
         <>
-          <h2>Services ({services.length})</h2>
+          <h2>{services.every((s) => s.kind === "PRODUCT") ? "Products" : services.some((s) => s.kind === "PRODUCT") ? "Products and services" : "Services"} ({services.length})</h2>
           <div className="grid">
             {services.map((s, i) => (
               <div key={i} className="card">
                 <div className="card-img">
                   {s.photos[0] ? <img src={s.photos[0]} alt="" /> : <span>No photo</span>}
-                  <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{Number(s.price) > 0 ? `From ${formatPrice(Math.round(Number(s.price) * 100))}` : "Ask for a quote"}</span>
+                  <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{Number(s.price) > 0 ? `${s.kind === "PRODUCT" ? "" : "From "}${formatPrice(Math.round(Number(s.price) * 100))}` : "Ask for a quote"}</span>
                 </div>
-                <div className="card-body"><span className="card-title">{s.title}</span><small className="card-city">{s.photos.length} photos</small></div>
+                <div className="card-body"><span className="card-title">{s.title}</span><small className="card-city">{s.photos.length} {s.photos.length === 1 ? "photo" : "photos"}</small></div>
               </div>
             ))}
           </div>

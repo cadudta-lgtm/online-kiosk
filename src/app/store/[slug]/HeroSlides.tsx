@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export type Slide = { img: string; label?: string; href?: string };
+export type Slide = { img: string; label?: string; href?: string; pos?: string; sm?: string };
 
 export function HeroSlides({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
@@ -19,7 +19,7 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
     <>
       <div className="sf-slides" aria-hidden="true">
         {slides.map((s, k) => (
-          <div key={s.img} className={`sf-slide${k === i ? " on" : ""}`} style={{ backgroundImage: `url("${s.img}")` }} />
+          <div key={s.img} className={`sf-slide${s.sm ? " has-sm" : ""}${k === i ? " on" : ""}`} style={{ backgroundImage: `url("${s.img}")`, ...(s.pos ? { "--pos": s.pos } : {}), ...(s.sm ? { "--sm": `url("${s.sm}")` } : {}) } as React.CSSProperties} />
         ))}
       </div>
       {n > 1 && (

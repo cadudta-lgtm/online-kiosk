@@ -5,7 +5,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { db } from "./db";
 
 export const INVITE_DAYS = 14; // o link do convite vale 14 dias; depois o admin gera outro
-export const MAX_SERVICES = 4; // serviços que o admin pode deixar prontos (viram anúncios de serviço)
+export const MAX_SERVICES = 20; // produtos ou serviços que o admin pode deixar prontos (viram anúncios)
 
 export const STATUS_LABEL = {
   DRAFT: "Draft (hidden)",
@@ -15,7 +15,8 @@ export const STATUS_LABEL = {
   REVOKED: "Deleted",
 } as const;
 
-export type DraftService = { title: string; description: string; price: string; categoryId: string; photos: string[] };
+// Rascunhos antigos não têm `kind`: contam como serviço.
+export type DraftService = { kind?: "PRODUCT" | "SERVICE"; title: string; description: string; price: string; categoryId: string; photos: string[] };
 export type HistoryItem = { at: string; by: string; action: string };
 
 export const CONSENT_METHODS = {
@@ -102,7 +103,7 @@ Thanks again for saying yes to having ${storeName} on Kiosk. As agreed, I've set
    (If this email isn't a Gmail, you can create a free Google account with it at accounts.google.com, choosing "Use my current email address instead".)
 3. Check everything, change anything you like, and press "Accept and publish".
 
-After that the store is yours: you manage it with your own login, and I no longer have access to it. To publish your services you'll also complete our quick seller verification (photo ID), which keeps scammers off Kiosk.
+After that the store is yours: you manage it with your own login, and I no longer have access to it. To publish your listings you'll also complete our quick seller verification (photo ID), which keeps scammers off Kiosk.
 
 The link is personal, works only for ${ownerEmail}, and expires on ${expiresAt.toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric" })}. Please don't forward it.
 

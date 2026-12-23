@@ -25,7 +25,7 @@ export default async function StorePreview({ params, searchParams }: Props) {
       </div>
     );
   const ads = readServices(d.services).map((s, i) => ({
-    id: String(i + 1), kind: "SERVICE" as const, title: s.title, description: s.description, priceCents: Math.round(Number(s.price) * 100) || 0, images: s.photos, views: 0,
+    id: String(i + 1), kind: s.kind ?? ("SERVICE" as const), title: s.title, description: s.description, priceCents: Math.round(Number(s.price) * 100) || 0, images: s.photos, views: 0,
   }));
   return (
     <>
