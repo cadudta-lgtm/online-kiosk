@@ -5,7 +5,7 @@ import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Storefront } from "@/lib/storefronts";
 import { THEME_FONT_URL } from "@/lib/storefronts";
 import type { Troupe } from "@/lib/troupes";
-import { externalUrl, formatPrice } from "@/lib/format";
+import { externalUrl } from "@/lib/format";
 import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
 import { Costumes } from "./Costumes";
@@ -15,9 +15,9 @@ import type { Live, ViewAd, ViewStore } from "./StoreView";
 
 type Social = "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin";
 
-export function ParadeView({ store, sf, troupe, ads, heading, chat, base, sp, live, socials }: {
+export function ParadeView({ store, sf, troupe, ads, heading, chat, base, sp, live, socials, pricesHref }: {
   store: ViewStore; sf: Storefront; troupe: Troupe; ads: ViewAd[]; heading: string; chat: string; base: string;
-  sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[];
+  sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[]; pricesHref?: string;
 }) {
   const owner = !!live?.owner;
   const known = new Set(troupe.shows.map((s) => s.ad));
@@ -43,6 +43,7 @@ export function ParadeView({ store, sf, troupe, ads, heading, chat, base, sp, li
           <a href="#plan">Shows</a>
           <a href="#costumes">Costumes</a>
           <a href="#videos">Videos</a>
+          {pricesHref && <Link href={pricesHref}>Prices</Link>}
         </nav>
         <a href="#plan" className="pd-btn">Get a quote</a>
       </header>
@@ -79,7 +80,7 @@ export function ParadeView({ store, sf, troupe, ads, heading, chat, base, sp, li
       {extra.length > 0 && (
         <section className="pd-extra pd-in" aria-label="Also available">
           <h2>Also available</h2>
-          <ul>{extra.map((a) => <li key={a.id}><Link href={live ? `/listing/${a.id}` : "#plan"}><b>{a.title}</b><small>{a.description.split("\n")[0]}</small><span>{a.priceCents ? formatPrice(a.priceCents) : "Ask for a quote"}</span></Link></li>)}</ul>
+          <ul>{extra.map((a) => <li key={a.id}><Link href={live ? `/listing/${a.id}` : "#plan"}><b>{a.title}</b><small>{a.description.split("\n")[0]}</small><span>{a.priceCents ? "See details" : "Ask for a quote"}</span></Link></li>)}</ul>
         </section>
       )}
       {owner && <AddListingCta status={live?.verification} count={ads.length} />}
