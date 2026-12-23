@@ -1,54 +1,7 @@
-import { db } from "@/lib/db";
-import { AdGrid, withStore } from "@/components/AdCard";
-import { sortPromoted } from "@/lib/promo";
-import { savedIds } from "@/lib/saved";
-import { getI18n } from "@/lib/i18n/server";
-import { RememberSearch } from "@/components/RememberSearch";
+import { SearchView, type SearchParams } from "@/components/SearchView";
 
 export const dynamic = "force-dynamic";
 
-type Search = Promise<{ q?: string; cat?: string; min?: string; max?: string; cond?: string }>;
-
-export default async function SearchPage({ searchParams }: { searchParams: Search }) {
-  const { q = "", cat, min, max, cond } = await searchParams;
-  const { t } = await getI18n();
-  const found = await db.ad.findMany({
-    where: {
-      status: "ACTIVE",
-      ...(q && { OR: [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] }),
-      ...(cat && { category: { slug: cat } }),
-      ...(cond === "NEW" || cond === "USED" ? { condition: cond } : {}),
-      priceCents: { gte: min ? Number(min) * 100 : undefined, lte: max ? Number(max) * 100 : undefined },
-    },
-    include: withStore,
-    orderBy: { createdAt: "desc" },
-    take: 60,
-  });
-  const ads = sortPromoted(found);
-  const saved = await savedIds();
-  return (
-    <div className="with-sidebar">
-      <form className="box filters">
-        <input type="hidden" name="q" value={q} />
-        {cat && <input type="hidden" name="cat" value={cat} />}
-        <strong>{t("search.price")}</strong>
-        <div className="row">
-          <input name="min" placeholder={t("search.min")} defaultValue={min} aria-label={t("search.minLabel")} />
-          <input name="max" placeholder={t("search.max")} defaultValue={max} aria-label={t("search.maxLabel")} />
-        </div>
-        <strong>{t("search.condition")}</strong>
-        <select name="cond" defaultValue={cond ?? ""} aria-label={t("search.condition")}>
-          <option value="">{t("search.any")}</option>
-          <option value="NEW">{t("search.new")}</option>
-          <option value="USED">{t("search.used")}</option>
-        </select>
-        <button className="btn-dark">{t("search.filter")}</button>
-      </form>
-      <section>
-        {q && <RememberSearch q={q} />}
-        <h2>{q ? t("search.resultsFor", { q }) : t("search.all")} <small className="muted">({ads.length})</small></h2>
-        <AdGrid ads={ads} saved={saved} back="/search" />
-      </section>
-    </div>
-  );
+export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  return <SearchView sp={await searchParams} />;
 }
