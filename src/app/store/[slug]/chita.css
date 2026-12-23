@@ -2,7 +2,7 @@
 .sf-theme-chita { --red: #b2361b; --red2: #922913; --navy: #33211a; --mute: #6d5647; --leaf: #3f6b2f; --tint: #f0e3cd; --sun: #efae2b; --rule: #dcc8a8; --linen: #fbf5ea; --logo: #6ba16b; /* verde exato do logo, nos detalhes */
   --wood: #4a2c19 url("/store/mesa.webp") 50% 0 / max(100vw, 1500px); --kraft: #dec6a0 url("/store/kraft.webp") 0 0 / 480px; --sheet: linear-gradient(rgba(255, 250, 240, .66), rgba(255, 250, 240, .66)), var(--kraft);
   /* nomes usados pela comanda (brasa.css) */
-  --g: var(--linen); --g2: var(--linen); --g3: var(--rule); --cream: var(--navy); --soft: var(--mute); --ember: var(--red); --ember-ink: #fff; --paper: #fff; --ink: var(--navy);
+  --bg: var(--linen); --panel: var(--tint); --txt: var(--navy); --focus: var(--red); --soft: var(--mute); --ember: var(--red); --ember-ink: #fff; --paper: #fff; --ink: var(--navy);
   --bleed: calc(50% - 50vw);
   display: block; padding: 0; color: var(--navy); font-family: "Urbanist", system-ui, sans-serif; font-size: 18px; line-height: 1.5; }
 html:has(.sf-theme-chita), body:has(.sf-theme-chita) { overflow-x: clip; }
@@ -164,7 +164,8 @@ html:has(.sf-theme-chita), body:has(.sf-theme-chita) { overflow-x: clip; }
 .ch-weekly .ch-btn:hover { background: #ffca55; color: var(--navy); }
 
 /* Mesa: a comanda, com as cores da casa */
-.ch-table .br-order { padding: 96px 0; }
+/* a comanda é a mesma do tema brasa, que a pinta de carvão: aqui ela fica no linho */
+.sf-theme-chita .ch-table .br-order { --bg: var(--linen); --panel: var(--tint); --rule: #dcc8a8; --txt: var(--navy); --soft: var(--mute); --focus: var(--red); padding: 96px 0; background: none; box-shadow: none; clip-path: none; color: var(--navy); }
 .ch-table :is(.br-days, .br-times) button { background: var(--tint); color: var(--navy); border-radius: 14px; }
 .sf-theme-chita .br-choose h2 { margin-bottom: 22px; }
 .ch-table .br-people > div { background: var(--tint); border-radius: 999px; }
@@ -316,7 +317,7 @@ li:not(.on) > .ch-add:disabled { opacity: .5; }
   .ch-shots.n1 img { aspect-ratio: 5 / 4; }
   .ch-weekly > div, .ch-story > div { padding: 34px 20px 44px; }
   .ch-weekly p, .ch-story p { font-size: 18px; }
-  .ch-table .br-order { padding: 60px 0; }
+  .sf-theme-chita .ch-table .br-order { padding: 60px 0; }
   .ch-table .br-paper-wrap { padding: 18px; max-width: none; }
   .ch-party { padding: 60px 0 56px; }
   .ch-party-in { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
