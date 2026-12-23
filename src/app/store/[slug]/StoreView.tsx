@@ -118,7 +118,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
     if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
   }
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
-  const logo = store.logoUrl ? <img src={store.logoUrl} alt="" /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
+  const wideLogo = !!sf.wideLogo && !!store.logoUrl;
+  const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
   const proof = (
     <div className="sf-proof">
@@ -156,7 +157,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   );
 
   return (
-    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.backdrop ? " sf-drop-bg" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
+    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
       {fontUrl(sf) && <link rel="stylesheet" href={fontUrl(sf)} precedence="default" />}
       {sf.backdrop && <div className="sf-backdrop" aria-hidden="true" />}
       {owner && (
@@ -170,8 +171,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
       <header className="sf-nav">
         <Link href={base} className="sf-brand">
-          {(!world || store.logoUrl) && <span className="sf-brand-logo">{logo}</span>}
-          <span><b>{store.name}</b>{store.cardTagline && heading !== store.cardTagline && <small>{store.cardTagline}</small>}</span>
+          {(!world || store.logoUrl) && <span className={`sf-brand-logo${wideLogo ? " wide" : ""}`}>{logo}</span>}
+          <span>{!wideLogo && <b>{store.name}</b>}{store.cardTagline && heading !== store.cardTagline && <small>{store.cardTagline}</small>}</span>
         </Link>
         <div className="sf-desk">{menu}</div>
         <details className="sf-burger">
