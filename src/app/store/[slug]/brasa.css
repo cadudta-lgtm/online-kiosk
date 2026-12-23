@@ -78,7 +78,7 @@ html:has(.sf-theme-brasa), body:has(.sf-theme-brasa) { overflow-x: clip; }
 @keyframes br-up { from { opacity: 0; transform: translateY(56px); } }
 @keyframes br-drift { from { transform: translateY(-9%); } to { transform: translateY(9%); } }
 
-.br-menu-head h2, .br-visit > h2, .pr-head > * { text-shadow: 0 2px 22px rgba(12, 5, 2, .9); }
+.br-menu-head h2, .br-visit > h2, .sf-theme-brasa .pr-head > * { text-shadow: 0 2px 22px rgba(12, 5, 2, .9); }
 .br-menu-head .br-btn-line { background: var(--glass); }
 .br-menu-head .br-btn-line:hover { background: #2a1810; }
 
