@@ -11,6 +11,7 @@ export type Show = {
   lengths: number[]; start: number; parts: Part[]; includes: string[]; costumes: boolean;
 };
 export type Troupe = {
+  backdrop?: string;     // foto que fica parada atrás da página inteira
   phone: string; tel: string; email: string;
   parade: { photo: Photo; light: string }[]; // light: cor da fantasia, que ilumina o palco enquanto a foto passa
   occasions: { id: string; name: string; text: string; show: string; photos: Photo[]; quote?: { text: string; by: string } }[];
@@ -89,6 +90,8 @@ const emerald = P("4Ng1OLKKoqAw2xTc6gWIC5/aa8a437e4e12c345490481ad26a54c56/brazi
 const brasil = P("5HU02VwOBwT5UPt86g36AT/e0f558cceb69ede119024f1e14e1f343/corporate-events-dancer.jpg", 1233, 1626, "Dancer in green, yellow and blue feathers, laughing on stage");
 
 export const DIVAS: Troupe = {
+  // Sapucaí à noite, foto de Victor Carnevale no Pexels (uso livre): https://www.pexels.com/photo/9548305/
+  backdrop: "https://images.pexels.com/photos/9548305/pexels-photo-9548305.jpeg?auto=compress&cs=tinysrgb&fm=webp&q=70&w=2000",
   phone: "021 765 717", tel: "+6421765717", email: "kellen@braziliandivas.co.nz",
   parade: [
     { photo: alley, light: "#b5303a" }, { photo: pair, light: "#c98a1c" }, { photo: teal, light: "#0f8ea8" }, { photo: steps, light: "#c2377f" },
