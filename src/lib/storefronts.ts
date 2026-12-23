@@ -1,6 +1,7 @@
 // Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
+import { PURPLE_VIBES, type Trailer } from "./trailer";
 import { BEAUTY_THERAPY, BEAUTY_THERAPY_FAQ, spaPrices, type Spa } from "./spas";
 
 export type SubItem = { label: string; q: string; img?: string };
@@ -72,6 +73,8 @@ export type Storefront = {
   spa?: Spa;             // tema "orchid": carrossel, áreas de serviço, produtos e regras da visita
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
+  priceGroupsLast?: boolean; // os priceGroups vêm depois dos anúncios (ex.: adicionais depois das tigelas)
+  trailer?: Trailer;     // tema "trailer": trailer de comida com janela de atendimento, comanda e pedido para eventos
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string; wide?: boolean }[]; // wide: campanha horizontal que aparece inteira, com espaço livre à esquerda para o texto; q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
@@ -80,8 +83,9 @@ export type Storefront = {
  *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
- *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid";
+ *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente);
+ *  trailer = trailer de comida (céu tropical atrás da página, do entardecer à noite, produtos recortados soltos, comanda e pedido para eventos). */
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "trailer";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1164,6 +1168,22 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "I miss something from home. Can you bring it in?", a: "Tell us what it is. We like hearing what people want to see on the shelf." },
     ],
   },
+  // Purple Vibes Açaí (trailer de açaí, Auckland)
+  "purple-vibes-acai": {
+    theme: "trailer",
+    ownWords: true,
+    kicker: "Açaí trailer",
+    headline: "Real Brazilian açaí",
+    sub: "Organic açaí bowls and smoothies from Eduardo and Daniel's trailer, on the move around Auckland.",
+    noun: "items",
+    cta: "Book the trailer",
+    logoColors: { main: "#0e193b", second: "#ffffff", sun: "#f6a13a" }, // main e second medidas no arquivo do logo; sun é o laranja da tigela pintada no trailer
+    menus: [{ label: "Menu", items: [s("Açaí bowls", "homemade"), s("Açaí cone", "waffle"), s("Smoothies", "smoothie"), s("To take home", "freezer"), s("Fruit salad"), s("Events", "event")] }],
+    priceNote: "Trailer menu prices, in New Zealand dollars. Delivery apps can charge more.",
+    priceGroups: PURPLE_VIBES.extras.map((g) => ({ title: g.title, items: g.list.map((x) => ({ name: x.name, price: `$${(x.cents / 100).toFixed(2)}` })) })),
+    priceGroupsLast: true,
+    trailer: PURPLE_VIBES,
+  },
   // Brazilian Beauty Therapy (spa e estética, Mount Eden)
   "brazilian-beauty-therapy": {
     theme: "orchid",
@@ -1203,6 +1223,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   orchid: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
+  trailer: "https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap",
 };
 
 /** Fonte da loja: a dela, se tiver, ou a do tema. */
