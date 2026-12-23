@@ -4,6 +4,32 @@
 export type SubItem = { label: string; q: string; img?: string };
 export type MenuItem = { label: string; items: SubItem[] };
 export type Feature = { icon: string; label: string };
+/** Turnos de um dia em minutos desde a meia-noite, por dia da semana (0 = domingo). Dia sem turno = fechado. */
+export type Shifts = Record<number, [number, number][]>;
+/** Férias da casa. until: dia da volta (AAAA-MM-DD); text: frase curta no topo; note: aviso acima das datas. */
+export type Pause = { until: string; text: string; note?: string };
+/** Caixa de festa montada em quatro partes iguais. img: foto real da mesa servida, nunca desenho. */
+export type PartyBoxKind = { name: string; price: number; pieces: number; unit: string; img: string; alt: string; pos?: string; options?: string[]; flavours: string[] };
+export type House = {
+  pause?: Pause;
+  // Tema "chita". dish/title: nome exato do prato no cardápio (sem ele, a parte some da página); w: largura do prato na mesa, em %.
+  regions?: { uf: string; state: string; dish: string; text: string; w: number }[];
+  stars?: { dish: string; name: string; say: string; text: string; link?: { label: string; href: string } }[]; // pratos em destaque, em ordem
+  weekly?: { dish: string; day: number; title: string; text: string; cta: string };
+  party?: { title: string; text: string; leadDays: number; boxes: PartyBoxKind[]; more?: { label: string; href: string } };
+  visitImg?: { img: string; alt: string };
+  links?: { label: string; href: string }[];
+  hero: { img: string; pos?: string; mpos?: string };
+  shifts: Shifts;
+  hours: { days: string; times: string }[]; // os mesmos horários, escritos para ler
+  bookUrl?: string;      // reserva on-line que o restaurante já usa
+  places: { name: string; address: string; map: string; phone: string; tel: string; note?: string }[]; // a primeira é a casa dos horários e das reservas
+  board?: { sizes: { people: number; price: number }[]; pick: number; meats: { name: string; text: string }[]; sauces: string[]; sides: string[]; pickSauces: number; pickSides: number };
+  courseNotes?: Record<string, string>;  // frase por parte do cardápio (as partes vêm da linha "Course:" dos pratos)
+  cut?: { title: string; say: string; text: string; img: string; pos?: string; q: string };
+  story?: { title: string; text: string; img: string; pos?: string };
+  menuNote?: string;
+};
 /** Um grupo de fotos com legenda (ver Photos em TradeSections). */
 export type PhotoSet = { title: string; text: string; shots: { img: string; alt: string; title: string; pos?: string }[] };
 
@@ -51,6 +77,7 @@ export type Storefront = {
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
+  house?: House;         // restaurante (tema "brasa"): mesa, tábua, casa e horários
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string; wide?: boolean }[]; // wide: campanha horizontal que aparece inteira, com espaço livre à esquerda para o texto; q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
@@ -59,8 +86,10 @@ export type Storefront = {
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
- *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world";
+ *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar).
+ *  brasa = churrascaria e restaurante (creme e carvão, capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
+ *  chita = café e bistrô brasileiro (claro, toalha de chita vermelha com o prato visto de cima, mapa do Brasil e caixa de festa). */
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "chita";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -758,6 +787,8 @@ Object.assign(STOREFRONTS, {
 
 // Textos próprios de uma loja específica (por slug), por cima dos do segmento.
 // The Cookie Lab é uma empresa real (thecookielab.nz): textos tirados do site dela, sem ofertas inventadas.
+const h = (hour: number, min = 0) => hour * 60 + min;
+const LUNCH_WEEK: [number, number] = [h(11, 30), h(14, 30)], LUNCH_WEEKEND: [number, number] = [h(11, 30), h(15)], DINNER: [number, number] = [h(17), h(21)];
 const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   "demo-the-cookie-lab": {
     kicker: "Bakery · Handmade in Wellington",
@@ -1086,6 +1117,119 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "I miss something from home. Can you bring it in?", a: "Tell us what it is. We like hearing what people want to see on the shelf." },
     ],
   },
+  // Kika's Kitchen é uma empresa real (kikaskitchen.co.nz): cardápio, preços, história e reserva conferidos no site dela em 23/dez/2026; horários, na First Table.
+  // Fotos: Unsplash (Emerson Vieira na capa reserva, Felippe Lopes na picanha). A fachada vem do site dela; as outras fotos da casa ficam só no rascunho.
+  "kikas-kitchen": {
+    theme: "brasa",
+    ownWords: true,
+    kicker: "Brazilian churrasco",
+    headline: "Brazil, cooked over charcoal",
+    sub: "Picanha, sharing boards and Brazilian snacks from a family kitchen on the North Shore.",
+    noun: "dishes",
+    cta: "Book a table",
+    menus: [],
+    house: {
+      hero: { img: unsplash("1558030006-450675393462", 2000), pos: "50% 60%", mpos: "46% 60%" },
+      shifts: { 0: [LUNCH_WEEKEND, [h(17), h(20, 30)]], 2: [LUNCH_WEEK, DINNER], 3: [LUNCH_WEEK, DINNER], 4: [LUNCH_WEEK, DINNER], 5: [LUNCH_WEEK, DINNER], 6: [LUNCH_WEEKEND, DINNER] },
+      hours: [
+        { days: "Monday", times: "Closed" },
+        { days: "Tuesday to Friday", times: "11:30am to 2:30pm, 5pm to 9pm" },
+        { days: "Saturday", times: "11:30am to 3pm, 5pm to 9pm" },
+        { days: "Sunday", times: "11:30am to 3pm, 5pm to 8:30pm" },
+      ],
+      bookUrl: "https://booking.resdiary.com/widget/Standard/KikasKitchenRosedale/10372",
+      places: [
+        { name: "Rosedale", address: "1/32 Constellation Drive, Rosedale, Auckland 0632", map: "https://maps.app.goo.gl/AgPKXyyjmhw3sLou9", phone: "09 558 4532", tel: "+6495584532" },
+        { name: "Mission Bay", address: "55 Tamaki Drive, Mission Bay, Auckland 1071", map: "https://www.google.com/maps/search/?api=1&query=Kika%27s+Mission+Bay+55+Tamaki+Drive+Auckland", phone: "09 521 0760", tel: "+6495210760", note: "Call first to check today's hours." },
+      ],
+      board: {
+        sizes: [{ people: 2, price: 80 }, { people: 4, price: 115 }], pick: 4, pickSauces: 2, pickSides: 2,
+        meats: [
+          { name: "Alcatra", text: "Beef rump, flame-grilled" },
+          { name: "Alcatra ao alho", text: "Beef rump with garlic butter" },
+          { name: "Frango", text: "Chicken breast, garlic and herbs" },
+          { name: "Panceta", text: "Pork belly, cumin and rosemary" },
+          { name: "Carneiro", text: "Lamb in red wine, garlic and mint" },
+          { name: "Linguiça toscana", text: "Brazilian pork sausage" },
+          { name: "Halloumi", text: "Grilled cheese" },
+        ],
+        sauces: ["Kika's sauce", "Chimichurri", "Garlic sauce", "Blue cheese", "Creamy mushroom"],
+        sides: ["Fried cassava", "Fries", "Mashed potato", "Potato salad", "White rice", "Rice with veggies", "Beans", "Green salad"],
+      },
+      courseNotes: {
+        Churrasco: "Each comes with two sides and one sauce. Extra side $7, extra sauce $3.50.",
+        "To share": "Four meats, two sauces and two sides of your choice.",
+        "To start": "Small plates and Brazilian snacks for the table.",
+        Lunch: "Tuesday to Friday.",
+      },
+      cut: { title: "Picanha", say: "pee-KAHN-ya", text: "The most prized cut of beef in Brazil. The fat stays on while it cooks over charcoal, so the meat keeps its juice and flavour. Kika's serves 100-day grain-fed Wagyu, marble score 3 to 4.", img: unsplash("1702288824191-3003d32484b1", 1600), pos: "50% 80%", q: "picanha" },
+      story: { title: "It started with a trailer", text: "In 2020 a Brazilian family began cooking churrasco from a trailer in Auckland. The trailer became a restaurant, and it is still family-run, with the meat still cooked over charcoal the way it is done at home in Brazil.", img: "https://kikaskitchen.co.nz/wp-content/uploads/2024/04/Kikas-Kitchen-Shore.png", pos: "50% 40%" },
+      menuNote: "Allergies or special diets? Tell the team when you book.",
+    },
+  },
+  // Brazilian Café & Bistro é uma empresa real (braziliancafe.co.nz): cardápio, preços, horários, férias, catering e história conferidos no site dela em 23/dez/2026.
+  // O estado de cada prato é a origem conhecida da receita; o site deles só cita as regiões do vatapá e do baião de dois. As fotos dos pratos ficam só no rascunho.
+  "brazilian-cafe-bistro": {
+    theme: "chita",
+    ownWords: true,
+    kicker: "Brazilian café and bistro",
+    headline: "Lunch from all over Brazil, in Albany",
+    sub: "Pick a state and see what the kitchen makes from it.",
+    noun: "dishes",
+    cta: "Book a table",
+    menus: [],
+    house: {
+      hero: { img: "/store/mesa.webp" },
+      pause: { until: "2027-01-18", text: "On summer break, back mid-January", note: "The café is on its summer break and reopens in mid-January. Choose a day from then on and the team will confirm it." },
+      shifts: { 1: [[h(10), h(15)]], 2: [[h(10), h(15)]], 3: [[h(10), h(15)]], 4: [[h(10), h(15)]], 5: [[h(10), h(15)]], 6: [[h(11), h(15)]] },
+      hours: [
+        { days: "Monday to Friday", times: "10am to 3pm" },
+        { days: "Saturday", times: "11am to 3pm" },
+        { days: "Sunday", times: "Closed" },
+      ],
+      places: [{ name: "Albany", address: "Inside Albany Tennis Park, 321 Oteha Valley Road, Albany, Auckland 0632", map: "https://www.google.com/maps/search/?api=1&query=Brazilian+Cafe+%26+Bistro+321+Oteha+Valley+Road+Albany+Auckland", phone: "021 292 0352", tel: "+64212920352", note: "The kitchen closes at 2:30pm on weekdays." }],
+      regions: [
+        { uf: "RJ", state: "Rio de Janeiro", dish: "Feijoada", text: "Black beans, smoked ribs, sausage and crackling. Saturdays only.", w: 112 },
+        { uf: "BA", state: "Bahia", dish: "Moqueca de peixe", text: "Fish of the day in coconut milk and dendê palm oil.", w: 92 },
+        { uf: "CE", state: "Ceará", dish: "Baião de dois", text: "Black-eyed beans and rice with smoked sausage and halloumi.", w: 108 },
+        { uf: "PA", state: "Pará", dish: "Vatapá do Norte", text: "Creamy prawns with coconut, dendê and Brazil nuts.", w: 86 },
+        { uf: "SP", state: "São Paulo", dish: "Pastel", text: "Thin, crisp pastry with beef, cheese or pizza filling.", w: 72 },
+      ],
+      stars: [
+        { dish: "Coxinha", name: "Coxinha", say: "ko-SHEEN-ya", text: "Soft dough, a crisp crust and seasoned shredded chicken inside. It was named among the 100 Iconic Auckland Eats two years running, in 2022 and 2023.", link: { label: "Hear Patricia talk about it on RNZ", href: "https://www.rnz.co.nz/national/programmes/ninetonoon/audio/2018934291/the-brazilian-cafe-a-taste-of-brazil-and-award-winning-coxinha-in-north-auckland" } },
+        { dish: "Pastel", name: "Pastel", say: "pas-TEW", text: "Thin pastry, fried until it bubbles and cracks at the first bite. The café fills it with beef mince, cheese or pizza filling, and serves it with chilli salsa." },
+      ],
+      courseNotes: {
+        "Regional dishes": "Popular dishes from different parts of Brazil.",
+        "To start": "Brazilian snacks, each with its own sauce.",
+        "Everyday plates": "Rice and beans, picanha, and a vegan stroganoff.",
+        "Burgers and sandwiches": "Burgers come with fries.",
+        Breakfast: "Açaí, eggs or a toasted sandwich.",
+        "Sweet and to drink": "The sweets on the counter change every day.",
+        "On the side": "",
+        "For a crowd": "Party and office food. Order at least 3 days ahead.",
+      },
+      weekly: { dish: "Feijoada", day: 6, title: "Saturday is feijoada day", text: "In Brazil, feijoada is a long Saturday lunch. The café keeps the tradition and makes it on that day only: smoked pork ribs, sausages, beef and bacon in black beans, with rice, silverbeet, cassava flour, orange and crackling.", cta: "Book a Saturday" },
+      party: {
+        title: "Bring the party box",
+        text: "One hundred handmade pieces, 25 of each flavour. Choose four.",
+        leadDays: 3,
+        more: { label: "Grazing tables, lunches and kids' parties", href: "https://www.braziliancafe.co.nz/catering" },
+        boxes: [
+          { name: "Savoury", price: 180, pieces: 100, unit: "snacks", options: ["Ready to eat", "Frozen"],
+            img: "https://static.wixstatic.com/media/b41177_7b29d122d60e43c2835e6ecce5b2e78e~mv2.png/v1/fit/w_1400,h_1700,q_85/party.jpg", pos: "50% 78%", alt: "Box of coxinhas and cheese balls on a party table with floral cloth, bread, grapes and dips",
+            flavours: ["Chicken coxinha", "Cheese ball", "Risolis, ham and cheese", "Risolis, beef mince", "Tapioca cheese bread", "Sweet corn and cheese ball", "Chicken pie", "Vegetarian pie", "Mini pastel, cheese", "Mini pastel, beef mince"] },
+          { name: "Sweet", price: 140, pieces: 100, unit: "truffles",
+            img: "https://static.wixstatic.com/media/b41177_fafaadddbf2546af889d5137956321ce~mv2.png/v1/fit/w_1700,h_1300,q_85/sweets.jpg", pos: "30% 70%", alt: "Truffles, passionfruit cups and a cake on wooden boards",
+            flavours: ["Brigadeiro (cocoa)", "Beijinho (coconut)", "Peanut", "Milk and Nutella", "Churros", "Passionfruit", "Coffee", "Lemon", "Orange"] },
+        ],
+      },
+      story: { title: "Two friends and a lot of saudade", text: "Patricia and Roberta took over the café at Albany Tennis Park in 2014 to feed tennis players. Friends kept asking for Brazilian food, so a few dishes from home joined the menu, then many more. It was the customers who began calling it the Brazilian Café.\n\nSaudade is the Portuguese word for missing what is far away. They say cooking is the closest way back.", img: "https://static.wixstatic.com/media/b41177_41b6d102a7a84d9185e05ccab2a73160~mv2.jpg/v1/fit/w_1600,h_1200,q_85/story.jpg", pos: "42% 40%" },
+      visitImg: { img: "https://images.firsttable.net/1600x800/filters:quality(80)/public/restaurant/9af07e45d6/Espace.jpg", alt: "Bright dining room with wooden tables and big windows onto the trees" },
+      links: [{ label: "Gift cards", href: "https://www.braziliancafe.co.nz/gift-card" }, { label: "Uber Eats", href: "https://www.ubereats.com/nz/store/brazilian-cafe/Gxxllit4TDGMSZVKjoJPNw" }],
+      menuNote: "Gluten-free, dairy-free, vegetarian and vegan options are available. Tell the team about allergies when you book.",
+    },
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -1104,6 +1248,8 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
+  chita: "https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=Yeseva+One&display=swap",
+  brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };
