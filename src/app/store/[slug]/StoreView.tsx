@@ -16,6 +16,7 @@ import { Delivery, Dishes, Trade, WorldCatalogue, WorldItem } from "./WorldSecti
 import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
+import { GlassView } from "./GlassView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
@@ -46,7 +47,7 @@ export type ViewStore = Pick<Store,
   "website" | "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin">;
 export type ViewAd = Pick<Ad, "id" | "kind" | "title" | "description" | "priceCents" | "images" | "views">;
 
-type Live = {
+export type Live = {
   userId: string;
   owner: boolean;
   verification?: VerificationStatus;
@@ -120,6 +121,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
   const wideLogo = !!sf.wideLogo && !!store.logoUrl;
   const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
+
+  if (sf.theme === "glass" && sf.cleaner) return <GlassView store={store} sf={sf} cleaner={sf.cleaner} ads={ads} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} />;
 
   const proof = (
     <div className="sf-proof">

@@ -1,0 +1,205 @@
+/* GLASS: empresa de limpeza. --ink e --pop vêm dos dados da loja (cleaners.ts): trocar pelas cores do logo troca a página toda. */
+body:has(.sf-theme-glass, .sf-pt-glass) { --pg: #fff; --pg-ink: #0d3a40; --pg-muted: #48686d; --pg-acc: #0d3a40; --pg-foot: #0d3a40; --pg-line: rgba(13,58,64,.14); background: #fff; }
+html:has(.sf-theme-glass), body:has(.sf-theme-glass) { overflow-x: clip; }
+.sf-pt-glass { --ink: #0d3a40; --ink-2: #1f4d54; --muted: #48686d; --line: #d3e1e3; --paper-2: #eaf3f4; color: var(--ink); font-family: Rubik, system-ui, sans-serif; }
+.sf-pt.sf-pt-glass :is(h1, h2, h3) { font-family: Rubik, sans-serif; font-weight: 600; letter-spacing: -.02em; }
+
+.store.sf-theme-glass { --mute: color-mix(in srgb, var(--ink) 74%, #fff); --glass: #e8f2f3; --rule: color-mix(in srgb, var(--ink) 18%, #fff);
+  --bleed: calc(50% - 50vw); --gap: clamp(76px, 9vw, 140px);
+  display: block; gap: 0; padding: 0; color: var(--ink); font-family: Rubik, system-ui, sans-serif; font-size: 18px; line-height: 1.5; font-weight: 400; }
+.sf-theme-glass > * { margin-block: 0; }
+.sf-theme-glass :is(h1, h2, h3) { font-family: Rubik, sans-serif; color: inherit; margin: 0; text-wrap: balance; }
+.sf-theme-glass h1 { font-weight: 600; font-size: clamp(40px, 5vw, 84px); line-height: 1; letter-spacing: -.045em; }
+.sf-theme-glass h2 { font-weight: 600; font-size: clamp(32px, 3.6vw, 56px); line-height: 1.04; letter-spacing: -.035em; }
+.sf-theme-glass p { margin: 0; text-wrap: pretty; max-width: 60ch; }
+.sf-theme-glass :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
+.sf-theme-glass :is(button, input, textarea, select) { font: inherit; color: inherit; }
+.sf-theme-glass button { cursor: pointer; }
+.sf-theme-glass img { display: block; max-width: 100%; height: auto; }
+.sf-theme-glass :is(a, button, input, summary, textarea, select):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+.sf-theme-glass section { scroll-margin-top: 20px; }
+.gs-in { width: min(100%, 1440px); margin-inline: auto; }
+.sf-theme-glass .gs-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 28px; border: 0; border-radius: 14px; background: var(--pop); color: var(--ink) !important; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .2s; }
+.sf-theme-glass .gs-btn:hover { background: color-mix(in srgb, var(--pop) 78%, #fff); }
+.gs-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.gs-link:hover { text-decoration-color: currentColor; }
+.gs-hint { font-size: 16px; color: var(--mute); }
+
+.sf-theme-glass .gs-nav { position: static; width: min(100%, 1440px); margin-inline: auto; display: flex; align-items: center; gap: 32px; padding: 16px 0; background: none; box-shadow: none; }
+.gs-brand { color: inherit; text-decoration: none; }
+.gs-brand b { display: block; max-width: 12em; font-size: 21px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+.gs-brand img { max-height: 64px; width: auto; }
+.gs-nav nav { display: flex; gap: 4px; margin-left: auto; }
+.gs-nav nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: inherit; font-weight: 500; text-decoration: none; }
+.gs-nav nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+
+/* Capa */
+.gs-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); gap: clamp(28px, 3.6vw, 64px); align-items: center; margin-right: var(--bleed) !important; padding-top: 12px; }
+.gs-hero-text p { margin: 22px 0 28px; font-size: 20px; line-height: 1.45; }
+.gs-pane { position: relative; }
+.gs-glass { position: relative; overflow: hidden; border-radius: 28px 0 0 28px; background: var(--glass); }
+.gs-glass img { width: 100%; }
+.gs-glass canvas, .gs-steam, .gs-steam img { position: absolute; inset: 0; width: 100%; height: 100% !important; }
+.gs-steam::after { content: ""; position: absolute; inset: 0; background: rgba(233, 243, 244, .5); }
+.gs-steam { animation: gs-off .6s 7s forwards; }
+@keyframes gs-off { to { opacity: 0; } }
+.gs-glass canvas { transition: opacity .5s; touch-action: pan-y; }
+.gs-clear canvas { opacity: 0 !important; pointer-events: none; }
+.gs-hand canvas { cursor: grab; }
+.gs-blade { position: absolute; left: 0; top: 0; height: 12px; border-radius: 3px; background: var(--ink); opacity: 0; pointer-events: none; }
+.gs-blade::after { content: ""; position: absolute; left: 50%; bottom: 100%; width: 16px; height: 54px; margin-left: -8px; border-radius: 8px 8px 0 0; background: var(--pop); }
+.gs-auto .gs-blade { opacity: 1; }
+.sf-theme-glass .gs-again { position: absolute; left: 18px; bottom: 18px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #fff; font-weight: 500; font-size: 16px; }
+.sf-theme-glass .gs-again:disabled { visibility: hidden; }
+
+/* Tipos de limpeza: fotos inteiras, na mesma altura em cada fileira */
+.gs-cleans { padding-top: var(--gap); }
+.gs-cleans > ul { display: flex; gap: clamp(14px, 1.6vw, 26px); margin-top: 32px; }
+.gs-cleans li { flex: var(--r) 1 0; min-width: 0; }
+.gs-cleans li a { display: block; color: inherit; text-decoration: none; }
+.gs-cleans img { width: 100%; border-radius: 18px; }
+.gs-cleans li span { display: block; padding-top: 14px; }
+.gs-cleans li b { display: block; font-size: 22px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+.gs-cleans li small { display: block; max-width: 34ch; margin-top: 4px; font-size: 17px; line-height: 1.4; color: var(--mute); }
+.gs-cleans li a:hover b { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 4px; text-underline-offset: 5px; }
+.gs-cleans > p { margin-top: 22px; }
+.gs-more { padding-top: var(--gap); }
+.gs-more li a { display: block; padding: 16px 0; border-bottom: 1px solid var(--rule); color: inherit; text-decoration: none; }
+.gs-more small { display: block; font-size: 16px; color: var(--mute); }
+
+/* Cômodo por cômodo */
+.gs-rooms { padding-block: var(--gap); }
+.gs-rooms-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px; }
+.gs-seg { display: flex; padding: 5px; border-radius: 16px; background: var(--glass); }
+.sf-theme-glass .gs-seg button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: none; font-weight: 500; }
+.sf-theme-glass .gs-seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.gs-room-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.2vw, 36px); margin-top: 32px !important; }
+.gs-room-list img { width: 100%; border-radius: 18px; }
+.gs-room-list h3 { margin: 18px 0 10px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.gs-room-list ul li { display: flex; gap: 10px; padding: 5px 0; }
+.gs-room-list ul svg { flex: none; margin-top: 4px; }
+.gs-room-list i { font-style: normal; }
+.gs-extra i, .gs-rooms mark { background: linear-gradient(transparent 52%, var(--pop) 52%); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.gs-rooms-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin-top: 24px; }
+.gs-rooms-foot p { color: var(--mute); }
+
+/* Orçamento */
+.gs-quote { margin-inline: var(--bleed) !important; padding: clamp(52px, 6vw, 96px) 28px; background: var(--ink); color: #fff; }
+.gs-quote-in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: clamp(32px, 5vw, 90px); align-items: start; }
+.sf-theme-glass fieldset { min-width: 0; margin: 30px 0 0; padding: 0; border: 0; }
+.sf-theme-glass legend { padding: 0; margin-bottom: 12px; font-size: 20px; font-weight: 500; }
+.gs-quote .gs-hint { color: color-mix(in srgb, #fff 82%, var(--ink)); }
+.gs-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.sf-theme-glass .gs-chips button { min-height: 48px; padding: 6px 18px; border: 1.5px solid color-mix(in srgb, #fff 42%, var(--ink)); border-radius: 13px; background: none; color: #fff; }
+.sf-theme-glass .gs-chips button:hover { border-color: #fff; }
+.sf-theme-glass .gs-chips button[aria-pressed=true] { border-color: var(--pop); background: var(--pop); color: var(--ink); font-weight: 600; }
+.gs-steps { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+.gs-step { display: flex; align-items: center; gap: 6px; }
+.gs-step span { min-width: 98px; }
+.sf-theme-glass .gs-step button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1.5px solid color-mix(in srgb, #fff 42%, var(--ink)); border-radius: 13px; background: none; color: #fff; }
+.sf-theme-glass .gs-step button:disabled { opacity: .35; cursor: default; }
+.gs-step output { min-width: 40px; text-align: center; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.gs-fields label, .gs-notes { display: block; font-size: 16px; }
+.gs-wide { grid-column: 1 / -1; }
+.sf-theme-glass .gs-quote :is(input, select, textarea) { display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: 54px; margin: 6px 0 0; padding: 12px 16px; border: 0; border-radius: 13px; background: #fff; color: var(--ink); font-size: 18px; }
+.sf-theme-glass .gs-quote :is(input, select, .gs-chips button, .gs-step button):focus-visible { outline-color: var(--pop); box-shadow: none; }
+.gs-quote textarea::placeholder { color: var(--mute); opacity: 1; }
+.gs-fields + p { margin: 10px 0 16px; }
+.gs-closed { font-size: 16px; font-weight: 600; color: var(--pop); }
+.gs-notes { margin-top: 28px; font-size: 20px; font-weight: 500; }
+.gs-notes textarea { font-weight: 400; }
+.gs-msg { position: sticky; top: 24px; padding: clamp(24px, 2.4vw, 36px); border-radius: 24px; background: #fff; color: var(--ink); }
+.gs-msg h3 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.gs-msg-text { margin: 16px 0 24px; }
+.gs-msg-text p { padding: 10px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.gs-msg-text p:has(b) { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; }
+.gs-msg-text b { font-weight: 600; }
+.gs-msg .gs-btn { width: 100%; }
+.gs-msg .gs-hint { margin-top: 14px; color: var(--mute); }
+.gs-msg textarea { margin-top: 12px !important; background: var(--glass) !important; }
+.sf-theme-glass .gs-float { position: fixed; z-index: 30; right: 24px; bottom: 24px; box-shadow: 0 8px 28px rgba(13, 58, 64, .28); }
+
+/* Bairros */
+.gs-suburbs { padding-block: var(--gap); }
+.gs-suburbs > p { margin-top: 10px; color: var(--mute); }
+.gs-suburbs ul { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.4vw, 38px); margin-top: 26px; }
+.gs-suburbs li a { display: inline-flex; align-items: center; min-height: 48px; color: inherit; font-size: clamp(22px, 2.5vw, 38px); font-weight: 500; letter-spacing: -.03em; text-decoration: none; }
+.gs-suburbs li a:hover { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 5px; text-underline-offset: 6px; }
+
+/* Quem são e perguntas */
+.gs-about { margin: 0 var(--bleed) !important; padding: var(--gap) 28px; background: var(--glass); }
+.gs-about .gs-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(40px, 7vw, 120px); }
+.gs-story p { margin-top: 18px; font-size: clamp(20px, 1.7vw, 25px); line-height: 1.42; }
+.gs-faq h2 { margin-bottom: 14px; }
+.sf-theme-glass .gs-faq details { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: 0; margin: 0; }
+.sf-theme-glass .gs-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0; font-size: 19px; font-weight: 500; list-style: none; cursor: pointer; }
+.gs-faq summary::-webkit-details-marker { display: none; }
+.gs-faq summary svg { flex: none; transition: rotate .2s; }
+.gs-faq [open] summary svg { rotate: 45deg; }
+.gs-faq details p { padding-bottom: 20px; }
+
+/* Contato */
+.gs-contact { margin: 0 var(--bleed) !important; padding: var(--gap) 28px; background: var(--pop); }
+.gs-contact-main { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; margin: 26px 0 30px; }
+.sf-theme-glass .gs-contact .gs-btn { background: var(--ink); color: #fff !important; }
+.gs-contact .gs-link { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+.gs-contact-links { display: flex; flex-wrap: wrap; gap: 2px 32px; margin-top: 6px; }
+.gs-contact-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 500; text-decoration: none; }
+.gs-contact-links a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.gs-report { margin: 24px 0 !important; font-size: 14px; color: var(--mute); }
+
+/* Preços */
+.gs-prices { padding-block: clamp(28px, 4vw, 60px) var(--gap); }
+.gs-prices > ul { margin-top: 36px; border-top: 2px solid var(--ink); }
+.gs-prices li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 8px 32px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.sf-theme-glass .gs-prices h2 { font-size: 26px; }
+.gs-prices li div p { margin-top: 4px; color: var(--mute); }
+.gs-price { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.gs-price small { display: block; font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--mute); }
+.gs-price-notes { display: grid; gap: 8px; margin-top: 28px; }
+
+@media (max-width: 1000px) {
+  .gs-hero { grid-template-columns: minmax(0, 1fr); margin-right: 0 !important; }
+  .gs-hero-text { max-width: 620px; }
+  .gs-cleans > ul + ul { flex-wrap: wrap; row-gap: 26px; }
+  .gs-cleans > ul + ul li { flex-basis: calc(var(--r) * 28%); }
+  .gs-pane { margin-inline: var(--bleed); }
+  .gs-glass { border-radius: 0; }
+  .gs-quote-in, .gs-about .gs-in { grid-template-columns: minmax(0, 1fr); }
+  .gs-msg { position: static; }
+}
+@media (max-width: 860px) {
+  .sf-theme-glass .gs-nav { flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 10px 0; }
+  .sf-theme-glass .gs-nav .gs-btn { min-height: 48px; padding: 8px 20px; }
+  .gs-nav nav { order: 3; width: 100%; justify-content: space-between; gap: 0; margin: 0; }
+  .gs-nav nav a { padding: 0; }
+}
+@media (max-width: 700px) {
+  .gs-nav nav a { font-size: 16px; }
+  .gs-brand { flex: 1; min-width: 0; }
+  .gs-brand b { font-size: 19px; }
+  .sf-theme-glass .gs-chips button { padding-inline: 13px; font-size: 17px; }
+  .gs-chips { gap: 8px; }
+  .sf-theme-glass h1 { font-size: clamp(40px, 12.4vw, 64px); }
+  .gs-hero-text p { margin: 16px 0 20px; font-size: 18px; }
+  .gs-cleans > ul { display: block; margin-top: 22px; }
+  .gs-cleans > ul + ul { margin-top: 0; }
+  .gs-cleans li a { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; align-items: center; padding: 11px 0; }
+  .gs-cleans li img { width: auto; max-width: 136px; max-height: 136px; margin-inline: auto; border-radius: 14px; }
+  .gs-cleans li span { padding: 0; }
+  .gs-cleans li b { font-size: 20px; }
+  .gs-cleans li small { font-size: 16px; }
+  .gs-seg { width: 100%; box-sizing: border-box; }
+  .sf-theme-glass .gs-seg button { flex: 1 1 auto; min-height: 56px; padding: 4px 8px; font-size: 16px; line-height: 1.15; }
+  .gs-room-list { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .gs-quote, .gs-about, .gs-contact { padding-inline: 16px; }
+  .gs-step { width: 100%; }
+  .gs-step span { flex: 1; }
+  .gs-fields { grid-template-columns: minmax(0, 1fr); }
+  .gs-suburbs ul { gap: 0 20px; }
+  .gs-prices li { grid-template-columns: minmax(0, 1fr); }
+  .sf-theme-glass .gs-float { left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) { html:has(.sf-theme-glass) { scroll-behavior: smooth; } .gs-room-list ul { animation: gs-up .35s ease-out; } @keyframes gs-up { from { opacity: .3; translate: 0 8px; } } }
+@media (prefers-reduced-motion: reduce) { .gs-steam { display: none; } .gs-glass canvas, .gs-faq summary svg { transition: none; } }
