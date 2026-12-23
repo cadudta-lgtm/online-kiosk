@@ -2,16 +2,17 @@
 // Monte a visita: tratamentos com a duração escolhida, dia e hora. A página soma o preço e o tempo e escreve o pedido para o chat do Kiosk.
 // É um pedido: quem confirma o horário é o salão. O preço só aparece depois da escolha (regra do Carlos: nenhum preço na primeira página).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { dollars, optionName, spaItems, type Spa, type SpaItem } from "@/lib/spas";
+import { useVisit } from "./spaVisit";
+import { dollars, optionName, type Spa, type SpaItem } from "@/lib/spas";
 import { dayDate, dayName, hour, howLong, visitDays } from "@/lib/visitTimes";
 
-type Data = Pick<Spa, "menus" | "needs" | "open" | "closed" | "book">;
+type Data = Pick<Spa, "needs" | "open" | "closed" | "book"> & { menus: { id: string; label: string; note?: string; groups: { name: string; items: SpaItem[] }[] }[]; products: SpaItem[] };
 const SPARE = 15; // tempo reservado para cada tratamento sem duração no site
 
-export function SpaPlan({ spa, name, chat, live }: { spa: Data; name: string; chat: string; live: boolean }) {
+export function SpaPlan({ spa, name, shop, chat, live }: { spa: Data; name: string; shop: string; chat: string; live: boolean }) {
   const [tab, setTab] = useState(spa.menus[0].id);
   const [group, setGroup] = useState<string | null>(spa.menus[0].groups[0].name);
-  const [picks, setPicks] = useState<{ id: string; opt: number }[]>([]);
+  const visit = useVisit(shop), { toggle, remove } = visit;
   const [ready, setReady] = useState(false);   // as datas dependem do relógio: só no navegador
   const [day, setDay] = useState("");
   const [time, setTime] = useState<number | null>(null);
@@ -20,38 +21,26 @@ export function SpaPlan({ spa, name, chat, live }: { spa: Data; name: string; ch
   const root = useRef<HTMLDivElement>(null), ticket = useRef<HTMLDivElement>(null);
   useEffect(() => setReady(true), []);
 
-  const all = useMemo(() => new Map(spaItems(spa).map((x) => [x.id, x])), [spa]);
+  const all = useMemo(() => new Map([...spa.menus.flatMap((m) => m.groups.flatMap((g) => g.items)), ...spa.products].map((x) => [x.id, x])), [spa]);
+  const picks = visit.picks.filter((p) => all.get(p.id)?.options[p.opt]);
   const menu = spa.menus.find((m) => m.id === tab)!;
   const lines = picks.map(({ id, opt }) => ({ item: all.get(id)!, opt: all.get(id)!.options[opt] }));
   const total = lines.reduce((n, l) => n + l.opt.price, 0);
-  const known = lines.reduce((n, l) => n + (l.opt.min ?? 0), 0), unknown = lines.filter((l) => !l.opt.min).length;
-  const length = known ? `About ${howLong(known)}${unknown ? ", or a little more" : ""}` : "The salon confirms";
+  const known = lines.reduce((n, l) => n + (l.opt.min ?? 0), 0), unknown = lines.filter((l) => !l.opt.min && !l.item.product).length;
+  const length = !known && !unknown ? "A quick stop" : known ? `About ${howLong(known)}${unknown ? ", or a little more" : ""}` : "The salon confirms";
   const min = Math.max(known + unknown * SPARE, 30);
   const days = useMemo(() => (ready ? visitDays(spa, min) : []), [spa, ready, min]);
   const slot = days.find((d) => d.day === day);
   const okTime = slot && time !== null && slot.times.includes(time) ? time : null;
   const done = lines.length > 0 && okTime !== null;
 
-  const label = (x: SpaItem, opt: number) => (x.options.length > 1 || x.options[opt].min ? `${x.name}, ${optionName(x.options[opt])}` : x.name);
-  const toggle = (id: string, opt: number) => setPicks((p) => (p.some((x) => x.id === id && x.opt === opt) ? p.filter((x) => x.id !== id) : p.some((x) => x.id === id) ? p.map((x) => (x.id === id ? { id, opt } : x)) : [...p, { id, opt }]));
+  const label = (x: SpaItem, opt: number) => (x.options.length > 1 || x.options[opt].min || x.product ? `${x.name}, ${optionName(x.options[opt])}` : x.name);
   const has = (ids: string[]) => ids.every((id) => picks.some((p) => p.id === id));
   /** Põe os tratamentos na visita e abre a lista onde eles estão. */
   const add = (ids: string[]) => {
-    setPicks((p) => [...p, ...ids.filter((id) => all.has(id) && !p.some((x) => x.id === id)).map((id) => ({ id, opt: 0 }))]);
+    visit.add(ids.filter((id) => all.has(id)));
     for (const m of spa.menus) for (const g of m.groups) if (g.items.some((x) => x.id === ids[0])) { setTab(m.id); setGroup(g.name); }
   };
-
-  // Botões de outras partes da página: data-pick="honey" ou "momfacial,mommassage".
-  const act = useRef(add);
-  act.current = add;
-  useEffect(() => {
-    const click = (e: MouseEvent) => {
-      const el = (e.target as Element).closest?.("[data-pick]") as HTMLElement | null;
-      if (el?.dataset.pick) act.current(el.dataset.pick.split(","));
-    };
-    document.addEventListener("click", click);
-    return () => document.removeEventListener("click", click);
-  }, []);
 
   // No celular, uma barra acompanha a escolha enquanto o resumo não está na tela.
   useEffect(() => {
@@ -81,7 +70,7 @@ export function SpaPlan({ spa, name, chat, live }: { spa: Data; name: string; ch
       <div className="du-panel">
         <div className="du-needs" role="group" aria-label="Start from what you need">
           <h3>Not sure? Start from what you need</h3>
-          <div>{spa.needs.map((n) => <button key={n.label} type="button" aria-pressed={has(n.picks)} onClick={() => (has(n.picks) ? setPicks((p) => p.filter((x) => !n.picks.includes(x.id))) : add(n.picks))}>{n.label}</button>)}</div>
+          <div>{spa.needs.map((n) => <button key={n.label} type="button" aria-pressed={has(n.picks)} onClick={() => (has(n.picks) ? remove(n.picks) : add(n.picks))}>{n.label}</button>)}</div>
         </div>
 
         <div className="du-tabs" role="group" aria-label="Treatments">
@@ -122,7 +111,7 @@ export function SpaPlan({ spa, name, chat, live }: { spa: Data; name: string; ch
       <div className="du-ticket" id="ticket" ref={ticket}>
         <h3>Your visit</h3>
         {lines.length === 0 ? <p className="du-note">Choose a treatment and it shows up here, with the price and the time.</p> : (
-          <ul>{lines.map((l) => <li key={l.item.id}><span>{l.item.name}{optionName(l.opt) && <small>{optionName(l.opt)}</small>}</span><b>{dollars(l.opt.price)}</b><button type="button" aria-label={`Remove ${l.item.name}`} onClick={() => setPicks((p) => p.filter((x) => x.id !== l.item.id))} /></li>)}</ul>
+          <ul>{lines.map((l) => <li key={l.item.id}><span>{l.item.name}{optionName(l.opt) && <small>{optionName(l.opt)}</small>}</span><b>{dollars(l.opt.price)}</b><button type="button" aria-label={`Remove ${l.item.name}`} onClick={() => remove([l.item.id])} /></li>)}</ul>
         )}
         <dl>
           <div><dt>When</dt><dd>{slot ? `${dayName(slot.day)} ${dayDate(slot.day)}${okTime !== null ? `, ${hour(okTime)}` : ""}` : "Not chosen yet"}</dd></div>
@@ -136,7 +125,7 @@ export function SpaPlan({ spa, name, chat, live }: { spa: Data; name: string; ch
         <p className="du-note">{live ? "Paste it in the Kiosk chat. The salon confirms if the time is free." : "Once the page is live, clients send this in the Kiosk chat and the salon confirms the time."}</p>
         <a className="du-link" href={spa.book} target="_blank" rel="noopener noreferrer">Use the salon&rsquo;s own calendar</a>
       </div>
-      {bar && lines.length > 0 && <a className="du-bar" href={done ? "#ticket" : "#when"}><span><b>{dollars(total)}</b> {lines.length} {lines.length === 1 ? "treatment" : "treatments"}</span><strong>{done ? "Review" : "Pick a day"}</strong></a>}
+      {bar && lines.length > 0 && <a className="du-bar" href={done ? "#ticket" : "#when"}><span><b>{dollars(total)}</b> for {lines.length} {lines.length === 1 ? "item" : "items"}</span><strong>{done ? "Review" : "Pick a day"}</strong></a>}
     </div>
   );
 }

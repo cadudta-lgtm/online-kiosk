@@ -1,11 +1,12 @@
 "use client";
 // Rituais da casa: a pessoa escolhe um nome e vê a foto e o passo a passo.
 import { useState } from "react";
-import { optionName, type SpaItem, type SpaPhoto } from "@/lib/spas";
+import { type SpaItem, type SpaPhoto } from "@/lib/spas";
+import { SpaPick } from "./SpaPick";
 
 export type Ritual = { item: SpaItem; text: string; steps: string[]; photo: SpaPhoto };
 
-export function SpaRituals({ items }: { items: Ritual[] }) {
+export function SpaRituals({ items, shop }: { items: Ritual[]; shop: string }) {
   const [at, setAt] = useState(0);
   const r = items[at];
   return (
@@ -18,8 +19,8 @@ export function SpaRituals({ items }: { items: Ritual[] }) {
         <h3>{r.item.name}</h3>
         <p>{r.text}</p>
         <ol key={r.item.id}>{r.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-        <p className="du-rit-time">{r.item.options.map(optionName).join(" or ")}</p>
-        <a href="#book" className="du-btn light" data-pick={r.item.id}>Add to my visit</a>
+        <p className="du-rit-add">Add it to your visit</p>
+        <SpaPick item={r.item} shop={shop} />
       </div>
     </div>
   );
