@@ -180,6 +180,7 @@ body:has(.sf-theme-glow, .sf-pt-glow) { --pg: #FCFDF8; --pg-ink: #2b3226; --pg-m
   .sf.sf-theme-glow .sf-about { padding: 34px 26px; }
 }
 @media (min-width: 641px) and (max-width: 1240px) { .sf.sf-theme-glow .sf-hero-full .sf-hero-text > p:not(.sf-kicker) { display: none; } } /* o texto completo está em About us */
+@media (min-width: 641px) and (max-width: 800px) { .sf.sf-theme-glow .sf-hero-full .sf-btn-line { display: none; } .sf.sf-theme-glow .sf-hero-full { padding-top: 18px; } } /* sem encostar nas setas; o contato está no menu */
 @media (min-width: 641px) and (max-width: 980px) {
   .sf.sf-theme-glow .sf-features { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sf.sf-theme-glow .sf-nav { margin-bottom: -42px; }
