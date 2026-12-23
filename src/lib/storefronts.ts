@@ -23,13 +23,19 @@ export type Storefront = {
   channels?: { title: string; items: { icon: string; title: string; text: string; cta: string }[] }; // para quem vende: casa, cafés, lojas
   ownWords?: boolean;    // tipo pensado para o dono montar sozinho: a frase dele (cardTagline) vira o título, a cidade entra na linha pequena e os menus só mostram o que a loja tem
   scenery?: { features?: string; tiles?: string; catalogue?: string }; // paisagens claras ao fundo das seções
-  heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); fotos extras do banner carrossel (antes das fotos dos anúncios)
+  finder?: { title: string; items: { icon: string; label: string; q: string }[] }; // busca guiada: "o que seu cabelo precisa?"
+  lookbook?: { title: string; text: string }; // fotos de campanha, cada uma com o produto que divulga
+  brandNotes?: Record<string, string>; // uma frase por marca (as marcas vêm da linha "Brand:" dos produtos)
+  faq?: { q: string; a: string }[];
+  visit?: { address: string; hours: string; phone?: string };
+  heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
- *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy";
-const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy" };
+ *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
+ *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras). */
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow";
+const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
 
@@ -678,6 +684,38 @@ Object.assign(STOREFRONTS, {
     },
     band: { kicker: "Cafés, shops and gyms", title: "Put it on\nyour menu", button: "Ask for trade prices", badge: "Trade orders\nby chat" },
   },
+  cosmetics: {
+    ownWords: true,
+    kicker: "Beauty and personal care",
+    headline: "Beauty that feels like you",
+    sub: "Hair, skin and fragrance. Browse the range and message us to order.",
+    noun: "products",
+    cta: "Chat to order",
+    features: [
+      { icon: "Sparkle", label: "Hair, skin and fragrance" },
+      { icon: "Truck", label: "Ask about delivery" },
+      { icon: "HandHeart", label: "Help choosing" },
+      { icon: "ChatsCircle", label: "Order by chat on Kiosk" },
+    ],
+    menus: [
+      { label: "Hair", items: [s("Shampoo", "shampoo"), s("Masks & treatments", "hair mask"), s("Leave-in", "leave-in"), s("Hair oils", "hair oil")] },
+      { label: "Body & fragrance", items: [s("Body lotions", "body lotion"), s("Body oils", "body oil"), s("Bath & shower", "shower"), s("Body splash", "body splash"), s("Perfume", "perfume"), s("Makeup", "makeup")] },
+    ],
+    finder: {
+      title: "What does your hair or skin need today?",
+      items: [
+        { icon: "Waves", label: "Defined curls", q: "curls" },
+        { icon: "Drop", label: "Hair repair", q: "hair mask" },
+        { icon: "HandHeart", label: "Softer skin", q: "soft skin" },
+        { icon: "Shower", label: "Shower ritual", q: "shower" },
+        { icon: "Sun", label: "A golden glow", q: "glow" },
+        { icon: "SprayBottle", label: "Light fragrance", q: "body splash" },
+        { icon: "Flower", label: "Perfume", q: "perfume" },
+      ],
+    },
+    lookbook: { title: "See it worn", text: "Tap a photo to see the product." },
+    band: { kicker: "Not sure where to start?", title: "Tell us about your hair or skin", button: "Ask for a suggestion", badge: "Chat\non Kiosk" },
+  },
 } satisfies Record<string, Partial<Storefront>>);
 
 // Textos próprios de uma loja específica (por slug), por cima dos do segmento.
@@ -768,6 +806,36 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { title: "Sunday churrasco", text: "Good charcoal and cassava flour for the farofa.", q: "churrasco", img: unsplash("1586058584825-c1e87ed735b4", 900) },
     ],
   },
+  // Pure Brazil é uma empresa real (purebrazil.co.nz): entregas, horário, endereço e frases conferidos no site dela em 23/dez/2026.
+  // A foto do topo é a do site dela, recortada para ficar sem o texto. As fotos de campanha das marcas ficam só no rascunho, não aqui.
+  "pure-brazil": {
+    kicker: "Brazilian beauty store",
+    features: [
+      { icon: "SealCheck", label: "100% original Brazilian brands" },
+      { icon: "Leaf", label: "Vegan and natural options" },
+      { icon: "Truck", label: "Free NZ delivery over $199" },
+      { icon: "Storefront", label: "Free pick-up in Mount Albert" },
+    ],
+    heroSlides: [{ img: "https://www.purebrazil.co.nz/cdn/shop/files/foto_3x-100_bb5eecb3-e93e-4f7a-a161-1cc6e89906de.jpg?v=1777698776&crop=region&crop_left=1380&crop_top=1190&crop_width=1860&crop_height=1860&width=1400", bg: "#3f5f1c" }],
+    lookbook: { title: "Brazilian beauty, worn well", text: "The faces and hands behind each product. Tap a photo to see it up close." },
+    brandNotes: {
+      Natura: "Tododia and Ekos body care, and Essencial perfume.",
+      "O Boticário": "Nativa SPA body oils and Malbec cologne.",
+      Eudora: "Siàge shampoo and masks for damaged hair.",
+      "Salon Line": "Leave-ins made for waves, curls and coils.",
+      Skala: "Generous 1 kg tubs, mask and leave-in in one.",
+      Lola: "Light leave-in spray for soft, shiny hair.",
+      Wepink: "Body splash, whipped body wash and golden glow.",
+    },
+    faq: [
+      { q: "How long does delivery take?", a: "Parcels are sent Monday to Friday and take 2 to 5 working days in New Zealand. Aerosols take 5 to 7 working days and can't go to a PO box." },
+      { q: "How much is delivery?", a: "Delivery is free in New Zealand on orders over $199. For smaller orders, send us your suburb and we'll tell you the cost." },
+      { q: "Can I pick up my order?", a: "Yes, pick-up is free at 6A Lloyd Ave, Mount Albert, Auckland. Message us first so your order is ready." },
+      { q: "Do you send to Australia?", a: "Yes. The only products we can't send to Australia are perfumes." },
+      { q: "Are the products original?", a: "Yes. We sell 100% original products from Brazilian brands." },
+    ],
+    visit: { address: "6A Lloyd Ave, Mount Albert, Auckland", hours: "Monday to Saturday, 9am to 6pm", phone: "+64 210 870 5674" },
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -785,5 +853,6 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
+  glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };

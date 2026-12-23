@@ -35,10 +35,11 @@ export const CATEGORIES = [
 ] as const;
 
 // Tipos de página que não são categoria de anúncio: só aparecem quando a empresa escolhe o que ela é (Store.segment).
-// Academia anuncia aulas em "Lessons & tutoring" ou "Sports"; mercado e importadora, em "Food & catering".
+// Academia anuncia aulas em "Lessons & tutoring" ou "Sports"; mercado e importadora, em "Food & catering"; loja de cosméticos, em "Health & beauty".
 const PAGE_TYPES = [
   { name: "Martial arts & fitness classes", slug: "academy" },
   { name: "Groceries & importers", slug: "market" },
+  { name: "Beauty products & cosmetics", slug: "cosmetics" },
 ] as const;
 
 /** Opções de "Main category" da empresa: as categorias mais os tipos de página acima. */

@@ -1,4 +1,5 @@
 import "./storefront.css";
+import "./glow.css";
 import Link from "next/link";
 import type { Ad, Store, VerificationStatus } from "@prisma/client";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
@@ -6,8 +7,10 @@ import type { Icon as PhIcon } from "@phosphor-icons/react";
 import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
 import { AcademyHero, ClassMosaic, Cut, WeekNumbers, WordWall, readableOnBlack, sportOf } from "./AcademySections";
 import { Channels, Steps, Timetable, weekOf } from "./TypeSections";
+import { Brands, Faq, Finder, GlowBand, GlowCatalogue, GlowItem, Lookbook, Offers, Visit } from "./GlowSections";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
+import { framing, productLines } from "@/lib/productLines";
 import { externalUrl, formatPrice } from "@/lib/format";
 import { STORE_SEGMENTS } from "@/lib/categories";
 import { Stars } from "@/components/Stars";
@@ -56,6 +59,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const has = (term: string) => ads.some((a) => plain(`${a.title} ${a.description}`).includes(plain(term)));
   const menus = sf.ownWords ? sf.menus.map((mm) => ({ ...mm, items: mm.items.filter((it) => has(it.q)) })).filter((mm) => mm.items.length > 0) : sf.menus;
   const academy = sf.theme === "academy";
+  const glow = sf.theme === "glow";
   const week = academy ? weekOf(ads) : [];
   const heading = (sf.ownWords && store.cardTagline) || sf.headline;
   const adHref = (id: string) => (live ? `/listing/${id}` : `${base}?item=${id}#item`);
@@ -92,7 +96,12 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   // Banner carrossel: fotos fixas da loja (se houver) e depois as fotos dos anúncios mais vistos.
   const slides: Slide[] = [];
   // No tema "market" as fotos dos anúncios são embalagens em fundo branco: o banner usa só as fotos da loja, se houver.
-  const adSlides = theme === "market" && sf.heroSlides?.length ? [] : popular.concat(ads).filter((a) => a.images[0]).map((a) => ({ img: a.images[0], label: a.title, href: adHref(a.id) }));
+  // No tema "glow" entram as fotos de campanha marcadas com a cor do fundo (ver framing); sem nenhuma, valem as dos anúncios.
+  const campaign: Slide[] = glow ? ads.flatMap((a) => {
+    const f = a.images[0] ? framing(a.images[0]) : undefined;
+    return f?.bg || f?.mpos ? [{ img: f.url, label: a.title, href: adHref(a.id), pos: f.pos, mpos: f.mpos, bg: f.bg }] : [];
+  }) : [];
+  const adSlides = glow && (campaign.length || sf.heroSlides?.length) ? campaign : theme === "market" && sf.heroSlides?.length ? [] : popular.concat(ads).filter((a) => a.images[0]).map((a) => ({ img: a.images[0], label: a.title, href: adHref(a.id) }));
   const fixedSlides = (sf.heroSlides ?? []).map(({ q: term, ...x }) => ({ ...x, href: term ? filterHref(term) : x.href }));
   for (const s of [...fixedSlides, ...adSlides]) {
     if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
@@ -193,7 +202,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       </section>
       )}
 
-      {!academy && <section className="sf-features" aria-label="Why choose us">
+      {!academy && !glow && <section className="sf-features" aria-label="Why choose us">
         <Scene img={sf.scenery?.features} />
         {sf.features.map((f) => {
           const I = Icon(f.icon);
@@ -238,7 +247,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </section>
       )}
 
-      {popular.length > 0 && !q && !academy && (
+      {popular.length > 0 && !q && !academy && !glow && (
         <section className="sf-popular">
           <span className="sf-kicker sf-center">{popular[0].views > 0 ? "Our popular" : "Featured"} {sf.noun}</span>
           <span className="sf-rule" aria-hidden="true" />
@@ -272,7 +281,26 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
       {sf.channels && !q && <Channels c={sf.channels} href={chatHref} icon={Icon} />}
 
-      {item && (
+      {glow && !q && (
+        <>
+          {sf.finder && <Finder f={sf.finder} icon={Icon} href={filterHref} has={has} />}
+          {sf.lookbook && <Lookbook ads={ads} href={adHref} {...sf.lookbook} />}
+          <Offers ads={ads} href={adHref} all={filterHref("was:")} />
+          <Brands ads={ads} href={filterHref} notes={sf.brandNotes} />
+        </>
+      )}
+      {glow && item && <GlowItem ad={item} chat={chatHref} cta={sf.cta} back={`${base}#catalogue`} />}
+      {glow && (
+        <GlowCatalogue
+          list={q ? matches : ads} q={q} base={base} href={{ ad: adHref, q: filterHref }}
+          title={activeSub?.label ?? sf.finder?.items.find((i) => i.q === q)?.label ?? (q === "was:" ? "On offer" : q ? ads.map((a) => productLines(a.description).brand).find((b) => b?.toLowerCase() === q) ?? `“${q}”` : "All products")}
+          chips={menus.flatMap((mm) => mm.items)}
+          empty={q ? `Nothing here right now. ${live ? `Ask ${store.name} in the chat, they may have it.` : ""}` : "Nothing here yet."}
+        >
+          {owner && <AddListingCta status={live?.verification} count={ads.length} />}
+        </GlowCatalogue>
+      )}
+      {item && !glow && (
         <section id="item" className="sf-about sf-item">
           <div className="sf-item-photos">{item.images.map((src) => <img key={src} src={src} alt="" />)}</div>
           <div>
@@ -284,7 +312,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </section>
       )}
 
-      <section id="catalogue" className="sf-catalogue">
+      {!glow && <section id="catalogue" className="sf-catalogue">
         <Scene img={sf.scenery?.catalogue} />
         <div className="sf-cat-head">
           <h2>{activeSub ? activeSub.label : q ? `“${q}”` : academy ? "Our classes" : `All ${sf.noun}`}</h2>
@@ -323,13 +351,24 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </div>
         {list.length === 0 && <p className="muted">{q ? `Nothing in ${activeSub?.label ?? "this section"} right now. ${live ? `Ask ${store.name} in the chat, they may have it.` : ""}` : "Nothing here yet."}</p>}
         {owner && <AddListingCta status={live?.verification} count={ads.length} />}
-      </section>
+      </section>}
 
       {academy && !q && (week.length > 0 || owner) && <Timetable week={week} href={adHref} owner={owner} />}
       {academy && !q && <WeekNumbers week={week} photo={photos[3] ?? photos[2]} />}
       {sf.steps && !q && <Steps s={sf.steps} />}
 
-      <section className="sf-band">
+      {glow && <GlowBand band={sf.band} src={ads.filter((a) => a.images.length > 1).map((a) => a.images[0])[1]} href={chatHref} />}
+      {glow && (
+        <section className="sf-features" aria-label="Why choose us">
+          {sf.features.map((f) => {
+            const I = Icon(f.icon);
+            return <div key={f.label}><span className="sf-feat-icon"><I size={28} /></span><b>{f.label}</b></div>;
+          })}
+        </section>
+      )}
+      {sf.faq && !q && <Faq items={sf.faq} />}
+
+      {!glow && <section className="sf-band">
         <div>
           <span className="sf-kicker">{sf.band.kicker}</span>
           <h2>{sf.band.title.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}</h2>
@@ -340,7 +379,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           {academy && <Cut>{word}</Cut>}
           <span className="sf-band-badge"><Ph.SealCheck size={22} weight="fill" /><span>{sf.band.badge.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}</span></span>
         </div>
-      </section>
+      </section>}
 
       <section id="about" className="sf-about">
         {academy && <WordWall word={word} />}
@@ -348,6 +387,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           <span className="sf-kicker">About us</span>
           <h2>{store.name}</h2>
           <p>{store.description || `${store.name} is a ${segment ? segment.toLowerCase() + " " : ""}business on Kiosk. Message us any time through the Kiosk chat.`}</p>
+          {sf.visit && <Visit v={sf.visit} />}
         </div>
         <div id="contact" className="sf-reach">
           <h3>Contact</h3>
