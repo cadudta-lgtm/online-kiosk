@@ -17,7 +17,26 @@ export type House = {
   cut?: { title: string; say: string; text: string; img: string; pos?: string; q: string };
   story?: { title: string; text: string; img: string; pos?: string };
   menuNote?: string;
+  // Só no tema "rodizio":
+  rodizio?: Rodizio;
+  mixer?: Mixer;
+  groups?: { title: string; text: string; rooms: { label: string; people: string }[]; img: string; url: string };
+  awards?: { name: string; years: string }[];
+  giftUrl?: string;
+  visitTitle?: string;
 };
+/** Rodízio: os cortes que passam na mesa, os acompanhamentos e as formas de pedir. Fotos com ponto de foco em #pos=50,60. */
+export type Rodizio = {
+  title: string; text: string;
+  course: string;        // parte do cardápio (linha "Course:") que é o próprio rodízio e não entra na vitrine de pratos
+  wall: string[];
+  cuts: { name: string; group: string; text: string; say?: string; img: string }[];
+  sides: string[]; sauces: string[];
+  lastTable: number;     // último horário de mesa oferecido, em minutos (a cozinha fecha antes da casa)
+  plans: { name: string; text: string }[];
+};
+/** Drinque montado pelo cliente: cada fruta mostra um copo do bar da casa (zoom e pos recortam a foto). */
+export type Mixer = { title: string; text: string; bases: { name: string; text: string }[]; fruits: { name: string; color: string; img: string; zoom: number; pos: string }[] };
 /** Um grupo de fotos com legenda (ver Photos em TradeSections). */
 export type PhotoSet = { title: string; text: string; shots: { img: string; alt: string; title: string; pos?: string }[] };
 
@@ -75,9 +94,10 @@ export type Storefront = {
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
  *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
+ *  rodizio = churrascaria de rodízio (paisagem fixa atrás da página, ficha verde e vermelha que passa os cortes, caipirinha montada e pedido de mesa);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "rodizio";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -777,6 +797,8 @@ Object.assign(STOREFRONTS, {
 // The Cookie Lab é uma empresa real (thecookielab.nz): textos tirados do site dela, sem ofertas inventadas.
 const h = (hour: number, min = 0) => hour * 60 + min;
 const LUNCH_WEEK: [number, number] = [h(11, 30), h(14, 30)], LUNCH_WEEKEND: [number, number] = [h(11, 30), h(15)], DINNER: [number, number] = [h(17), h(21)];
+const FOGO_NIGHT: [number, number] = [h(16, 30), h(22, 30)], FOGO_G = "2022/02/FOGO-Brazilian-Restaurant-Queenstown-";
+const fogo = (path: string) => `https://fogo.nz/wp-content/uploads/${path}`;
 const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   "demo-the-cookie-lab": {
     kicker: "Bakery · Handmade in Wellington",
@@ -952,6 +974,97 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       cut: { title: "Picanha", say: "pee-KAHN-ya", text: "The most prized cut of beef in Brazil. The fat stays on while it cooks over charcoal, so the meat keeps its juice and flavour. Kika's serves 100-day grain-fed Wagyu, marble score 3 to 4.", img: unsplash("1702288824191-3003d32484b1", 1600), pos: "50% 80%", q: "picanha" },
       story: { title: "It started with a trailer", text: "In 2020 a Brazilian family began cooking churrasco from a trailer in Auckland. The trailer became a restaurant, and it is still family-run, with the meat still cooked over charcoal the way it is done at home in Brazil.", img: "https://kikaskitchen.co.nz/wp-content/uploads/2024/04/Kikas-Kitchen-Shore.png", pos: "50% 40%" },
       menuNote: "Allergies or special diets? Tell the team when you book.",
+    },
+  },
+  // FOGO é uma empresa real (fogo.nz, Queenstown): cardápio e preços dos PDFs de setembro de 2026, horários, salas e prêmios conferidos no site dela em 24/dez/2026.
+  // Fotos do site deles; a paisagem é do Unsplash (grátis): The Remarkables e o lago Wakatipu. O logo é preto e branco, e a página usa esse preto e esse branco.
+  "fogo-south-american": {
+    theme: "rodizio",
+    backdrop: { img: unsplash("1533610067042-1cee3c403282", 2200), sm: `${unsplash("1533610067042-1cee3c403282", 1000)}&h=1900&fit=crop&crop=focalpoint&fp-x=.62&fp-y=.5`, color: "#0b1214" },
+    ownWords: true,
+    kicker: "Brazilian BBQ in Queenstown",
+    headline: "Fogo means fire",
+    sub: "All-you-can-eat Brazilian barbecue, grilled over charcoal and carved at your table in the middle of Queenstown.",
+    noun: "dishes",
+    cta: "Book a table",
+    menus: [],
+    priceNote: "In New Zealand dollars, from FOGO's September 2026 menu. v: vegetarian. df: dairy free. dfo: dairy free option. gfo: gluten free option.",
+    priceGroups: [
+      { title: "BBQ platters for one", note: "Served with fries and garden salad.", items: [{ name: "BBQ ribs, full rack", price: "$59" }, { name: "BBQ ribs, half rack", price: "$35" }, { name: "Spiedo chicken, whole", price: "$59" }, { name: "Spiedo chicken, half", price: "$35" }, { name: "Half and half", price: "$59" }] },
+      { title: "Sides and extras", items: [{ name: "Cheesy garlic bread (v)", price: "$18" }, { name: "Extra side", text: "Steamed vegetables, black beans, rice, roast potatoes, polenta, fries, garden salad, fried banana or BBQ pineapple", price: "$14" }, { name: "Surf and turf upgrade", text: "On any cut from the grill", price: "$14" }, { name: "Extra sauce", text: "Farofa, chimichurri, tomato salsa or malagueta chilli", price: "$3.50" }] },
+      { title: "At the bar", note: "Ask the team for the price of a caipirinha.", items: [{ name: "House cocktails", text: "Margarita, Brazil 66, Pineapple Pinga, Guavapolitan, Fogo Colada and more", price: "$24" }, { name: "Fogo Sangria", text: "Glass, or $35 for a jug", price: "$16" }, { name: "Fogo Chopp, on tap", price: "$15" }, { name: "Brazilian lemonade", text: "Lime, sugar and condensed milk", price: "$7" }] },
+    ],
+    house: {
+      hero: { img: fogo("2020/08/IMG_6507-scaled.jpg"), pos: "50% 46%", mpos: "72% 50%" },
+      shifts: { 0: [[h(12), h(16)], FOGO_NIGHT], 1: [FOGO_NIGHT], 2: [FOGO_NIGHT], 3: [FOGO_NIGHT], 4: [FOGO_NIGHT], 5: [[h(12), h(16)], FOGO_NIGHT], 6: [[h(12), h(16)], FOGO_NIGHT] },
+      hours: [{ days: "Monday to Thursday", times: "4:30pm to 10:30pm" }, { days: "Friday to Sunday", times: "12pm to 4pm, 4:30pm to 10:30pm" }],
+      bookUrl: "https://fogo.nz/reservations/",
+      giftUrl: "https://fogo.nz/gift-voucher/",
+      places: [{ name: "Queenstown", address: "32 Ballarat Street, Queenstown 9300", map: "https://www.google.com/maps/dir/?api=1&destination=FOGO+South+American+BBQ+Experience%2C+32+Ballarat+Street%2C+Queenstown", phone: "021 0809 3730", tel: "+642108093730", note: "The kitchen closes at 9:30pm. Holiday hours can be different." }],
+      courseNotes: {
+        "All-you-can-eat BBQ": "Every cut, with bottomless sides and sauces, and BBQ cinnamon pineapple to finish.",
+        "Platters for two": "",
+        "From the grill": "With mushroom sauce or chimichurri, and fries, polenta, garden salad or steamed vegetables.",
+        "To start": "",
+        Mains: "",
+        Lunch: "Friday to Sunday, 12pm to 4pm.",
+      },
+      menuNote: "Platters, asado cuts, seafood and a vegetarian churrasco. Allergies? Tell your server.",
+      rodizio: {
+        title: "Green means keep it coming",
+        text: "Your table has its own token. Leave it on green and the passadores keep arriving with skewers. Turn it to red when you need a break.",
+        course: "All-you-can-eat BBQ",
+        wall: [fogo("2020/08/IMG_5546-1024x683.jpg") + "#pos=60,50", fogo(FOGO_G + "45-1024x683.jpg"), fogo("2020/08/IMG_4716-1024x682.jpg") + "#pos=50,30", fogo(FOGO_G + "25-1024x683.jpg") + "#pos=40,50", fogo("2020/09/IMG_9545-683x1024.jpg") + "#pos=50,30"],
+        cuts: [
+          { name: "Picanha", group: "Beef", say: "pee-KAHN-ya", text: "Rump cap steak, the cut Brazilians wait for.", img: fogo(FOGO_G + "64-1536x1024.jpg") },
+          { name: "Picanha com alho", group: "Beef", say: "pee-KAHN-ya kong AL-yo", text: "The same rump cap, with garlic.", img: fogo(FOGO_G + "7-1024x683.jpg") + "#pos=60,40" },
+          { name: "Fraldinha", group: "Beef", say: "frow-JEEN-ya", text: "Flank steak covered in herbs.", img: fogo(FOGO_G + "46-1024x1024.jpg") + "#pos=50,40" },
+          { name: "Costela de boi", group: "Beef", say: "kos-TEH-la jee BOY", text: "Beef short rib.", img: fogo("2019/08/fogo-8-1024x400.jpg") + "#pos=60,50" },
+          { name: "Linguiça", group: "Pork", say: "leen-GWEE-sa", text: "Brazilian pork sausage.", img: fogo(FOGO_G + "26-1024x683.jpg") + "#pos=55,50" },
+          { name: "Chorizo", group: "Pork", say: "cho-REE-so", text: "Smoky sausage.", img: fogo(FOGO_G + "27-1024x683.jpg") + "#pos=75,50" },
+          { name: "Costela de porco", group: "Pork", say: "kos-TEH-la jee POR-ko", text: "Baby back ribs.", img: fogo("2020/08/IMG_5546-1024x683.jpg") + "#pos=66,50" },
+          { name: "Barriga de porco", group: "Pork", say: "ba-HEE-ga jee POR-ko", text: "Pork belly.", img: fogo("2019/08/fogo-8-1024x400.jpg") + "#pos=30,50" },
+          { name: "Cerdo mustard", group: "Pork", say: "SEHR-do", text: "Pork loin marinated in mustard.", img: fogo(FOGO_G + "3-1020x1024.jpg") + "#pos=50,70" },
+          { name: "Porquitos", group: "Pork", say: "por-KEE-tos", text: "Pork wrapped in bacon.", img: fogo(FOGO_G + "29-683x1024.jpg") + "#pos=50,45" },
+          { name: "Frango com bacon", group: "Chicken", say: "FRAN-go kong BAY-kon", text: "Chicken thigh wrapped in bacon.", img: fogo(FOGO_G + "53-683x1024.jpg") + "#pos=50,60" },
+          { name: "Coração de frango", group: "Chicken", say: "ko-ra-SOWN jee FRAN-go", text: "Chicken hearts, a barbecue classic in Brazil.", img: fogo(FOGO_G + "51-1024x694.jpg") + "#pos=66,50" },
+          { name: "Tulipa", group: "Chicken", say: "too-LEE-pa", text: "Marinated chicken wings.", img: fogo(FOGO_G + "45-1024x683.jpg") + "#pos=22,30" },
+          { name: "Frango frito", group: "Chicken", say: "FRAN-go FREE-to", text: "Brazilian fried chicken.", img: fogo("2020/08/IMG_4472-1024x683.jpg") },
+          { name: "Cordeiro", group: "Lamb", say: "kor-DAY-ro", text: "New Zealand lamb rump.", img: fogo("2020/09/IMG_9545-683x1024.jpg") + "#pos=50,75" },
+          { name: "Croquetas", group: "Lamb", say: "kro-KEH-tas", text: "Lamb croquettes.", img: fogo("2020/08/IMG_4614-1024x683.jpg") },
+          { name: "Abacaxi com canela", group: "To finish", say: "a-ba-ka-SHEE kong ka-NEH-la", text: "Pineapple with cinnamon, straight off the barbecue.", img: fogo(FOGO_G + "65-1024x1024.jpg") + "#pos=60,60" },
+        ],
+        sides: ["Black beans", "Brazilian rice", "Tomato salsa", "Roast potatoes", "Garden salad", "Farofa", "Garlic bread", "Fried banana"],
+        sauces: ["BBQ", "Chimichurri", "Malagueta chilli", "Aioli"],
+        lastTable: h(20, 30),
+        plans: [
+          { name: "Standard BBQ experience", text: "Every cut, sides and sauces" },
+          { name: "BBQ and Brazilian cocktail", text: "With a cocktail from the bar" },
+          { name: "BBQ and wine flight", text: "With a flight of wines" },
+          { name: "From the grill or à la carte", text: "Platters, asado, salmon, veggie" },
+        ],
+      },
+      mixer: {
+        title: "Mix your caipirinha",
+        text: "Pick a spirit, pick a fruit. That is how the bar at FOGO does Brazil's favourite cocktail.",
+        bases: [{ name: "Cachaça", text: "Cachaça is the original, a Brazilian spirit made from sugar cane." }, { name: "Vodka", text: "With vodka, Brazilians call it a caipiroska." }, { name: "Gin", text: "With gin, the drink turns dry and floral." }],
+        fruits: [
+          { name: "Classic lime", color: "#b8d86a", img: fogo(FOGO_G + "13-1536x1024.jpg"), zoom: 420, pos: "80% 62%" },
+          { name: "Strawberry and basil", color: "#e8364a", img: fogo("2020/08/IMG_4510-1536x1024.jpg"), zoom: 440, pos: "83% 52%" },
+          { name: "Raspberry", color: "#8f1d44", img: fogo(FOGO_G + "13-1536x1024.jpg"), zoom: 420, pos: "37% 62%" },
+          { name: "Passionfruit", color: "#e9b91f", img: fogo(FOGO_G + "13-1536x1024.jpg"), zoom: 420, pos: "59% 62%" },
+          { name: "Mango and chilli", color: "#ff9a1f", img: fogo(FOGO_G + "13-1536x1024.jpg"), zoom: 420, pos: "15% 62%" },
+        ],
+      },
+      groups: {
+        title: "Bring everyone",
+        text: "From a big birthday to a conference dinner, the barbecue is made for long tables, and functions can run until 1am, subject to booking.",
+        rooms: [{ label: "Seated in the restaurant", people: "About 125" }, { label: "Whole venue to yourselves", people: "Up to 160" }, { label: "Private dining room", people: "40 to 50" }],
+        img: fogo(FOGO_G + "6-1536x1024.jpg"), url: "https://fogo.nz/functions/",
+      },
+      story: { title: "Skewers, charcoal and mountains", text: "FOGO has been cooking over charcoal in Queenstown since 2019. The name is Portuguese for fire, and the menu speaks both of South America's barbecue languages: Brazilian churrasco and Argentinian asado.", img: "" },
+      awards: [{ name: "Tripadvisor Best of the Best", years: "2022, 2023, 2025" }, { name: "Tripadvisor Travellers' Choice", years: "2021" }, { name: "Restaurant Guru, best BBQ in Queenstown", years: "2022" }],
+      visitTitle: "Find the fire",
     },
   },
   // Branz Market Group é uma empresa real (branzmarketgroup.com e savoramazon.co.nz, mesmo endereço): preços, medidas das máquinas,
@@ -1177,6 +1290,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
+  rodizio: "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Zilla+Slab:wght@400;500;600;700&display=swap",
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",

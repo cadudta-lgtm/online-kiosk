@@ -40,18 +40,10 @@ export function PricesPage({ ads, courses, sf, shop, price, href, home, chat }: 
 }) {
   const groups: { title: string; note?: string; ads: ViewAd[] }[] = courses ?? groupAds(ads, sf);
   const extra = sf.priceGroups ?? [];
-  const titles = [...extra.map((g) => g.title), ...groups.map((g) => g.title)];
-  return (
-    <>
-      <div className="pr-head">
-        <Link href={home}><Ph.ArrowLeft size={16} weight="bold" /> Back to the store</Link>
-        <h1>Prices</h1>
-        <p>{sf.priceNote ?? "All prices are in New Zealand dollars."}</p>
-        {titles.length > 2 && <nav aria-label="Price list sections">{titles.map((t, i) => <a key={t} href={`#prices-${i + 1}`}>{t}</a>)}</nav>}
-      </div>
-      <div className="pr-groups">
-        {extra.map((g, i) => (
-          <section key={g.title} id={`prices-${i + 1}`}>
+  const names = groups.map((g) => g.title), more = extra.map((g) => g.title);
+  const titles = courses ? [...names, ...more] : [...more, ...names]; // no restaurante, o cardápio vem antes dos extras
+  const written = extra.map((g, i) => (
+          <section key={g.title} id={`prices-${(courses ? groups.length : 0) + i + 1}`}>
             <h2>{g.title}</h2>
             {g.note && <p>{g.note}</p>}
             <ul>
@@ -61,9 +53,9 @@ export function PricesPage({ ads, courses, sf, shop, price, href, home, chat }: 
               })}
             </ul>
           </section>
-        ))}
-        {groups.map((g, i) => (
-          <section key={g.title} id={`prices-${extra.length + i + 1}`}>
+        ));
+  const lists = groups.map((g, i) => (
+          <section key={g.title} id={`prices-${(courses ? 0 : extra.length) + i + 1}`}>
             <h2>{g.title}</h2>
             {g.note && <p>{g.note}</p>}
             <ul>
@@ -87,7 +79,17 @@ export function PricesPage({ ads, courses, sf, shop, price, href, home, chat }: 
               })}
             </ul>
           </section>
-        ))}
+        ));
+  return (
+    <>
+      <div className="pr-head">
+        <Link href={home}><Ph.ArrowLeft size={16} weight="bold" /> Back to the store</Link>
+        <h1>Prices</h1>
+        <p>{sf.priceNote ?? "All prices are in New Zealand dollars."}</p>
+        {titles.length > 2 && <nav aria-label="Price list sections">{titles.map((t, i) => <a key={t} href={`#prices-${i + 1}`}>{t}</a>)}</nav>}
+      </div>
+      <div className="pr-groups">
+        {courses ? <>{lists}{written}</> : <>{written}{lists}</>}
       </div>
       {sf.bowlCost && <BowlCost c={sf.bowlCost} href={chat} all={`${home}?q=${encodeURIComponent(sf.bowlCost.serves)}#catalogue`} />}
       <p className="pr-ask"><span>{courses ? "Ready to eat?" : <>Can&rsquo;t find what you need?</>}</span> <Link href={chat} className="sf-btn">{sf.cta}</Link></p>
