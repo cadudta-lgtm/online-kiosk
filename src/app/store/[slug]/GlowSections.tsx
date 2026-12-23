@@ -4,6 +4,7 @@ import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Storefront } from "@/lib/storefronts";
 import { discount, framing, productLines } from "@/lib/productLines";
 import { formatPrice } from "@/lib/format";
+import { FramedPhoto } from "@/components/FramedPhoto";
 import { RowArrows } from "./RowArrows";
 import type { ViewAd } from "./StoreView";
 
@@ -17,7 +18,8 @@ export function Photo({ src, alt = "", lazy = true, square }: { src: string; alt
   const f = framing(src);
   const style: React.CSSProperties = f.crop
     ? { transform: `scale(${100 / f.crop.w})`, transformOrigin: `${(f.crop.x / (100 - f.crop.w)) * 100}% ${(f.crop.y / (100 - f.crop.w)) * 100}%` }
-    : { objectPosition: (square && f.sq) || f.pos };
+    : { objectPosition: f.pos };
+  if (square && f.fit) return <span className="gl-photo"><FramedPhoto src={src} alt={alt} lazy={lazy} /></span>;
   return <span className="gl-photo"><img src={f.url} alt={alt} loading={lazy ? "lazy" : undefined} style={style} /></span>;
 }
 

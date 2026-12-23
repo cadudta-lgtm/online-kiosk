@@ -16,7 +16,6 @@ export type Storefront = {
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
   tiles?: boolean;       // vitrine "Shop by category": um cartão com foto por submenu que tem produto
   wideLogo?: boolean;    // o logo já traz o nome da loja: aparece inteiro na barra, sem repetir o nome ao lado
-  logoColors?: { main: string; detail: string; accent: string }; // cores exatas do logo, usadas em botões, ícones e destaques
   brandWall?: { title: string; logos: { name: string; img: string }[] }; // logos das marcas em destaque; as que têm produto filtram o catálogo
   brands?: string[];     // marcas que filtram o catálogo
   occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
@@ -32,6 +31,7 @@ export type Storefront = {
   visit?: { address: string; hours: string; phone?: string };
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow e market)
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
@@ -759,7 +759,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   "brazil-express": {
     theme: "market",
     wideLogo: true,
-    logoColors: { main: "#0F7A49", detail: "#20528B", accent: "#FBD215" }, // medidas no arquivo do logo
+    logoColors: { main: "#0F7A49", second: "#20528B", sun: "#FBD215" }, // medidas no arquivo do logo
     kicker: "Brazilian groceries · Importing since 2009",
     headline: "The taste of Brazil, delivered across New Zealand",
     noun: "products",
@@ -825,6 +825,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // Pure Brazil é uma empresa real (purebrazil.co.nz): entregas, horário, endereço e frases conferidos no site dela em 23/dez/2026.
   // A foto do topo é a do site dela, recortada para ficar sem o texto. As fotos de campanha das marcas ficam só no rascunho, não aqui.
   "pure-brazil": {
+    logoColors: { main: "#1e71b7", second: "#3aab35", sun: "#fcd22e" },
     kicker: "Brazilian beauty store",
     features: [
       { icon: "SealCheck", label: "100% original Brazilian brands" },

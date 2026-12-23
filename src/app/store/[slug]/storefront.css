@@ -730,8 +730,8 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 @media (pointer: coarse) { .sf-theme-academy .sf-chips a { display: inline-flex; align-items: center; min-height: 44px; } }
 
 /* cores exatas do logo da loja em botões, ícones e destaques (regra do Carlos, 23/dez/2026) */
-.sf-lc.sf-theme-market :is(.sf-cta, .sf-chips a.on, .sf-chips a:hover, .sf-pop-go, .sf-band .sf-btn, .sf-reach .sf-btn) { background: var(--lc-main); }
-.sf-lc.sf-theme-market :is(.sf-feat-icon, .sf-band-badge > svg) { color: var(--lc-detail); }
-.sf-lc.sf-theme-market .sf-brandwall h2::after { content: ""; display: block; width: 88px; height: 5px; margin: 14px auto 0; border-radius: 9px; background: linear-gradient(90deg, var(--lc-main) 0 33.4%, var(--sun) 0 66.7%, var(--lc-detail) 0); }
+.sf-lc.sf-theme-market :is(.sf-cta, .sf-chips a.on, .sf-chips a:hover, .sf-pop-go, .sf-band .sf-btn, .sf-reach .sf-btn) { background: var(--logo); }
+.sf-lc.sf-theme-market :is(.sf-feat-icon, .sf-band-badge > svg) { color: var(--logo2); }
+.sf-lc.sf-theme-market .sf-brandwall h2::after { content: ""; display: block; width: 88px; height: 5px; margin: 14px auto 0; border-radius: 9px; background: linear-gradient(90deg, var(--logo) 0 33.4%, var(--sun) 0 66.7%, var(--logo2) 0); }
 .sf-lc.sf-theme-market :is(.sf-hero-full .sf-btn, .price-tag) { background: var(--sun); }
 @media (max-width: 640px) { .sf-brand-logo.wide + span small { display: none; } } /* sem espaço ao lado do logo, a frase aparecia cortada */
