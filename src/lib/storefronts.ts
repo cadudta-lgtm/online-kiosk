@@ -4,6 +4,20 @@
 export type SubItem = { label: string; q: string };
 export type MenuItem = { label: string; items: SubItem[] };
 export type Feature = { icon: string; label: string };
+/** Turnos de um dia em minutos desde a meia-noite, por dia da semana (0 = domingo). Dia sem turno = fechado. */
+export type Shifts = Record<number, [number, number][]>;
+export type House = {
+  hero: { img: string; pos?: string; mpos?: string };
+  shifts: Shifts;
+  hours: { days: string; times: string }[]; // os mesmos horários, escritos para ler
+  bookUrl?: string;      // reserva on-line que o restaurante já usa
+  places: { name: string; address: string; map: string; phone: string; tel: string; note?: string }[]; // a primeira é a casa dos horários e das reservas
+  board?: { sizes: { people: number; price: number }[]; pick: number; meats: { name: string; text: string }[]; sauces: string[]; sides: string[]; pickSauces: number; pickSides: number };
+  courseNotes?: Record<string, string>;  // frase por parte do cardápio (as partes vêm da linha "Course:" dos pratos)
+  cut?: { title: string; say: string; text: string; img: string; pos?: string; q: string };
+  story?: { title: string; text: string; img: string; pos?: string };
+  menuNote?: string;
+};
 export type Storefront = {
   kicker: string;        // linha pequena acima do título
   headline: string;      // título padrão (o vendedor pode trocar pela descrição)
@@ -28,13 +42,15 @@ export type Storefront = {
   brandNotes?: Record<string, string>; // uma frase por marca (as marcas vêm da linha "Brand:" dos produtos)
   faq?: { q: string; a: string }[];
   visit?: { address: string; hours: string; phone?: string };
+  house?: House;         // restaurante (tema "brasa"): mesa, tábua, casa e horários
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
+ *  brasa = churrascaria e restaurante (verde-garrafa, papel e brasa; pedido de mesa e tábua montada numa comanda);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "brasa";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -720,6 +736,8 @@ Object.assign(STOREFRONTS, {
 
 // Textos próprios de uma loja específica (por slug), por cima dos do segmento.
 // The Cookie Lab é uma empresa real (thecookielab.nz): textos tirados do site dela, sem ofertas inventadas.
+const h = (hour: number, min = 0) => hour * 60 + min;
+const LUNCH_WEEK: [number, number] = [h(11, 30), h(14, 30)], LUNCH_WEEKEND: [number, number] = [h(11, 30), h(15)], DINNER: [number, number] = [h(17), h(21)];
 const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   "demo-the-cookie-lab": {
     kicker: "Bakery · Handmade in Wellington",
@@ -836,6 +854,56 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     ],
     visit: { address: "6A Lloyd Ave, Mount Albert, Auckland", hours: "Monday to Saturday, 9am to 6pm", phone: "+64 210 870 5674" },
   },
+  // Kika's Kitchen é uma empresa real (kikaskitchen.co.nz): cardápio, preços, história e reserva conferidos no site dela em 23/dez/2026; horários, na First Table.
+  // Fotos: Unsplash (Emerson Vieira na capa reserva, Felippe Lopes na picanha). A fachada vem do site dela; as outras fotos da casa ficam só no rascunho.
+  "kikas-kitchen": {
+    theme: "brasa",
+    ownWords: true,
+    kicker: "Brazilian churrasco",
+    headline: "Brazil, cooked over charcoal",
+    sub: "Picanha, sharing boards and Brazilian snacks from a family kitchen on the North Shore.",
+    noun: "dishes",
+    cta: "Book a table",
+    menus: [],
+    house: {
+      hero: { img: unsplash("1558030006-450675393462", 2000), pos: "50% 60%", mpos: "46% 60%" },
+      shifts: { 0: [LUNCH_WEEKEND, [h(17), h(20, 30)]], 2: [LUNCH_WEEK, DINNER], 3: [LUNCH_WEEK, DINNER], 4: [LUNCH_WEEK, DINNER], 5: [LUNCH_WEEK, DINNER], 6: [LUNCH_WEEKEND, DINNER] },
+      hours: [
+        { days: "Monday", times: "Closed" },
+        { days: "Tuesday to Friday", times: "11:30am to 2:30pm, 5pm to 9pm" },
+        { days: "Saturday", times: "11:30am to 3pm, 5pm to 9pm" },
+        { days: "Sunday", times: "11:30am to 3pm, 5pm to 8:30pm" },
+      ],
+      bookUrl: "https://booking.resdiary.com/widget/Standard/KikasKitchenRosedale/10372",
+      places: [
+        { name: "Rosedale", address: "1/32 Constellation Drive, Rosedale, Auckland 0632", map: "https://maps.app.goo.gl/AgPKXyyjmhw3sLou9", phone: "09 558 4532", tel: "+6495584532" },
+        { name: "Mission Bay", address: "55 Tamaki Drive, Mission Bay, Auckland 1071", map: "https://www.google.com/maps/search/?api=1&query=Kika%27s+Mission+Bay+55+Tamaki+Drive+Auckland", phone: "09 521 0760", tel: "+6495210760", note: "Call first to check today's hours." },
+      ],
+      board: {
+        sizes: [{ people: 2, price: 80 }, { people: 4, price: 115 }], pick: 4, pickSauces: 2, pickSides: 2,
+        meats: [
+          { name: "Alcatra", text: "Beef rump, flame-grilled" },
+          { name: "Alcatra ao alho", text: "Beef rump with garlic butter" },
+          { name: "Frango", text: "Chicken breast, garlic and herbs" },
+          { name: "Panceta", text: "Pork belly, cumin and rosemary" },
+          { name: "Carneiro", text: "Lamb in red wine, garlic and mint" },
+          { name: "Linguiça toscana", text: "Brazilian pork sausage" },
+          { name: "Halloumi", text: "Grilled cheese" },
+        ],
+        sauces: ["Kika's sauce", "Chimichurri", "Garlic sauce", "Blue cheese", "Creamy mushroom"],
+        sides: ["Fried cassava", "Fries", "Mashed potato", "Potato salad", "White rice", "Rice with veggies", "Beans", "Green salad"],
+      },
+      courseNotes: {
+        Churrasco: "Each comes with two sides and one sauce. Extra side $7, extra sauce $3.50.",
+        "To share": "Four meats, two sauces and two sides of your choice.",
+        "To start": "Small plates and Brazilian snacks for the table.",
+        Lunch: "Tuesday to Friday.",
+      },
+      cut: { title: "Picanha", say: "pee-KAHN-ya", text: "The most prized cut of beef in Brazil. The fat stays on while it cooks over charcoal, so the meat keeps its juice and flavour. Kika's serves 100-day grain-fed Wagyu, marble score 3 to 4.", img: unsplash("1702288824191-3003d32484b1", 1600), pos: "50% 80%", q: "picanha" },
+      story: { title: "It started with a trailer", text: "In 2020 a Brazilian family began cooking churrasco from a trailer in Auckland. The trailer became a restaurant, and it is still family-run, with the meat still cooked over charcoal the way it is done at home in Brazil.", img: "https://kikaskitchen.co.nz/wp-content/uploads/2024/04/Kikas-Kitchen-Shore.png", pos: "50% 40%" },
+      menuNote: "Allergies or special diets? Tell the team when you book.",
+    },
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -853,6 +921,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
+  brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };

@@ -2,17 +2,21 @@
 //   Brand: Natura        -> a marca, acima do nome
 //   Was: $65             -> preço antigo riscado e o desconto
 //   Photo: Natura        -> crédito da foto de campanha, na página do produto
+//   Course: Churrasco    -> parte do cardápio (restaurantes, tema "brasa")
+//   Say: pee-KAHN-ya     -> como se fala o nome do prato
 // Elas saem do texto e viram parte do cartão. Nenhuma mudança no banco.
 
-const LINE = /^[ \t]*(brand|was|photo):[ \t]*(.+?)[ \t]*$/gim;
+const LINE = /^[ \t]*(brand|was|photo|course|say):[ \t]*(.+?)[ \t]*$/gim;
 
-export type ProductLines = { brand?: string; wasCents?: number; credit?: string; text: string };
+export type ProductLines = { brand?: string; wasCents?: number; credit?: string; course?: string; say?: string; text: string };
 
 export function productLines(description: string): ProductLines {
   const out: ProductLines = { text: description.replace(LINE, "").replace(/\n{3,}/g, "\n\n").trim() };
   for (const [, key, value] of description.matchAll(LINE)) {
     if (/^brand$/i.test(key)) out.brand = value;
     else if (/^photo$/i.test(key)) out.credit = value;
+    else if (/^course$/i.test(key)) out.course = value;
+    else if (/^say$/i.test(key)) out.say = value;
     else {
       const cents = Math.round(Number(value.replace(/[^\d.]/g, "")) * 100);
       if (cents > 0) out.wasCents = cents;
@@ -30,6 +34,7 @@ export const discount = (priceCents: number, wasCents?: number) =>
  *   crop=x,y,w  recorte quadrado (em %: canto esquerdo, topo e largura)
  *   pos=75,50   ponto da foto que fica no centro;  mpos = o mesmo no banner do celular
  *   bg=7a0d2a   cor do fundo da foto: ela entra no banner, e o fundo continua nessa cor
+ *   hero=1      foto recortada (fundo transparente) que vira a capa do restaurante (tema "brasa")
  */
 export function framing(src: string) {
   const [url, hash = ""] = src.split("#");
@@ -42,6 +47,7 @@ export function framing(src: string) {
     url,
     pos: at("pos"),
     mpos: at("mpos"),
+    hero: p.has("hero"),
     crop: c.length === 3 && c[2] > 0 && c[2] < 100 ? { x: c[0], y: c[1], w: c[2] } : undefined,
     bg: bg && /^[0-9a-f]{6}$/i.test(bg) ? `#${bg}` : undefined,
   };
