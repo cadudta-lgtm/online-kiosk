@@ -49,9 +49,8 @@ html:has(.sf-theme-velvet), body:has(.sf-theme-velvet) { overflow-x: clip; }
 .vl-serv { margin-inline: var(--bleed); }
 .vl-serv-top { background: #1a1611; color: #f6f0e6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
 .vl-serv { --side: max(20px, calc(50vw - 640px)); }
-.vl-serv-top { padding-inline: var(--side); }
-.vl-serv-top img { justify-self: center; width: auto; max-height: min(860px, 94vh); min-height: 560px; object-fit: contain;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 95%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 95%, transparent); } /* só o fundo da foto se dissolve; o corpo começa depois */
+.vl-serv-top { padding: clamp(28px, 4vw, 56px) var(--side); }
+.vl-serv-top img { justify-self: center; width: auto; max-height: min(860px, 94vh); min-height: 560px; object-fit: contain; border-radius: 10px; }
 .vl-serv-top p { margin: 22px 0 28px; font-size: 21px; max-width: 26em; color: #ddd3c4; }
 .vl-serv-band { padding: clamp(20px, 3vw, 40px) 0; }
 .vl-serv-band ul { display: flex; flex-wrap: wrap; gap: 24px 14px; max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 3vw, 40px); }
@@ -263,7 +262,7 @@ html:has(.sf-theme-velvet), body:has(.sf-theme-velvet) { overflow-x: clip; }
 @media (max-width: 560px) {
   .sf-theme-velvet { font-size: 17px; }
   .vl-list { grid-template-columns: minmax(0, 1fr); }
-  .vl-serv-top { grid-template-columns: minmax(0, 1fr); padding-top: 40px; gap: 12px; }
+  .vl-serv-top { grid-template-columns: minmax(0, 1fr); padding-top: 40px; gap: 28px; }
   .vl-serv-top img { width: 100%; min-height: 0; max-height: none; }
   .vl-serv-top p { font-size: 18px; margin: 14px 0 20px; }
   .vl-serv-band ul { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 20px 12px; }

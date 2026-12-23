@@ -148,17 +148,17 @@ export const BONITA: Salon = {
     },
   ],
   hero: { img: room("newphoto1"), alt: "Bonita Brazilian reception: orange velvet chairs and a monstera in front of a plaster wall with the studio's name" },
-  // Fotos de banco (Unsplash, uso livre), até o estúdio mandar as próprias. A primeira usa o fundo da própria foto, que continua na faixa.
+  // Fotos de banco (Unsplash e Pexels, uso livre), até o estúdio mandar as próprias.
   services: {
     title: "Smooth for up to three weeks",
     text: "One small area or head to toe. Choose where to start, then add anything else you'd like done on the same day.",
-    lead: { img: "/store/salon-woman.webp", alt: "Woman seen from behind, hair up, a black jacket off her shoulders and her smooth back bare", w: 1200, h: 1800 },
+    lead: { img: "/store/salon-brow.webp", alt: "Woman facing the camera, measuring her eyebrow with an orange brow ruler and holding a round mirror", w: 1200, h: 1798 },
     photos: [
       { label: "Legs", tab: "women:1", img: stock("1655812981900-9eea780ba993"), alt: "Smooth legs resting over the arm of a green velvet sofa", w: 1400, h: 933 },
       { label: "Arms", tab: "women:2", img: stock("1791232776234-083dddacf26a"), alt: "Smiling woman in a white halter top with bare arms", w: 1400, h: 2098 },
       { label: "Face and brows", tab: "women:3", img: stock("1581182800629-7d90925ad072"), alt: "Woman with her eyes closed and sunlight on her face", w: 1400, h: 933 },
       { label: "Spray tan", tab: "tan", img: stock("1685979979782-759cbdd528ee"), alt: "Tanned legs beside a blue swimming pool", w: 1400, h: 933 },
-      { label: "Men", tab: "men:0", img: stock("1723540634462-528708cc17aa"), alt: "Close view of a man's smooth back with drops of water", w: 1400, h: 1050 },
+      { label: "Men", tab: "men:0", img: "https://images.pexels.com/photos/4599423/pexels-photo-4599423.jpeg?auto=compress&cs=tinysrgb&w=1400", alt: "Man relaxing with his eyes closed on a treatment bed, a cream towel over him", w: 1400, h: 933 },
     ],
   },
   rooms: {
