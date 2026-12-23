@@ -1,3 +1,4 @@
+import { FramedPhoto } from "./FramedPhoto";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { FEATURED, CATEGORIES } from "@/lib/categories";
@@ -73,7 +74,7 @@ export async function HomeView({ seg, mine = [] }: { seg?: string; mine?: Previe
             <div key={c} className={`mosaic-col m${c}`}>
               {[...col, ...col].map((src, i) => (
                 <div key={i} className="mosaic-tile" style={{ background: TILE_COLOURS[(i + c * 3) % TILE_COLOURS.length] }}>
-                  {src && <img src={src} alt="" loading="lazy" />}
+                  {src && <FramedPhoto src={src} />}
                 </div>
               ))}
             </div>
