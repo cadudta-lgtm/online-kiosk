@@ -21,6 +21,8 @@ export type Salon = {
   menus: SalonMenu[];
   growth: { id: string; label: string; days: number }[]; // quanto o pelo precisa crescer, conforme a última vez
   hero: { img: string; alt: string };
+  /** Serviços em fotos. tab: "menu:grupo" que a foto abre na visita. */
+  services: { title: string; text: string; lead: { img: string; alt: string; w: number; h: number }; photos: { label: string; tab: string; img: string; alt: string; w: number; h: number }[] };
   rooms: { title: string; text: string; photos: { img: string; alt: string; w: number; h: number }[] };
   tan: { title: string; text: string; studio: string; packs: { count: number; price: number }[]; photos: { img: string; alt: string }[]; tips: string[] };
   first: { title: string; img: string; alt: string; before: string[]; after: string[] };
@@ -33,6 +35,7 @@ export const tanId = (count: number) => `${TAN}${count}`;
 
 const W = "https://www.bonitabrazilian.co.nz/img/";
 const room = (n: string) => `${W}new_shop/${n}.jpg`;
+const stock = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=max&w=1400&q=80`;
 const maps = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const i = (id: string, name: string, price: number, min: number, text?: string, more?: Partial<SalonItem>): SalonItem => ({ id, name, price, min, text, ...more });
 
@@ -145,6 +148,19 @@ export const BONITA: Salon = {
     },
   ],
   hero: { img: room("newphoto1"), alt: "Bonita Brazilian reception: orange velvet chairs and a monstera in front of a plaster wall with the studio's name" },
+  // Fotos de banco (Unsplash, uso livre), até o estúdio mandar as próprias. Na primeira, só o fundo cinza virou branco.
+  services: {
+    title: "Smooth for up to three weeks",
+    text: "One small area or head to toe. Choose where to start, then add anything else you'd like done on the same day.",
+    lead: { img: "/store/salon-woman.webp", alt: "Woman in a white towel, seen from the side, with smooth bare shoulders and arms", w: 1200, h: 1798 },
+    photos: [
+      { label: "Legs", tab: "women:1", img: stock("1655812981900-9eea780ba993"), alt: "Smooth legs resting over the arm of a green velvet sofa", w: 1400, h: 933 },
+      { label: "Arms", tab: "women:2", img: stock("1791232776234-083dddacf26a"), alt: "Smiling woman in a white halter top with bare arms", w: 1400, h: 2098 },
+      { label: "Face and brows", tab: "women:3", img: stock("1581182800629-7d90925ad072"), alt: "Woman with her eyes closed and sunlight on her face", w: 1400, h: 933 },
+      { label: "Spray tan", tab: "tan", img: stock("1685979979782-759cbdd528ee"), alt: "Tanned legs beside a blue swimming pool", w: 1400, h: 933 },
+      { label: "Men", tab: "men:0", img: stock("1723540634462-528708cc17aa"), alt: "Close view of a man's smooth back with drops of water", w: 1400, h: 1050 },
+    ],
+  },
   rooms: {
     title: "One room, one client, door locked",
     text: "Your wax happens in a private room with a trained therapist. Hot wax for the sensitive areas, strip wax for the large ones.",

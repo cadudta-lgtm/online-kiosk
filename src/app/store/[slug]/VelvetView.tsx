@@ -1,13 +1,14 @@
-// Página de estúdio de depilação (tema "velvet"): a recepção de veludo laranja na capa, a lista de preços que vira visita e as cabines pretas e douradas do bronzeamento.
+// Página de estúdio de depilação (tema "velvet"): a recepção de veludo laranja na capa, os serviços em fotos, a visita montada pelo cliente, os preços em página à parte (?view=prices) e as cabines pretas e douradas do bronzeamento.
 import "./velvet.css";
 import Link from "next/link";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Storefront } from "@/lib/storefronts";
 import { THEME_FONT_URL } from "@/lib/storefronts";
-import { tanId, type Salon } from "@/lib/salons";
+import type { Salon } from "@/lib/salons";
 import { externalUrl, formatPrice } from "@/lib/format";
 import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
+import { PriceList } from "./PriceList";
 import { PlanVisit } from "./PlanVisit";
 import { StudioOpen } from "./StudioOpen";
 import type { Live, ViewAd, ViewStore } from "./StoreView";
@@ -26,6 +27,9 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
   const packs = salon.tan.packs.map((p) => (p.count === 1 && priced.has("Full body spray tan") ? { ...p, price: priced.get("Full body spray tan")! } : p));
   const extra = ads.filter((a) => !known.has(a.title));
   const { studios, open, closed, growth } = salon;
+  // Regra do Carlos: nenhum preço na primeira página. A lista fica em ?view=prices; na visita, o preço só aparece quando o cliente escolhe.
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  const priceView = one("view") === "prices", home = priceView ? base || "/" : "", pricesUrl = `${base}?view=prices`;
 
   return (
     <div className="store sf sf-theme-velvet sf-own" id="top">
@@ -41,14 +45,18 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
       <header className="vl-nav">
         <Link href={base || "#top"} className="vl-brand" aria-label={store.name}>{store.logoUrl ? <img src={store.logoUrl} alt={store.name} /> : <b>{store.name}</b>}</Link>
         <nav aria-label={`${store.name} menu`}>
-          <a href="#book">Prices</a>
-          <a href="#tan">Spray tan</a>
-          <a href="#first">First visit</a>
-          <a href="#visit">Studios</a>
+          <Link href={pricesUrl} aria-current={priceView ? "page" : undefined}>Prices</Link>
+          <a href={`${home}#tan`}>Spray tan</a>
+          <a href={`${home}#first`}>First visit</a>
+          <a href={`${home}#visit`}>Studios</a>
         </nav>
-        <a href="#book" className="vl-btn">Book</a>
+        <a href={`${home}#book`} className="vl-btn">Book</a>
       </header>
 
+      {priceView ? (
+        <PriceList key={one("list")} menus={menus} packs={packs} studios={studios} tanStudio={salon.tan.studio} start={one("list")} book={base || "/"}
+          extra={extra.map((a) => ({ id: a.id, title: a.title, text: a.description.split("\n")[0], price: a.priceCents ? formatPrice(a.priceCents) : "Ask", href: live ? `/listing/${a.id}` : undefined }))} />
+      ) : (<>
       <section className="vl-hero">
         <img src={salon.hero.img} alt={salon.hero.alt} width={1903} height={1718} />
         <div>
@@ -62,14 +70,29 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
         </div>
       </section>
 
-      <PlanVisit salon={{ studios, open, closed, growth, menus, tan: { studio: salon.tan.studio, packs } }} name={store.name} chat={chat} live={!!live} />
+      <section id="services" className="vl-serv" aria-labelledby="vl-serv-h">
+        <div className="vl-serv-top">
+          <img src={salon.services.lead.img} alt={salon.services.lead.alt} width={salon.services.lead.w} height={salon.services.lead.h} />
+          <div>
+            <h2 id="vl-serv-h">{salon.services.title}</h2>
+            <p>{salon.services.text}</p>
+            <a href="#book" className="vl-btn">Choose your services</a>
+          </div>
+        </div>
+        <div className="vl-serv-band">
+          <ul>{salon.services.photos.map((p) => <li key={p.label} style={{ "--r": p.w / p.h } as React.CSSProperties}><a href="#book" data-tab={p.tab}><img src={p.img} alt={p.alt} width={p.w} height={p.h} loading="lazy" /><b>{p.label}</b></a></li>)}</ul>
+        </div>
+      </section>
+
+      <PlanVisit salon={{ studios, open, closed, growth, menus, tan: { studio: salon.tan.studio, packs } }} name={store.name} chat={chat} live={!!live} start={one("tab")} />
 
       {extra.length > 0 && (
         <section className="vl-extra" aria-label="More from the studio">
           <h2>More from the studio</h2>
-          <ul>{extra.map((a) => <li key={a.id}><Link href={live ? `/listing/${a.id}` : "#book"}><span><b>{a.title}</b><small>{a.description.split("\n")[0]}</small></span><strong>{a.priceCents ? formatPrice(a.priceCents) : "Ask"}</strong></Link></li>)}</ul>
+          <ul>{extra.map((a) => <li key={a.id}><Link href={live ? `/listing/${a.id}` : pricesUrl}><span><b>{a.title}</b><small>{a.description.split("\n")[0]}</small></span></Link></li>)}</ul>
         </section>
       )}
+
       {owner && <AddListingCta status={live?.verification} count={ads.length} />}
 
       <section className="vl-rooms">
@@ -84,17 +107,10 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
           <div>
             <h2>{salon.tan.title}</h2>
             <p>{salon.tan.text}</p>
-            <ul className="vl-packs">
-              {packs.map((p) => (
-                <li key={p.count}>
-                  <a href="#book" data-pick={tanId(p.count)}>
-                    <span>{p.count === 1 ? "One tan" : `${p.count} tans`}</span>
-                    <b>${p.price / p.count}{p.count > 1 && <small> each</small>}</b>
-                    <small>{p.count > 1 ? `$${p.price.toLocaleString("en-NZ")} in total` : "Pay as you go"}</small>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className="vl-actions">
+              <a href="#book" className="vl-btn" data-pick="tan1">Add a spray tan</a>
+              <Link href={`${pricesUrl}&list=tan`} className="vl-link">Tan prices and packs</Link>
+            </div>
           </div>
           <div className="vl-tan-tips">
             <h3>Before your tan</h3>
@@ -159,7 +175,9 @@ export function VelvetView({ store, sf, salon, ads, heading, chat, base, sp, liv
         </div>
       </section>
 
-      {live && <div className="box" id="reviews"><CustomerReviews sellerId={live.userId} basePath={base} searchParams={sp} /></div>}
+      </>)}
+
+      {live && !priceView && <div className="box" id="reviews"><CustomerReviews sellerId={live.userId} basePath={base} searchParams={sp} /></div>}
       {live && !owner && (
         <p className="vl-report">
           Store names, logos and business cards are published by the seller. Something wrong or copied from your brand?{" "}

@@ -31,6 +31,12 @@ body:has(.sf-theme-glow, .sf-pt-glow) { --pg: #FCFDF8; --pg-ink: #2b3226; --pg-m
 .sf.sf-theme-glow .sf-slide-cap { max-width: none; padding-left: 6px; }
 .sf.sf-theme-glow .sf-slide-cap:hover { color: var(--sun); }
 
+/* detalhes na cor exata do logo do cliente (logoColors); sem ela, vale a cor da loja */
+.sf.sf-theme-glow :is(.gl-finder a > span, .gl-visit svg, .gl-faq summary svg) { color: var(--logo, var(--store)); }
+.sf.sf-theme-glow .sf-feat-icon { color: var(--logo2, var(--store)); }
+.sf.sf-theme-glow :is(.gl-card > small, .gl-item small:first-child, .sf-about .sf-kicker) { color: var(--logo, #5f6a56); font-weight: 500; }
+.sf.sf-theme-glow :is(.gl-look, .gl-brands, .gl-faq) h2::after { content: ""; display: block; width: 44px; height: 4px; margin-top: 10px; border-radius: 4px; background: var(--logo, var(--store)); }
+
 /* fotos: o quadro corta, a foto preenche */
 .gl-photo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .gl-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }

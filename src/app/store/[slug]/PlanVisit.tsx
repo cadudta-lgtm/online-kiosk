@@ -7,9 +7,9 @@ import { addDays, dayDate, dayName, hour, howLong, priceVisit, TAN, tanId, today
 type Data = Pick<Salon, "studios" | "open" | "closed" | "menus" | "growth"> & { tan: Pick<Salon["tan"], "studio" | "packs"> };
 const money = (n: number) => `$${n.toLocaleString("en-NZ")}`;
 
-export function PlanVisit({ salon, name, chat, live }: { salon: Data; name: string; chat: string; live: boolean }) {
+export function PlanVisit({ salon, name, chat, live, start }: { salon: Data; name: string; chat: string; live: boolean; start?: string }) {
   const [studioId, setStudio] = useState(salon.studios[0].id);
-  const [tab, setTab] = useState(salon.menus[0].id);
+  const [tab, setTab] = useState(start === TAN || salon.menus.some((m) => m.id === start) ? start! : salon.menus[0].id);
   const [group, setGroup] = useState(0);
   const [picks, setPicks] = useState<string[]>([]);
   const [last, setLast] = useState("");
@@ -27,7 +27,7 @@ export function PlanVisit({ salon, name, chat, live }: { salon: Data; name: stri
   const menu = salon.menus.find((m) => m.id === tab);
   const tans = useMemo<SalonItem[]>(() => salon.tan.packs.map((p) => ({
     id: tanId(p.count), name: p.count === 1 ? "Full body spray tan" : `${p.count} spray tans`, price: p.price, min: 30, only: salon.tan.studio,
-    text: p.count === 1 ? "Develops in one to six hours." : `${money(p.price / p.count)} each. This visit is the first one.`, covers: salon.tan.packs.map((x) => tanId(x.count)).filter((x) => x !== tanId(p.count)),
+    text: p.count === 1 ? "Develops in one to six hours." : "Paid together, used one at a time. This visit is the first.", covers: salon.tan.packs.map((x) => tanId(x.count)).filter((x) => x !== tanId(p.count)),
   })), [salon.tan]);
   const all = useMemo(() => {
     const at = (x: SalonItem) => ({ ...x, price: x.priceAt?.[studioId] ?? x.price });
@@ -66,13 +66,14 @@ export function PlanVisit({ salon, name, chat, live }: { salon: Data; name: stri
   };
   const toggle = (id: string) => (picks.includes(id) ? setPicks((p) => p.filter((x) => x !== id)) : add([id]));
 
-  // Botões da página: data-pick="brazilian" (ou tan10) escolhe o serviço; data-studio="ponsonby" escolhe o endereço.
-  const act = useRef({ add, goStudio, setTab });
-  act.current = { add, goStudio, setTab };
+  // Botões da página: data-pick="brazilian" (ou tan10) escolhe o serviço; data-tab="women:1" abre uma área; data-studio="ponsonby" escolhe o endereço.
+  const act = useRef({ add, goStudio, setTab, setGroup });
+  act.current = { add, goStudio, setTab, setGroup };
   useEffect(() => {
     const click = (e: MouseEvent) => {
-      const el = (e.target as Element).closest?.("[data-pick],[data-studio]") as HTMLElement | null;
+      const el = (e.target as Element).closest?.("[data-pick],[data-tab],[data-studio]") as HTMLElement | null;
       if (el?.dataset.pick) { act.current.add([el.dataset.pick]); if (el.dataset.pick.startsWith(TAN)) act.current.setTab(TAN); }
+      if (el?.dataset.tab) { const [m, g] = el.dataset.tab.split(":"); act.current.setTab(m); act.current.setGroup(Number(g ?? 0)); }
       if (el?.dataset.studio) act.current.goStudio(el.dataset.studio);
     };
     document.addEventListener("click", click);
@@ -111,7 +112,7 @@ export function PlanVisit({ salon, name, chat, live }: { salon: Data; name: stri
       <li key={x.id}>
         <button type="button" className="vl-row" aria-pressed={on} onClick={() => toggle(x.id)}>
           <span><b>{x.name}</b>{x.text && <small>{x.text}</small>}{x.only && !x.id.startsWith(TAN) && <small>Only at {salon.studios.find((s) => s.id === x.only)!.name}.</small>}</span>
-          <span className="vl-cost"><b>{money(all.get(x.id)!.price)}</b><small>{x.min} min</small></span>
+          <small className="vl-min">{x.min} min</small>
           <i aria-hidden="true" />
         </button>
       </li>
@@ -130,7 +131,7 @@ export function PlanVisit({ salon, name, chat, live }: { salon: Data; name: stri
           </div>
           <p className="vl-note" role="status">{note}</p>
 
-          <div className="vl-tabs" role="group" aria-label="Price list">
+          <div className="vl-tabs" role="group" aria-label="Services">
             {salon.menus.map((m) => <button key={m.id} type="button" aria-pressed={tab === m.id} onClick={() => { setTab(m.id); setGroup(0); }}>{m.label}</button>)}
             <button type="button" aria-pressed={tab === TAN} onClick={() => setTab(TAN)}>Spray tan</button>
           </div>
@@ -145,12 +146,11 @@ export function PlanVisit({ salon, name, chat, live }: { salon: Data; name: stri
             {menu && isSets && menu.sets.map((s) => {
               const parts = s.parts.map((alt) => alt.find((id) => picks.includes(id)) ?? alt[0]);
               const on = s.parts.every((alt) => alt.some((id) => picks.includes(id)));
-              const apart = parts.reduce((n, id) => n + all.get(id)!.price, 0);
               return (
                 <li key={s.id}>
                   <button type="button" className="vl-row" aria-pressed={on} onClick={() => (on ? setPicks((p) => p.filter((id) => !parts.includes(id))) : add(parts))}>
                     <span><b>{s.name}</b><small>{parts.map((id) => all.get(id)!.name).join(", ")}.</small></span>
-                    <span className="vl-cost"><b>{money(s.price)}</b><small>{apart > s.price ? `Save ${money(apart - s.price)}` : `${s.min} min`}</small></span>
+                    <small className="vl-min">{s.min} min</small>
                     <i aria-hidden="true" />
                   </button>
                 </li>
@@ -194,7 +194,7 @@ export function PlanVisit({ salon, name, chat, live }: { salon: Data; name: stri
           <dl>
             <div><dt>When</dt><dd>{slot ? `${dayName(slot.day)} ${dayDate(slot.day)}${okTime !== null ? `, ${hour(okTime)}` : ""}` : "Not chosen yet"}</dd></div>
             {chosen.length > 0 && <div><dt>How long</dt><dd>About {howLong(visit.min)}</dd></div>}
-            <div className="vl-total"><dt>Total</dt><dd>{money(visit.total)}</dd></div>
+            {chosen.length > 0 && <div className="vl-total"><dt>Total</dt><dd>{money(visit.total)}</dd></div>}
           </dl>
           <button type="button" className="vl-btn" disabled={!done} onClick={send}>
             {chosen.length === 0 ? "Add a service" : !done ? "Pick a day and time" : copied === "yes" ? "Request copied" : live ? "Copy and open the chat" : "Copy my request"}
