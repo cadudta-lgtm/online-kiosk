@@ -93,7 +93,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const activeSub = q ? menus.flatMap((mm) => mm.items).find((i) => i.q === q) : undefined;
   const popular = [...ads].sort((a, b) => b.views - a.views).slice(0, 3);
   const heroImg = popular[0]?.images[0];
-  const bandImg = sf.band.img ?? (popular[1] ?? popular[0])?.images[0];
+  const worn = ads.filter((a) => a.images.length > 1); // tema glow: a primeira foto é a de quem usa o produto
+  const bandImg = sf.band.img ?? ((sf.theme === "glow" && (worn[1] ?? worn[0])) || (popular[1] ?? popular[0]))?.images[0];
   const fg = store.darkText ? "#1c1b1a" : "#ffffff";
   const segment = STORE_SEGMENTS.find((c) => c.slug === store.segment)?.name;
   const firstAd = (academy && ads.find((a) => /trial/i.test(a.title))) || ads[0];
