@@ -87,7 +87,7 @@ export type Storefront = {
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar).
- *  brasa = churrascaria e restaurante (verde-garrafa, papel e brasa; pedido de mesa e tábua montada numa comanda);
+ *  brasa = churrascaria e restaurante (creme e carvão, capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
  *  chita = café e bistrô brasileiro (claro, toalha de chita vermelha com o prato visto de cima, mapa do Brasil e caixa de festa). */
 export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "chita";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
