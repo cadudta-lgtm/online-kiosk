@@ -122,6 +122,7 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
     if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
   }
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
+  const frame = world && store.logoUrl && sf.logoFrame?.src === store.logoUrl ? sf.logoFrame : undefined;
   const wideLogo = !!sf.wideLogo && !!store.logoUrl;
   const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
@@ -176,8 +177,12 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
 
       <header className="sf-nav">
         <Link href={base} className="sf-brand">
-          {(!world || store.logoUrl) && <span className={`sf-brand-logo${wideLogo ? " wide" : ""}`}>{logo}</span>}
-          <span>{!wideLogo && <b>{store.name}</b>}{store.cardTagline && heading !== store.cardTagline && <small>{store.cardTagline}</small>}</span>
+          {frame ? (
+            <span className="wd-logo" style={{ aspectRatio: `${frame.w} / ${frame.h}` }}>
+              <img src={frame.src} alt={store.name} style={{ width: `${(frame.size / frame.w) * 100}%`, left: `${(-frame.x / frame.w) * 100}%`, top: `${(-frame.y / frame.h) * 100}%` }} />
+            </span>
+          ) : (!world || store.logoUrl) && <span className={`sf-brand-logo${wideLogo ? " wide" : ""}`}>{logo}</span>}
+          {!frame && <span>{!wideLogo && <b>{store.name}</b>}{store.cardTagline && heading !== store.cardTagline && <small>{store.cardTagline}</small>}</span>}
         </Link>
         <div className="sf-desk">{menu}</div>
         <details className="sf-burger">
