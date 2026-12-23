@@ -180,7 +180,7 @@ html:has(.br-prices[open]) { overflow: hidden; }
 
 /* História */
 .br-story { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: center; padding: 0 48px; }
-.br-story img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 22px; filter: brightness(1.45) saturate(1.1); }
+.br-story img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 22px; }
 .br-story p { font-size: 19px; margin-top: 16px; }
 
 /* Visita */
