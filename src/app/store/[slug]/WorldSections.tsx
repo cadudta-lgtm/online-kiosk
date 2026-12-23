@@ -3,26 +3,28 @@ import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Storefront } from "@/lib/storefronts";
 import { productLines } from "@/lib/productLines";
 import type { ViewAd } from "./StoreView";
+import { PriceLink } from "./PricesPage";
 import { AddToBox, type BoxItem } from "./OrderBox";
 
 // Seções do tema "world": prateleira com o país de cada produto, receitas com a lista do que precisa e entrega.
 
 type Countries = NonNullable<Storefront["countries"]>;
-const boxItem = (a: ViewAd): BoxItem => ({ id: a.id, title: a.title, cents: a.priceCents, img: a.images[0] });
+export const boxItem = (a: ViewAd): BoxItem => ({ id: a.id, title: a.title, cents: a.priceCents, img: a.images[0] });
 const Origin = ({ from, countries }: { from?: string; countries: Countries }) => {
   if (!from) return null;
   const c = countries.find((x) => x.name === from);
   return <small className="wd-from">{c && <img src={c.flag} alt="" />}{from}</small>;
 };
 
-export function WorldCatalogue({ ads, all, q, title, shop, base, href, countries, kinds, price, box, empty, children }: {
+export function WorldCatalogue({ ads, all, q, title, shop, base, href, countries, kinds, prices, box, empty, children }: {
   ads: ViewAd[]; all: number; q: string; title: string; shop: string; base: string; href: { ad: (id: string) => string; q: (t: string) => string };
-  countries: Countries; kinds: { label: string; q: string }[]; price: (a: ViewAd) => string; box: boolean; empty: string; children?: React.ReactNode;
+  countries: Countries; kinds: { label: string; q: string }[]; prices?: string; box: boolean; empty: string; children?: React.ReactNode;
 }) {
   return (
     <section id="catalogue" className="wd-cat">
       <div className="wd-cat-head">
         <h2>{title}</h2>
+        <PriceLink href={prices} />
         <form className="sf-search" action={`${base}#catalogue`}>
           <Ph.MagnifyingGlass size={20} />
           <input name="q" placeholder="Search products" aria-label="Search products" defaultValue={kinds.some((k) => k.q === q) ? "" : q} key={q} />
@@ -46,7 +48,7 @@ export function WorldCatalogue({ ads, all, q, title, shop, base, href, countries
                 <Origin from={d.from} countries={countries} />
                 <b>{a.title}</b>
               </Link>
-              <p><strong>{price(a)}</strong>{box && a.priceCents > 0 && <AddToBox shop={shop} items={[boxItem(a)]} />}</p>
+              {box && a.priceCents > 0 && <p><AddToBox shop={shop} items={[boxItem(a)]} /></p>}
             </li>
           );
         })}

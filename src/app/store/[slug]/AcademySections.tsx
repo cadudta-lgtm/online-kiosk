@@ -6,7 +6,7 @@ import { daysLabel, type Entry } from "./TypeSections";
 // Visual das academias (referências que o Carlos mandou em 23/dez): capa preta com a palavra gigante na vertical, título cortado ao meio,
 // mosaico de fotos com painéis na cor da academia. Fotos em preto e branco, para as fotos do dono combinarem entre si.
 
-type ClassAd = { id: string; kind: string; title: string; description: string; images: string[]; priceCents: number };
+type ClassAd = { id: string; kind: string; title: string; description: string; images: string[] };
 
 const SPORTS: [string, RegExp][] = [
   ["Jiu-jitsu", /jiu.?jitsu|\bbjj\b/i], ["Capoeira", /capoeira/i], ["Muay Thai", /muay.?thai/i], ["Kickboxing", /kick.?box/i], ["Boxing", /\bboxing\b/i],
@@ -63,20 +63,19 @@ export const WordWall = ({ word }: { word: string }) => (
 );
 
 /** Aulas em mosaico: foto e painel lado a lado, com os painéis alternando entre a cor da academia e cinza-escuro. */
-export function ClassMosaic({ ads, href, price }: { ads: ClassAd[]; href: (id: string) => string; price: (id: string) => string | null }) {
+export function ClassMosaic({ ads, href }: { ads: ClassAd[]; href: (id: string) => string }) {
   return (
     <div className="ac-mosaic">
       {ads.map((ad) => {
         const days = daysLabel(ad.description);
         const text = ad.description.split("\n").filter((l) => parseTimes(l).length === 0).join(" ").trim();
-        const cost = price(ad.id);
         return (
           <Link key={ad.id} href={href(ad.id)} className="ac-class">
             <span className="ac-photo">{ad.images[0] && <img src={ad.images[0]} alt="" loading="lazy" />}</span>
             <span className="ac-panel">
               <b>{ad.title}</b>
               <span className="ac-text">{text.length > 110 ? `${text.slice(0, text.lastIndexOf(" ", 110))}…` : text}</span>
-              <span className="ac-days">{days || "Ask for times"}{cost && <> · {cost}</>}</span>
+              <span className="ac-days">{days || "Ask for times"}</span>
               <em>See the class <Ph.CaretRight size={13} weight="fill" /></em>
             </span>
           </Link>
