@@ -17,6 +17,7 @@ import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { PriceLink, PricesPage } from "./PricesPage";
+import { PampaView } from "./PampaView";
 import { SpaView } from "./SpaView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
@@ -167,6 +168,8 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
           </nav>
   );
 
+  // Tema "pampa": primeira página própria. A de preços é a compartilhada, abaixo.
+  if (sf.pampa && !onPrices) return <PampaView store={store} sf={sf} pampa={sf.pampa} ads={ads} item={item} heading={heading} chat={chatHref} base={base} prices={pricesHref} price={price} href={adHref} sp={sp} live={live} socials={SOCIALS} />;
   // Tema "orchid": página própria, com uma vista por área (?page=). A de preços é a compartilhada, com a lista do salão; o preço do anúncio manda.
   const spa = sf.spa && withAdPrices(sf.spa, ads);
   const listed = new Set(spa && spaItems(spa).map((x) => x.ad));

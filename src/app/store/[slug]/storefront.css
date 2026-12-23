@@ -740,3 +740,10 @@ body:has(.sf-theme-brasa, .sf-pt-brasa) :is(.btn-sell, .footer .btn-accent) { ba
 .sf-lc.sf-theme-market .sf-brandwall h2::after { content: ""; display: block; width: 88px; height: 5px; margin: 14px auto 0; border-radius: 9px; background: linear-gradient(90deg, var(--logo) 0 33.4%, var(--sun) 0 66.7%, var(--logo2) 0); }
 .sf-lc.sf-theme-market .sf-hero-full .sf-btn { background: var(--sun); }
 @media (max-width: 640px) { .sf-brand-logo.wide + span small { display: none; } } /* sem espaço ao lado do logo, a frase aparecia cortada */
+
+/* PAMPA: hamburgueria gaúcha. A primeira página fica em pampa.css; aqui, o que também vale nos preços, no anúncio e no cartão. */
+body:has(.sf-theme-pampa, .sf-pt-pampa) { --pg: #0d0f0a; --pg-ink: #f8e8bf; --pg-muted: #d8cba6; --pg-acc: #e0812b; --pg-foot: #0d0f0a; --pg-line: rgba(248,232,191,.2); background: #0d0f0a; }
+body:has(.sf-theme-pampa.sf-prices, .sf-pt-pampa) { --pg: #f8e8bf; --pg-ink: #17150e; --pg-muted: #554a2c; --pg-line: rgba(23,21,14,.18); background: #f8e8bf; }
+.sf-pt-pampa { font-family: Archivo, system-ui, sans-serif; }
+.sf-pt-pampa :is(h1, h2, h3) { font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 800; letter-spacing: -.02em; }
+.sf-pt-pampa .btn-accent { background: #e0812b; color: #17150e !important; }
