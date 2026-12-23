@@ -17,6 +17,7 @@ import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { PriceLink, PricesPage } from "./PricesPage";
+import { VoyageView } from "./VoyageView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
@@ -128,6 +129,8 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
   const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
   if (sf.theme === "brasa" && sf.house) return <BrasaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} prices={pricesHref} onPrices={onPrices} />;
+
+  if (sf.exchange) return <VoyageView store={store} sf={sf} x={sf.exchange} ads={ads} item={item} chat={chatHref} base={base} prices={pricesHref} onPrices={onPrices} price={price} href={adHref} sp={sp} live={live} socials={SOCIALS} />;
 
   const proof = (
     <div className="sf-proof">

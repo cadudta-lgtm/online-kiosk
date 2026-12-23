@@ -1,6 +1,8 @@
 // Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
+import { EGALI, type Exchange } from "./exchange";
+
 export type SubItem = { label: string; q: string; img?: string };
 export type MenuItem = { label: string; items: SubItem[] };
 export type Feature = { icon: string; label: string };
@@ -67,6 +69,7 @@ export type Storefront = {
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
+  exchange?: Exchange;   // tema "voyage": agência de intercâmbio (cursos, primeiras semanas, hospedagem e pedido de plano)
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string; wide?: boolean }[]; // wide: campanha horizontal que aparece inteira, com espaço livre à esquerda para o texto; q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
@@ -76,8 +79,9 @@ export type Storefront = {
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
  *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
+ *  voyage = agência de intercâmbio (a viagem anda atrás da página: voo, dia, pôr do sol e noite na cidade; calendário da chegada e pedido de plano, em inglês e português);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "voyage";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1160,6 +1164,24 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "I miss something from home. Can you bring it in?", a: "Tell us what it is. We like hearing what people want to see on the shelf." },
     ],
   },
+  // Egali Intercâmbio (agência de intercâmbio, base em Auckland)
+  "egali-intercambio": {
+    theme: "voyage",
+    ownWords: true,
+    kicker: "Exchange agency",
+    headline: EGALI.headline.en,
+    sub: EGALI.sub.en,
+    noun: "courses",
+    cta: "Plan my exchange",
+    logoColors: { main: "#5b2d8e", second: "#ffffff", sun: "#e4572e" },
+    menus: [{ label: "Courses", items: [s("Study and work"), s("English courses", "english course"), s("Exam and teaching", "exam"), s("Accommodation", "lodge"), s("Already in Auckland", "renew")] }],
+    priceNote: "Prices published by Egali. Each quote depends on the course, the length and the accommodation.",
+    priceGroups: [
+      { title: "Study and work package", note: "In Brazilian reais, for people leaving from Brazil.", items: [{ name: "Study and work in Auckland", text: "14-week course with 20 lessons a week, 2 weeks of accommodation, insurance, orientations and walking tour", price: "From R$ 17,849" }] },
+      { title: "A day in Auckland", note: "Egali's guide to everyday costs, in New Zealand dollars.", items: [{ name: "Bus ticket", price: "From $4" }, { name: "Breakfast", price: "From $15" }, { name: "Lunch", price: "From $20" }, { name: "Dinner", price: "From $25" }] },
+    ],
+    exchange: EGALI,
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -1180,6 +1202,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
+  voyage: "https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };
 
