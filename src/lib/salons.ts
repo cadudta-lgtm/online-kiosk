@@ -152,7 +152,7 @@ export const BONITA: Salon = {
   services: {
     title: "Smooth for up to three weeks",
     text: "One small area or head to toe. Choose where to start, then add anything else you'd like done on the same day.",
-    lead: { img: "/store/salon-brow.webp", alt: "Woman facing the camera, measuring her eyebrow with an orange brow ruler and holding a round mirror", w: 1200, h: 1798 },
+    lead: { img: "/store/salon-client.webp", alt: "Smiling client having her eyebrows done by a beautician in black gloves", w: 1600, h: 1067 },
     photos: [
       { label: "Legs", tab: "women:1", img: stock("1655812981900-9eea780ba993"), alt: "Smooth legs resting over the arm of a green velvet sofa", w: 1400, h: 933 },
       { label: "Arms", tab: "women:2", img: stock("1791232776234-083dddacf26a"), alt: "Smiling woman in a white halter top with bare arms", w: 1400, h: 2098 },

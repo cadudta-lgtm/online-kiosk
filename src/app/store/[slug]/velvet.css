@@ -47,10 +47,10 @@ html:has(.sf-theme-velvet), body:has(.sf-theme-velvet) { overflow-x: clip; }
 
 /* Serviços: a mulher inteira, com o fundo escuro da própria foto continuando na faixa; o texto fica ao lado, nunca por cima */
 .vl-serv { margin-inline: var(--bleed); }
-.vl-serv-top { background: #1a1611; color: #f6f0e6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.vl-serv-top { background: #1a1611; color: #f6f0e6; display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 56px; align-items: center; }
 .vl-serv { --side: max(20px, calc(50vw - 640px)); }
 .vl-serv-top { padding: clamp(28px, 4vw, 56px) var(--side); }
-.vl-serv-top img { justify-self: center; width: auto; max-height: min(860px, 94vh); min-height: 560px; object-fit: contain; border-radius: 10px; }
+.vl-serv-top img { width: 100%; border-radius: 10px; }
 .vl-serv-top p { margin: 22px 0 28px; font-size: 21px; max-width: 26em; color: #ddd3c4; }
 .vl-serv-band { padding: clamp(20px, 3vw, 40px) 0; }
 .vl-serv-band ul { display: flex; flex-wrap: wrap; gap: 24px 14px; max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 3vw, 40px); }
@@ -242,7 +242,7 @@ html:has(.sf-theme-velvet), body:has(.sf-theme-velvet) { overflow-x: clip; }
   .vl-studios > div { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
-  .vl-serv-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+  .vl-serv-top { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .vl-serv-top p { font-size: 19px; }
   .vl-nav { flex-wrap: wrap; gap: 4px 12px; padding-bottom: 6px; }
   .vl-brand img { width: 178px; }
@@ -262,8 +262,7 @@ html:has(.sf-theme-velvet), body:has(.sf-theme-velvet) { overflow-x: clip; }
 @media (max-width: 560px) {
   .sf-theme-velvet { font-size: 17px; }
   .vl-list { grid-template-columns: minmax(0, 1fr); }
-  .vl-serv-top { grid-template-columns: minmax(0, 1fr); padding-top: 40px; gap: 28px; }
-  .vl-serv-top img { width: 100%; min-height: 0; max-height: none; }
+  .vl-serv-top { padding-top: 40px; gap: 28px; }
   .vl-serv-top p { font-size: 18px; margin: 14px 0 20px; }
   .vl-serv-band ul { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 20px 12px; }
   .vl-serv-band li:is(:nth-child(1), :nth-child(4)) { grid-column: 1 / -1; }
