@@ -10,6 +10,7 @@ import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
 import { Comanda } from "./Comanda";
 import { OpenNow } from "./OpenNow";
+import { PriceButton, PriceList } from "./PriceList";
 import type { Live, ViewAd, ViewStore } from "./StoreView";
 
 type Social = "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin";
@@ -18,6 +19,14 @@ type Social = "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "li
 function Shot({ src, alt = "", eager }: { src: string; alt?: string; eager?: boolean }) {
   const f = framing(src);
   return <img src={f.url} alt={alt} loading={eager ? undefined : "lazy"} style={f.pos ? { objectPosition: f.pos } : undefined} />;
+}
+
+/** Mosaico sem buracos em 2 ou 4 colunas: a primeira foto e a do prato da capa ficam grandes; algumas ficam largas até fechar a última fileira. */
+function tile<T extends { star: boolean }>(list: T[]): (T & { size: "" | "big" | "wide" })[] {
+  const star = list.findIndex((x, i) => i > 0 && x.star);
+  const big = list.length < 5 ? [] : list.length < 8 ? [0] : [0, star > 0 ? star : Math.floor(list.length / 2)];
+  let wide = (4 - ((list.length + big.length * 3) % 4)) % 4;
+  return list.map((x, i) => ({ ...x, size: big.includes(i) ? "big" : i > 1 - Number(list.length < 5) && wide > 0 && wide-- ? "wide" : "" }));
 }
 
 export function BrasaView({ store, sf, house, ads, item, city, heading, chat, base, sp, live, socials }: {
@@ -32,11 +41,10 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
   const dishes = (live ? [...ads].reverse() : ads).map((ad) => ({ ad, ...productLines(ad.description) }));
   const order = [...Object.keys(house.courseNotes ?? {}), ...dishes.map((d) => d.course ?? "Menu")];
   const courses = [...new Set(order)].map((name) => ({ name, list: dishes.filter((d) => (d.course ?? "Menu") === name) })).filter((c) => c.list.length > 0);
-  const slug = (t: string) => `menu-${t.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   // Capa: a foto recortada que o dono marcou com #hero=1; sem ela, a foto de ponta a ponta do tema.
   const cutout = ads.flatMap((a) => a.images).map(framing).find((f) => f.hero)?.url;
   const photos = (ad: ViewAd) => ad.images.filter((src) => !framing(src).hero);
-  const plates = dishes.filter((d) => photos(d.ad).length > 0).slice(0, 6);
+  const plates = tile(dishes.filter((d) => photos(d.ad).length > 0).slice(0, 16).map(({ ad }) => ({ ad, star: ad.images.some((src) => framing(src).hero) })));
   const main = house.places[0];
   const shown = item && productLines(item.description);
 
@@ -69,13 +77,14 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
             {house.board && <a href="#board">Sharing board</a>}
             <a href="#visit">Visit</a>
           </nav>
+          {courses.length > 0 && <PriceButton className="br-burger">Prices</PriceButton>}
         </header>
         <div className="br-hero-text">
           <h1>{heading}</h1>
           <p>{sf.sub}</p>
           <div className="br-actions">
             <a href="#table" className="br-btn">{sf.cta}</a>
-            <a href="#menu" className="br-btn-line">See the menu</a>
+            <a href="#menu" className="br-btn-line">See the dishes</a>
           </div>
           <OpenNow shifts={house.shifts} place={main.name} />
         </div>
@@ -83,8 +92,8 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
 
       {item && shown && (
         <section id="item" className={`br-item${photos(item)[0] ? "" : " plain"}`}>
-          {photos(item)[0] && <Shot src={photos(item)[0]} alt={item.title} eager />}
-          <div>
+          {photos(item)[0] && <div className="br-item-photos">{photos(item).map((src, i) => <Shot key={src} src={src} alt={i ? "" : item.title} eager />)}</div>}
+          <div className="br-item-text">
             <h2>{item.title}</h2>
             {shown.say && <em>Say it: {shown.say}</em>}
             <p>{shown.text}</p>
@@ -95,6 +104,28 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
             </div>
           </div>
         </section>
+      )}
+
+      <section id="menu" className="br-menu">
+        <div className="br-menu-head">
+          <h2>The menu</h2>
+          {courses.length > 0 && <PriceButton className="br-btn-line">All dishes and prices</PriceButton>}
+        </div>
+        {plates.length > 0 && (
+          <ul className="br-plates">
+            {/* A quantidade ("250 g") fica na lista de preços e no prato aberto. */}
+            {plates.map(({ ad, size }) => <li key={ad.id} className={size || undefined}><Link href={href(ad.id)}><Shot src={photos(ad)[0]} /><b>{ad.title.replace(/, \d[^,]*$/, "")}</b></Link></li>)}
+          </ul>
+        )}
+        {courses.length === 0 && <p className="br-note">The menu is on its way.</p>}
+        {house.menuNote && <p className="br-foot">{house.menuNote}</p>}
+        {owner && <AddListingCta status={live?.verification} count={ads.length} />}
+      </section>
+      {courses.length > 0 && (
+        <PriceList note={house.menuNote} courses={courses.map((c) => ({
+          name: c.name, note: house.courseNotes?.[c.name],
+          items: c.list.map(({ ad, text }) => ({ id: ad.id, href: href(ad.id), title: ad.title, text: text.split("\n")[0], price: price(ad) })),
+        }))} />
       )}
 
       <Comanda house={house} name={store.name} chat={chat} live={!!live} cta={sf.cta} />
@@ -109,39 +140,6 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
           </div>
         </section>
       )}
-
-      <section id="menu" className="br-menu">
-        <div className="br-menu-head">
-          <h2>The menu</h2>
-          <nav aria-label="Parts of the menu">{courses.map((c) => <a key={c.name} href={`#${slug(c.name)}`}>{c.name}</a>)}</nav>
-        </div>
-        {plates.length > 2 && (
-          <ul className="br-plates">
-            {plates.map(({ ad }) => <li key={ad.id}><Link href={href(ad.id)}><Shot src={photos(ad)[0]} /><b>{ad.title}</b></Link></li>)}
-          </ul>
-        )}
-        <div className="br-courses">
-          {courses.map((c) => (
-            <section key={c.name} id={slug(c.name)} className="br-course">
-              <h3>{c.name}</h3>
-              {house.courseNotes?.[c.name] && <p className="br-note">{house.courseNotes[c.name]}</p>}
-              <ul>
-                {c.list.map(({ ad, text }) => (
-                  <li key={ad.id}>
-                    <Link href={href(ad.id)}>
-                      <span><b>{ad.title}</b><small>{text.split("\n")[0]}</small></span>
-                      <strong>{price(ad)}</strong>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-        {courses.length === 0 && <p className="br-note">The menu is on its way.</p>}
-        {house.menuNote && <p className="br-foot">{house.menuNote}</p>}
-        {owner && <AddListingCta status={live?.verification} count={ads.length} />}
-      </section>
 
       {house.story && (
         <section id="about" className="br-story">
