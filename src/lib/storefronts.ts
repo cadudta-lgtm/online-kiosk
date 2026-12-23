@@ -43,14 +43,24 @@ export type Storefront = {
   faq?: { q: string; a: string }[];
   visit?: { address: string; hours: string; phone?: string };
   house?: House;         // restaurante (tema "brasa"): mesa, tábua, casa e horários
+  /** Tema glow: banner com as embalagens na frente e a modelo ao lado. title: nome exato do produto; x: centro da embalagem (%); size: tamanho; tint: cor clara do fundo; img: foto da modelo (sem ela, vale a do primeiro produto). */
+  heroStage?: { label: string; q: string; tint: string; img?: string; pos?: string; packs: { title: string; x: number; size: number }[] }[];
+  // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
+  countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
+  pattern?: string;      // estampa da marca, bem clara ao fundo
+  dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
+  delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
+  places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
+  box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
  *  brasa = churrascaria e restaurante (verde-garrafa, papel e brasa; pedido de mesa e tábua montada numa comanda);
- *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "brasa";
+ *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
+ *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar). */
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -59,6 +69,9 @@ const unsplash = (id: string, w = 1800) => `https://images.unsplash.com/photo-${
 
 /** Imagem no site do cliente (Wix), no tamanho de um logo. */
 const wix = (id: string, crop?: string) => `https://static.wixstatic.com/media/${id}/v1/${crop ? `crop/${crop}/` : ""}fit/w_360,h_220,q_90/logo.${id.split(".").pop()}`;
+
+/** Bandeira redonda do site da Latino Foods. */
+const flag = (id: string) => `https://static.wixstatic.com/media/b0568f_${id}~mv2.png/v1/fit/w_140,h_140,q_90/flag.png`;
 
 const DEFAULT: Storefront = {
   kicker: "Local business · Verified on Kiosk",
@@ -834,7 +847,14 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { icon: "Truck", label: "Free NZ delivery over $199" },
       { icon: "Storefront", label: "Free pick-up in Mount Albert" },
     ],
-    heroSlides: [{ img: "https://www.purebrazil.co.nz/cdn/shop/files/foto_3x-100_bb5eecb3-e93e-4f7a-a161-1cc6e89906de.jpg?v=1777698776&crop=region&crop_left=1380&crop_top=1190&crop_width=1860&crop_height=1860&width=1400", bg: "#3f5f1c" }],
+    heroStage: [
+      { label: "Leave-ins for curls", q: "curls", tint: "#dff1f3", img: "https://www.purebrazil.co.nz/cdn/shop/files/foto_3x-100_bb5eecb3-e93e-4f7a-a161-1cc6e89906de.jpg?v=1777698776&crop=region&crop_left=1944&crop_top=1130&crop_width=1296&crop_height=2380&width=900", pos: "50% 20%",
+        packs: [{ title: "Salon Line Mermaid Curls Leave-in 1kg", x: 26, size: 98 }, { title: "Salon Line Natural Definition Leave-in 1kg", x: 76, size: 98 }] },
+      { label: "Tododia Cherry & Hazelnut", q: "cherry & hazelnut", tint: "#f9e1e4", pos: "68% 0",
+        packs: [{ title: "Tododia Cherry & Hazelnut Body Splash 200ml", x: 24, size: 140 }, { title: "Tododia Cherry & Hazelnut Bar Soap, 5 x 90g", x: 71, size: 68 }] },
+      { label: "Tododia Mango & Coconut Water", q: "mango & coconut", tint: "#ffe9d2", pos: "85% 50%",
+        packs: [{ title: "Tododia Mango & Coconut Water Body Splash 200ml", x: 27, size: 140 }, { title: "Tododia Mango & Coconut Water Body Lotion 400ml", x: 71, size: 132 }] },
+    ],
     lookbook: { title: "Brazilian beauty, worn well", text: "The faces and hands behind each product. Tap a photo to see it up close." },
     brandNotes: {
       Natura: "Tododia and Ekos body care, and Essencial perfume.",
@@ -904,6 +924,81 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       menuNote: "Allergies or special diets? Tell the team when you book.",
     },
   },
+  // Latino Foods é uma empresa real (latinofoods.co.nz): entrega, retirada, atacado e lojas parceiras conferidos no site dela em 23/dez/2026.
+  // Bandeiras, estampa, mapa e fotos de arepa e de entrega são do site dela. Paisagens e outros pratos: Unsplash (Sebastian Laverde,
+  // gustavo nacht, stephan de MARANTHI, Samuel Quek, Eddie Kiszka, Cynthia Winward, Felippe Lopes, Frankie Lopez, Alexandre Debiève, Pirata Studio Film).
+  "latino-foods": {
+    theme: "world",
+    ownWords: true,
+    kicker: "Latin groceries in New Zealand since 2018",
+    noun: "products",
+    cta: "Ask about an order",
+    menus: [
+      { label: "Countries", items: [s("Colombia", "from: colombia"), s("Brazil", "from: brazil"), s("Mexico", "from: mexico"), s("Argentina", "from: argentina"), s("Peru", "from: peru"), s("Venezuela", "from: venezuela")] },
+      { label: "Pantry", items: [s("Coffee & mate", "kind: coffee"), s("Flours & tapioca", "kind: flours"), s("Chillies & sauces", "kind: chillies"), s("Sweets", "kind: sweets")] },
+    ],
+    pattern: "https://static.wixstatic.com/media/b0568f_03457fdaf09b457ca8b481f576eda737~mv2.png/v1/fit/w_1200,h_1200,q_80/pattern.png",
+    countries: [
+      { name: "Colombia", flag: flag("ad467329806b453baf152608721f5c40"), stage: { color: "#FFC21A", img: unsplash("1768407683196-521a0764da27", 2000), sm: unsplash("1768407683196-521a0764da27", 1000), line: "Single-origin coffee, drinking chocolate and guava sweets." } },
+      { name: "Brazil", flag: flag("e220d4f95bac4fe4b81a3869d24eabe9"), stage: { color: "#8EE06B", img: unsplash("1700677866571-43199bcbc593", 2000), sm: "https://images.unsplash.com/photo-1700677866571-43199bcbc593?w=900&h=1700&q=75&fit=crop&crop=focalpoint&fp-x=.61&fp-y=.5&auto=format", line: "Goiabada, tapioca and corn flour for cuscuz." } },
+      { name: "Mexico", flag: flag("a3f61d1e72924275a9a3e1e871e175a8"), stage: { color: "#FF9CCB", img: unsplash("1751938583903-9fd0dba67f35", 2000), sm: unsplash("1745936720392-20a9af92a025", 1000), line: "Chipotles, jalapeños and sauces with real heat." } },
+      { name: "Argentina", flag: flag("cc631dc0682745b0b63d3507f29b7658"), stage: { color: "#8FD0FF", img: unsplash("1772171838855-96e0e49438fc", 2000), sm: unsplash("1772171838790-8ebfb988e878", 1000), line: "Yerba mate, the straw to drink it with, and chimichurri." } },
+      { name: "Peru", flag: flag("fac6df3cfd704fbb827d7e2f04c4cb9e"), stage: { color: "#FF9A85", img: unsplash("1587595431973-160d0d94add1", 2000), sm: unsplash("1664387518989-bb1d8574f078", 1000), line: "Rocoto, ají mirasol and chicha de jora from the Andes." } },
+      { name: "Venezuela", flag: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpath fill='%23FFCC00' d='M0 0h140v47H0z'/%3E%3Cpath fill='%2300247D' d='M0 47h140v46H0z'/%3E%3Cpath fill='%23CF142B' d='M0 93h140v47H0z'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='100' cy='79' r='3.4'/%3E%3Ccircle cx='95' cy='68' r='3.4'/%3E%3Ccircle cx='87' cy='59' r='3.4'/%3E%3Ccircle cx='76' cy='55' r='3.4'/%3E%3Ccircle cx='64' cy='55' r='3.4'/%3E%3Ccircle cx='53' cy='59' r='3.4'/%3E%3Ccircle cx='45' cy='68' r='3.4'/%3E%3C/g%3E%3C/svg%3E" },
+    ],
+    dishes: [
+      { name: "Arepas", country: "Venezuela and Colombia", text: "Mix the corn flour with warm water and salt, shape, grill and fill.", img: "https://static.wixstatic.com/media/1ab691_edbf6a471b244fdbacc99159b89f0e47~mv2.png/v1/fit/w_1200,h_900,q_85/arepas.png", pos: "38% 50%", needs: ["Harina PAN", "Valentina"] },
+      { name: "Tacos with chipotle", country: "Mexico", text: "Stir chipotle in adobo through slow-cooked beef or mushrooms.", img: unsplash("1648437595587-e6a8b0cdf1f9", 1000), pos: "62% 50%", needs: ["La Costeña Chipotle", "La Costeña Pickled", "El Yucateco"] },
+      { name: "A round of mate", country: "Argentina", text: "Fill the gourd, pour hot water, never boiling, and pass it on.", img: unsplash("1585744259332-111384f5def9", 900), pos: "50% 55%", needs: ["Cruz de Malta", "Bombilla"] },
+      { name: "Ceviche", country: "Peru", text: "Fresh fish, lime, red onion and a spoonful of rocoto.", img: unsplash("1535399831218-d5bd36d1a6b3", 1000), pos: "42% 50%", needs: ["Belmont Rocoto Paste", "Goya Ají"] },
+      { name: "Tapioca pudding", country: "Brazil", text: "Coarse tapioca set with milk and coconut under dark caramel.", img: unsplash("1702728109878-c61a98d80491", 1000), pos: "72% 50%", needs: ["Amafil Coarse"] },
+    ],
+    delivery: {
+      title: "From our warehouse to your kitchen",
+      img: "https://static.wixstatic.com/media/58924e_22f07e627a1f4fb09464c22e7a3df17c~mv2.png/v1/fit/w_1000,h_1250,q_85/delivery.png",
+      alt: "Unpacking Latin American groceries on a kitchen bench",
+      items: [
+        { title: "Free over $100", text: "Delivery is free on orders of $100 or more. Below that, we'll tell you the cost for your address." },
+        { title: "Anywhere in New Zealand", text: "Sent with NZ Post, Monday to Friday, rural addresses included." },
+        { title: "Frozen goes early in the week", text: "Orders with frozen food leave Monday to Wednesday." },
+        { title: "Or collect it", text: "Order first, then pick up from our warehouse at 3 Porters Avenue, Eden Terrace, Auckland." },
+      ],
+    },
+    places: {
+      title: "Find us in a shop near you",
+      text: "Twelve shops stock our products, from Glenfield to Invercargill. Each one chooses its own range, so check with them first.",
+      map: "https://static.wixstatic.com/media/b0568f_762c46ea655a45ddace4986e6fc1bb0c~mv2.png/v1/fit/w_900,h_1000,q_90/nz.png",
+      cities: [
+        { name: "Auckland", x: 60, y: 21.9, shops: [
+          { name: "La Pachamama", address: "179a Archers Road, Glenfield" },
+          { name: "Pure Convenience Store", address: "208 Hobson Street, Auckland CBD" },
+          { name: "Tinto", address: "32 Huia Road, Ōtāhuhu" },
+          { name: "Bulk Food Savings", address: "217 Dominion Road, Mount Eden" },
+        ] },
+        { name: "Hamilton", x: 65, y: 27.7, shops: [
+          { name: "La Paisita", address: "133a Clarkin Road, Fairfield" },
+          { name: "Bin Inn Dinsdale", address: "34/47 Whatawhata Road, Dinsdale" },
+        ] },
+        { name: "Tauranga", x: 71.5, y: 27.9, shops: [{ name: "Mi Despensa", address: "281 Maunganui Road, Mount Maunganui" }] },
+        { name: "Hastings", x: 80.1, y: 41.6, shops: [{ name: "Bin Inn Hastings", address: "905 Heretaunga Street West, St Leonards" }] },
+        { name: "Wellington", x: 66.2, y: 53.8, shops: [{ name: "US2U Johnsonville", address: "8 Broderick Road, Johnsonville" }] },
+        { name: "Nelson", x: 53.3, y: 53.6, shops: [{ name: "Bin Inn Nelson", address: "Montgomery Square, 16 Bridge Street" }] },
+        { name: "Christchurch", x: 51.9, y: 68.4, shops: [{ name: "Sunwin Food Mart", address: "205/c Hills Road, Edgeware" }] },
+        { name: "Invercargill", x: 24.4, y: 90.1, shops: [{ name: "Kanki's", address: "156 Tay Street" }] },
+      ],
+    },
+    tiles: false,
+    channels: undefined,
+    box: { freeOver: 100 },
+    band: { kicker: "", title: "Run a restaurant, a bar or a shop?", button: "Ask about wholesale", badge: "" },
+    faq: [
+      { q: "Do you have a shop I can visit?", a: "Not a retail shop. You can order and collect from the warehouse at 3 Porters Avenue, Eden Terrace, or buy from one of the shops on the map." },
+      { q: "Will frozen food arrive frozen?", a: "Couriers don't use chilled vans, so frozen items may arrive slightly defrosted. We send them Monday to Wednesday to keep the trip short." },
+      { q: "Can I return something?", a: "Yes, within 14 days of buying it, unused and in its original packaging. If it arrived faulty or isn't what you ordered, we'll exchange or refund it." },
+      { q: "Do you have gift vouchers?", a: "Yes. You choose the amount and write the message, and they don't expire." },
+      { q: "I miss something from home. Can you bring it in?", a: "Tell us what it is. We like hearing what people want to see on the shelf." },
+    ],
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -922,6 +1017,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
+  world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };

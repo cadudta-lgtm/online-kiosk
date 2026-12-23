@@ -4,11 +4,13 @@
 //   Photo: Natura        -> crédito da foto de campanha, na página do produto
 //   Course: Churrasco    -> parte do cardápio (restaurantes, tema "brasa")
 //   Say: pee-KAHN-ya     -> como se fala o nome do prato
+//   From: Brazil         -> país de origem (lojas com vitrine por país, tema "world")
+//   Kind: Sweets         -> prateleira da loja, usada nos filtros (q: "kind: sweets")
 // Elas saem do texto e viram parte do cartão. Nenhuma mudança no banco.
 
-const LINE = /^[ \t]*(brand|was|photo|course|say):[ \t]*(.+?)[ \t]*$/gim;
+const LINE = /^[ \t]*(brand|was|photo|from|kind|course|say):[ \t]*(.+?)[ \t]*$/gim;
 
-export type ProductLines = { brand?: string; wasCents?: number; credit?: string; course?: string; say?: string; text: string };
+export type ProductLines = { brand?: string; wasCents?: number; credit?: string; from?: string; course?: string; say?: string; text: string };
 
 export function productLines(description: string): ProductLines {
   const out: ProductLines = { text: description.replace(LINE, "").replace(/\n{3,}/g, "\n\n").trim() };
@@ -17,6 +19,8 @@ export function productLines(description: string): ProductLines {
     else if (/^photo$/i.test(key)) out.credit = value;
     else if (/^course$/i.test(key)) out.course = value;
     else if (/^say$/i.test(key)) out.say = value;
+    else if (/^from$/i.test(key)) out.from = value;
+    else if (/^kind$/i.test(key)) continue; // só para os filtros
     else {
       const cents = Math.round(Number(value.replace(/[^\d.]/g, "")) * 100);
       if (cents > 0) out.wasCents = cents;
