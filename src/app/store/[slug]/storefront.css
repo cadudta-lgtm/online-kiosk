@@ -740,3 +740,12 @@ body:has(.sf-theme-brasa, .sf-pt-brasa) :is(.btn-sell, .footer .btn-accent) { ba
 .sf-lc.sf-theme-market .sf-brandwall h2::after { content: ""; display: block; width: 88px; height: 5px; margin: 14px auto 0; border-radius: 9px; background: linear-gradient(90deg, var(--logo) 0 33.4%, var(--sun) 0 66.7%, var(--logo2) 0); }
 .sf-lc.sf-theme-market .sf-hero-full .sf-btn { background: var(--sun); }
 @media (max-width: 640px) { .sf-brand-logo.wide + span small { display: none; } } /* sem espaço ao lado do logo, a frase aparecia cortada */
+
+/* CHURRASCO: churrascaria de rodízio. A página da loja fica em churrasco.css; aqui, o que também vale no anúncio e no cartão. */
+body:has(.sf-theme-churrasco, .sf-pt-churrasco) { --pg: #120b08; --pg-ink: #fff4e6; --pg-muted: #d8c5b3; --pg-acc: #fbd80e; --pg-foot: #0b0705; --pg-line: rgba(255,236,214,.16); background: #120b08; }
+body:has(.sf-pt-churrasco) :is(.btn-sell, .footer .btn-accent) { color: #20130c !important; }
+.sf-pt-churrasco { --ink: #fff4e6; --ink-2: #ecdccb; --muted: #d8c5b3; --line: #3a2a20; --line-2: #4a382c; --paper: #120b08; --paper-2: #2a1c14; --surface: #1e130d; --awning: #fbd80e; --awning-2: #fbd80e; --awning-soft: #2a1c14; color: var(--ink); padding: 18px 0 40px; font-family: "DM Sans", system-ui, sans-serif; }
+.bizcard-page.sf-pt-churrasco .btn-accent { color: #20130c !important; }
+.sf-pt-churrasco :is(.box, .card) a:not([class]) { color: #fff4e6; text-decoration: underline; text-underline-offset: 3px; }
+.sf-pt-churrasco :is(h1, h2, h3) { font-family: Syne, sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.sf-pt-churrasco .bizcard { --ink: #20130c; --muted: #5c4a3d; } /* o verso do cartão é claro */
