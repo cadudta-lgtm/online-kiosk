@@ -2,17 +2,21 @@
 //   Brand: Natura        -> a marca, acima do nome
 //   Was: $65             -> preço antigo riscado e o desconto
 //   Photo: Natura        -> crédito da foto de campanha, na página do produto
+//   From: Brazil         -> país de origem (lojas com vitrine por país, tema "world")
+//   Kind: Sweets         -> prateleira da loja, usada nos filtros (q: "kind: sweets")
 // Elas saem do texto e viram parte do cartão. Nenhuma mudança no banco.
 
-const LINE = /^[ \t]*(brand|was|photo):[ \t]*(.+?)[ \t]*$/gim;
+const LINE = /^[ \t]*(brand|was|photo|from|kind):[ \t]*(.+?)[ \t]*$/gim;
 
-export type ProductLines = { brand?: string; wasCents?: number; credit?: string; text: string };
+export type ProductLines = { brand?: string; wasCents?: number; credit?: string; from?: string; text: string };
 
 export function productLines(description: string): ProductLines {
   const out: ProductLines = { text: description.replace(LINE, "").replace(/\n{3,}/g, "\n\n").trim() };
   for (const [, key, value] of description.matchAll(LINE)) {
     if (/^brand$/i.test(key)) out.brand = value;
     else if (/^photo$/i.test(key)) out.credit = value;
+    else if (/^from$/i.test(key)) out.from = value;
+    else if (/^kind$/i.test(key)) continue; // só para os filtros
     else {
       const cents = Math.round(Number(value.replace(/[^\d.]/g, "")) * 100);
       if (cents > 0) out.wasCents = cents;
@@ -28,7 +32,7 @@ export const discount = (priceCents: number, wasCents?: number) =>
 /**
  * Enquadramento da foto no fim do endereço, depois de "#":
  *   crop=x,y,w  recorte quadrado (em %: canto esquerdo, topo e largura)
- *   pos=75,50   ponto da foto que fica no centro;  mpos = o mesmo no banner do celular
+ *   pos=75,50   ponto da foto que fica no centro;  mpos = o mesmo no banner do celular;  sq = o mesmo nos quadros quadrados
  *   bg=7a0d2a   cor do fundo da foto: ela entra no banner, e o fundo continua nessa cor
  */
 export function framing(src: string) {
@@ -42,6 +46,7 @@ export function framing(src: string) {
     url,
     pos: at("pos"),
     mpos: at("mpos"),
+    sq: at("sq"),
     crop: c.length === 3 && c[2] > 0 && c[2] < 100 ? { x: c[0], y: c[1], w: c[2] } : undefined,
     bg: bg && /^[0-9a-f]{6}$/i.test(bg) ? `#${bg}` : undefined,
   };

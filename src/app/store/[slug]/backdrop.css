@@ -1,8 +1,10 @@
 /* Loja com uma imagem correndo por trás da página inteira (`backdrop`). Títulos creme direto sobre a imagem; produtos em cartões brancos. */
-.sf.sf-drop-bg { --cream: #FBE9C2; --on: rgba(255,247,234,.9); --card: 0 30px 60px -34px rgba(12,0,14,.85); position: relative; isolation: isolate; gap: 104px; padding-bottom: 72px; color: var(--on); --sf-tint: #F6EFF6; --sf-tint2: #E6D8E6; --sun: #FFCB3D; font-family: var(--mk-body); }
+/* --cream é a cor exata do logo da Savor Amazon. */
+.sf.sf-drop-bg { --cream: #EDD6A5; --on: rgba(255,247,234,.9); --card: 0 30px 60px -34px rgba(12,0,14,.85); position: relative; isolation: isolate; gap: 104px; padding-bottom: 72px; color: var(--on); --sf-tint: #F6EFF6; --sf-tint2: #E6D8E6; --sun: #FFCB3D; font-family: var(--mk-body); }
 body:has(.sf-drop-bg) { background: #0b1f15; --pg: #0b1f15; }
 html:has(.sf-drop-bg) { overflow-x: clip; }
 .sf-backdrop { position: absolute; z-index: -1; inset: -420px calc(50% - 50vw) -160px; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--bd-color) 6%, transparent), color-mix(in srgb, var(--bd-color) 48%, transparent) 22%, color-mix(in srgb, var(--bd-color) 48%, transparent) 78%, color-mix(in srgb, var(--bd-color) 6%, transparent)), var(--bd) center top / 100% auto repeat-y, var(--bd-color); }
+.sf-backdrop-credit { margin: -56px 0 0; font-size: 12px; line-height: 1.5; color: rgba(255,247,234,.72); }
 .sf-drop-bg.sf-own.sf-theme-market :is(h1, h2) { color: var(--cream); font-family: var(--mk-head); font-weight: 700; letter-spacing: -.022em; text-wrap: balance; }
 .sf-drop-bg.sf-own.sf-theme-market h2 { font-size: clamp(32px, 4vw, 54px); line-height: 1.04; margin: 0; }
 .sf-drop-bg .tr-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px 48px; align-items: end; margin-bottom: 34px; }
@@ -10,7 +12,10 @@ html:has(.sf-drop-bg) { overflow-x: clip; }
 .sf-drop-bg.sf-own.sf-theme-market .sf-nav { background: rgba(255,251,242,.95); border: 0; margin-bottom: -84px; }
 .sf-drop-bg.sf-own.sf-theme-market .sf-brand b { color: #3a0c36; font-family: var(--mk-head); font-weight: 700; }
 
-.sf-drop-bg .sf-brand-logo { background: #4a3b86; padding: 5px; border-radius: 50%; }
+/* logo sempre inteiro, na arte original: nada de recorte, canto arredondado ou efeito */
+.sf-drop-bg .sf-brand-logo { width: auto; height: 48px; overflow: visible; background: #4a3b86; padding: 7px 14px; border-radius: 16px; }
+.sf-drop-bg .sf-brand-logo img { width: auto; }
+.sf-drop-bg .sf-brandwall img { border-radius: 0; }
 
 /* topo: sem caixa, o produto pousa direto no açaí */
 .sf-drop-bg.sf-own.sf-theme-market .sf-hero-full { background: none; border-radius: 0; overflow: visible; min-height: min(720px, 84vh); padding: 40px 0; }
@@ -24,7 +29,7 @@ html:has(.sf-drop-bg) { overflow-x: clip; }
 
 .sf-drop-bg.sf-own.sf-theme-market .sf-features { background: none; padding: 0; border-radius: 0; overflow: visible; }
 .sf-drop-bg.sf-own.sf-theme-market .sf-features > div { color: var(--cream); }
-.sf-drop-bg.sf-own.sf-theme-market .sf-features > div::before { border-color: rgba(251,233,194,.45); }
+.sf-drop-bg.sf-own.sf-theme-market .sf-features > div::before { border-color: rgba(237,214,165,.45); }
 .sf-drop-bg.sf-own.sf-theme-market .sf-features b { font-size: 18px; font-weight: 600; }
 .sf-drop-bg.sf-own.sf-theme-market :is(.sf-features b, .sf-tile b, .sf-tile small, .sf-cat-head h2, .sf-brands) { text-shadow: 0 1px 14px rgba(5,18,11,.85); }
 .sf-drop-bg.sf-own.sf-theme-market .sf-feat-icon { background: var(--cream); color: #5b1c57; }
@@ -98,7 +103,7 @@ html:has(.sf-drop-bg) { overflow-x: clip; }
 .tr-recipes > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 100%; border-radius: 200px 40px 40px 40px; box-shadow: var(--card); }
 .tr-recipes p { font-size: 18px; margin: 14px 0 22px; }
 .tr-recipes ul { list-style: none; margin: 0; padding: 0; }
-.tr-recipes li { display: grid; grid-template-columns: 170px 1fr; gap: 4px 18px; align-items: baseline; padding: 16px 0; border-top: 1px solid rgba(251,233,194,.3); }
+.tr-recipes li { display: grid; grid-template-columns: 170px 1fr; gap: 4px 18px; align-items: baseline; padding: 16px 0; border-top: 1px solid rgba(237,214,165,.3); }
 .tr-recipes li b { font-size: 21px; color: var(--sun); font-weight: 700; }
 .tr-recipes li span { font-size: 17px; }
 
@@ -128,7 +133,7 @@ html:has(.sf-drop-bg) { overflow-x: clip; }
 .tr-area svg { flex: none; color: var(--sun); margin-top: 2px; }
 .tr-area b { display: block; color: #fff; font-size: 17px; }
 .sf-drop-bg .gl-faq { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
-.sf-drop-bg .gl-faq details { border-bottom: 1px solid rgba(251,233,194,.3); }
+.sf-drop-bg .gl-faq details { border-bottom: 1px solid rgba(237,214,165,.3); }
 .sf-drop-bg .gl-faq summary { color: #fff; font-size: 19px; font-weight: 600; min-height: 66px; }
 .sf-drop-bg .gl-faq p { color: var(--on); max-width: 62ch; }
 
@@ -200,3 +205,4 @@ body:has(.sf-drop-bg) :is(.preview-bar, footer) { position: relative; z-index: 1
 .sf-drop-bg > .box a { color: #6b2566; }
 .sf-drop-bg > p.muted a { color: var(--sun); }
 @media (max-width: 640px) { .sf-drop-bg > .box { border-radius: 30px; padding: 30px 22px; } }
+@media (max-width: 420px) { .sf-drop-bg .sf-brand-logo { height: 42px; padding: 7px 9px; } .sf-drop-bg.sf-own.sf-theme-market .sf-nav { padding-left: 12px; } .sf-drop-bg.sf-own.sf-theme-market .sf-brand b { font-size: 15px; } }

@@ -187,7 +187,7 @@ button:disabled { opacity: .6; cursor: progress; }
 .place { position: absolute; left: 18px; top: 14px; font-family: var(--display); font-weight: 800; font-size: 46px; line-height: 1; color: var(--line-2); }
 .place-1 .place { color: var(--gold); }
 .top-logo { width: 72px; height: 72px; border-radius: 20px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; overflow: hidden; flex: none; margin-bottom: 6px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); }
-.top-logo img { width: 100%; height: 100%; object-fit: cover; }
+.top-logo img { width: 100%; height: 100%; object-fit: contain; }
 .top-card > strong { font-family: var(--display); font-size: 22px; letter-spacing: -.015em; line-height: 1.1; }
 .rating { display: inline-flex; gap: 6px; align-items: baseline; font-family: var(--display); font-weight: 800; font-size: 40px; letter-spacing: -.015em; margin: 6px 0; }
 .rating .stars { font-size: 28px; color: var(--gold); }
@@ -1143,6 +1143,7 @@ header { top: -34px; }
 .draft-service legend { font-weight: 700; padding: 0 6px; }
 .draft-history { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13.5px; }
 .draft-history time { color: var(--muted); margin-right: 6px; }
+.draft-frame { display: block; width: 100%; height: min(760px, 80vh); margin-top: 10px; border: 1px solid #e3e6ec; border-radius: 14px; background: #fff; }
 .draft-preview { margin: 16px 0; }
 .draft-preview .store-hero { padding: 40px 32px 32px; }
 .invite-ready textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
@@ -1165,7 +1166,83 @@ header { top: -34px; }
   .container { padding-left: 14px; padding-right: 14px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
 }
-@media (max-width: 400px) { /* telas estreitas: o ☰ do cabeçalho ficava fora da tela */
+@media (max-width: 480px) { /* telas estreitas: o ☰ do cabeçalho ficava fora da tela */
   .mainbar { padding-left: 12px; padding-right: 8px; gap: 8px; } .mainbar-icons { gap: 0; }
   .mainbar .logo { font-size: 24px; } .mainbar-icons .icon-btn { width: 36px; } .mainbar .btn-sell { padding: 8px 11px; }
 }
+
+/* ---------- Celular fluido (23/dez): nada mais largo que a tela em nenhum idioma, faixas que correm até a borda, menos blocos empilhados ---------- */
+@media (max-width: 1080px) {
+  .hero { grid-template-columns: minmax(0, 1fr); height: auto; } /* 1fr cresce com o texto: em português o banner passava da tela */
+  .hero .hl { white-space: normal; }
+}
+@media (max-width: 640px) {
+  :root { --edge: 14px; }
+  /* Só a barra com logo e busca acompanha a rolagem; avisos e categorias saem com a página */
+  header { display: contents; }
+  .mainbar { position: sticky; top: 0; z-index: 50; }
+  .catbar { padding: 12px var(--edge) 10px; gap: 4px; justify-content: flex-start; scroll-padding: var(--edge); }
+  .catbar a { min-width: 70px; }
+  .mainbar .search-drop { position: static; }
+  .mainbar .search-panel { position: absolute; left: 10px; right: 10px; top: calc(100% + 8px); width: auto; }
+  .search-panel input, .hero-search input { font-size: 16px; } /* menos que isso, o iPhone aproxima a tela ao tocar */
+
+  /* Banner */
+  .hero-copy { padding: 30px 20px 18px; }
+  .hero h1 { font-size: clamp(32px, 10.4vw, 46px); overflow-wrap: break-word; }
+  .hero .hl { display: inline-block; max-width: 100%; } .hero .hl::after { bottom: -.06em; right: 0; }
+  .hero-sub { font-size: 16.5px; line-height: 1.5; }
+  .hero-search { flex-direction: row; border-radius: 999px; padding: 5px; }
+  .hero-search input { flex: 1; min-width: 0; padding-left: 16px; }
+  /* lupa no lugar do texto do botão, que é longo em outros idiomas (o texto continua lá para leitores de tela) */
+  .hero-search .btn-accent { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 0; position: relative; }
+  .hero-search .btn-accent::after { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.8-3.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .mosaic { height: 170px; }
+
+  /* Faixas horizontais: começam alinhadas ao texto e correm até a borda da tela */
+  .perks, .rail, .stalls, .sponsored-row, .tool-grid {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; gap: 12px; margin-inline: calc(var(--edge) * -1); padding: 4px var(--edge) 16px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none;
+  }
+  .perks::-webkit-scrollbar, .rail::-webkit-scrollbar, .stalls::-webkit-scrollbar, .sponsored-row::-webkit-scrollbar, .tool-grid::-webkit-scrollbar { display: none; }
+  .perks > *, .stalls > *, .sponsored-row > *, .tool-grid > * { scroll-snap-align: start; }
+  .rail { grid-auto-columns: 58%; }
+  .flash .rail { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .perks { grid-auto-columns: max-content; margin-top: 14px; padding-bottom: 4px; }
+  .perks li { padding: 8px 16px 8px 8px; border-radius: 999px; font-size: 13.5px; gap: 10px; }
+  .perks b { min-width: 34px; height: 34px; border-radius: 999px; font-size: 13px; }
+  .sponsored-row { grid-auto-columns: 84%; }
+  .sponsored, .sponsored-small { padding: 44px 22px 24px; border-radius: 24px; }
+  .sponsored-small .sponsored-copy { display: flex; flex-direction: column; align-items: flex-start; height: 100%; } .sponsored-small .btn-paper { margin-top: auto; }
+  .tool-grid { grid-auto-columns: 66%; }
+  .tool { min-height: 0; border-radius: 24px; padding: 20px; }
+
+  /* Categorias em destaque: com fotos, faixa em retrato; sem nenhum anúncio ainda, quatro cartões baixos em vez de caixas vazias */
+  .stalls { grid-auto-columns: 64%; }
+  .stalls:not(:has(.stall-item)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .stalls .stall:not(:has(.stall-item)) { aspect-ratio: auto; padding: 18px 16px; border-radius: 22px; }
+  .stalls:not(:has(.stall-item)) .stall h2 { font-size: clamp(18px, 6.1vw, 26px); }
+  .stalls:not(:has(.stall-item)) .stall-cta { margin-top: auto; }
+  .stalls .stall:not(:has(.stall-item)) .stall-items { display: none; }
+  .browse-line { flex-direction: column; align-items: stretch; gap: 10px; background: none; padding: 0; margin-top: 10px; }
+  .browse-line .cat-chips { flex: none; margin-inline: calc(var(--edge) * -1); padding: 2px var(--edge) 8px; -webkit-mask-image: none; mask-image: none; }
+  .browse-line .cat-chips a { padding: 10px 16px; box-shadow: none; background: var(--paper-2); }
+
+  .section-head { gap: 8px 16px; margin-bottom: 14px; }
+  .section-head h2 { font-size: clamp(26px, 8vw, 34px); }
+  .podium-pills, .tops .pills { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); scrollbar-width: none; width: 100vw; }
+  .tops .pills a { flex: none; }
+
+  /* Recibo de exemplo: o carimbo cabia por cima do código */
+  .how { padding: 28px 18px; border-radius: 26px; }
+  .mini-receipt { padding: 22px 20px 30px; min-height: 0; transform: rotate(1deg); }
+  .mini-receipt .stamp { position: relative; right: auto; top: auto; width: 124px; height: 124px; margin: 18px auto 4px; text-align: center; font-size: 12px; } .mini-receipt .stamp small { max-width: 78px; font-size: 7px; letter-spacing: .04em; line-height: 1.25; }
+  .mini-receipt dl { margin-top: 0 !important; } .mini-code { max-width: none; font-size: 20px; }
+  .closing { border-radius: 26px; } .closing h2 { font-size: clamp(34px, 11vw, 46px); }
+
+  .footer-inner.footer-inner-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; padding: 40px 20px 28px; }
+  .footer-brand { grid-column: 1 / -1; } .footer-col:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; } .footer-col:last-child strong { grid-column: 1 / -1; }
+  .footer-bottom { padding-inline: 20px; }
+}
+@media (max-width: 350px) { .mainbar .btn-sell { display: none; } } /* continua no menu ☰ */
+@media (max-width: 480px) { .mdealers { grid-template-columns: minmax(0, 1fr); } }

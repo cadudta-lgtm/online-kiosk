@@ -54,12 +54,17 @@ export default async function AdminStoreDraft({ params, searchParams }: { params
         <>
           <details className="box" open={!!created || d.status === "DRAFT"}>
             <summary><strong>Preview (only you see this)</strong></summary>
-            <DraftPreview d={d} />
+            {previewLink ? (
+              <>
+                <p className="muted small">This is the page exactly as your client and their customers will see it. <a href={previewLink} target="_blank" rel="noopener noreferrer"><strong>Open it full size</strong></a> or <a href={`${previewLink}/kiosk`} target="_blank" rel="noopener noreferrer"><strong>see their ads on Kiosk, next to other sellers</strong></a>.</p>
+                <iframe className="draft-frame" src={previewLink} title={`Preview of ${d.name}`} loading="lazy" />
+              </>
+            ) : <DraftPreview d={d} />}
           </details>
 
           <div className="box stack">
             <strong>Client preview link</strong>
-            <p className="muted small">Your client sees only their own page, without the Kiosk menus, search or other sellers&rsquo; listings. No sign-in needed, and it updates every time you save. Anyone with the link can open it, so send it only to the client.</p>
+            <p className="muted small">Your client sees their own page and, from the bar at the top, their ads on Kiosk next to other sellers. Visitors, search and Google never see them. No sign-in needed, and it updates every time you save. Anyone with the link can open it, so send it only to the client.</p>
             {previewLink ? (
               <>
                 <CopyLink link={previewLink} />

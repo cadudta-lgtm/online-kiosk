@@ -15,6 +15,7 @@ import { formatPrice } from "@/lib/format";
 import { Stars, VerifiedBadge } from "@/components/Stars";
 import { CustomerReviews } from "@/components/ReviewList";
 import { DealerCin, PriceGuideBox, PrivateSaleNote, VehicleCheck, VehicleHighlights, VehicleKeyFacts, VehicleSpecs } from "@/components/VehicleSections";
+import { framing, productLines } from "@/lib/productLines";
 import { VehicleGallery } from "@/components/VehicleGallery";
 import { FinanceCalculator } from "@/components/FinanceCalculator";
 import { SimilarVehicles } from "@/components/SimilarVehicles";
@@ -193,11 +194,12 @@ export default async function AdPage({ params, searchParams }: { params: Promise
         <div className="with-aside">
         <section>
           <div className="gallery">
-            {ad.images.map((src, i) => <img key={src + i} src={src} alt={t("listing.photo", { i: i + 1, n: ad.images.length })} />)}
+            {ad.images.map((src, i) => <img key={src + i} src={src} style={{ objectPosition: framing(src).pos }} alt={t("listing.photo", { i: i + 1, n: ad.images.length })} />)}
           </div>
           <div className="box">
             <h2>{t("listing.description")}</h2>
-            <p style={{ whiteSpace: "pre-line" }}>{ad.description}</p>
+            {/* Lojas de beleza e importadoras: "Brand:", "Was:", "From:" e afins são marcações do cartão, não texto para o cliente ler. */}
+            <p style={{ whiteSpace: "pre-line" }}>{theme === "glow" || theme === "world" ? productLines(ad.description).text : ad.description}</p>
             <p className="muted">
               {v ? t("cat.vehicles") : ad.kind === "SERVICE" ? t("listing.service") : t("listing.condition", { c: ad.condition === "NEW" ? t("search.new") : t("search.used") })} · {t("listing.listedOn", { date: date(ad.createdAt) })} · {t("listing.ref", { id: ad.id.slice(-6) })}
             </p>
