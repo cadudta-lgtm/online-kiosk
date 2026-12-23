@@ -864,7 +864,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     noun: "products",
     cta: "Ask for a quote",
     font: "Urbanist",
-    // Açaí no pé e folhas de palmeira: Kawê Rodrigues, CHUTTERSNAP e Raelle Cameron (Unsplash).
+    // Açaí no pé (Kawê Rodrigues) e folhas de Gilles Lambert, Tonmoy Iftekhar, nrd e Kendal (Unsplash).
     backdrop: { img: "/demo/branz/natureza.webp", sm: "/demo/branz/natureza-sm.webp", color: "#0b1f15" },
     features: [
       { icon: "Leaf", label: "Organic açaí, certified by Ecocert" },
