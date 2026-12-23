@@ -2,6 +2,7 @@
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
 import { GAUCHO, type Pampa } from "./pampa";
+import { BEAUTY_THERAPY, BEAUTY_THERAPY_FAQ, spaPrices, type Spa } from "./spas";
 
 export type SubItem = { label: string; q: string; img?: string };
 export type MenuItem = { label: string; items: SubItem[] };
@@ -62,13 +63,14 @@ export type Storefront = {
   stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
-  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market e world)
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market, world e orchid)
   logoFrame?: { src: string; size: number; x: number; y: number; w: number; h: number }; // arquivo quadrado do logo com margem branca: moldura (em px do arquivo) que mostra a arte inteira, sem cortar nem mudar nada
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
+  spa?: Spa;             // tema "orchid": carrossel, áreas de serviço, produtos e regras da visita
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
   pampa?: Pampa;         // tema "pampa": hambúrgueres do sul do Brasil, com pedido, camadas do xis e noites de trailer
@@ -80,8 +82,9 @@ export type Storefront = {
  *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
+ *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente);
  *  pampa = hamburgueria gaúcha (pôr do sol nos campos atrás da página, xis que se monta ao rolar, pedido em um recado). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "pampa";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "pampa";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1178,6 +1181,23 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     priceNote: "Prices from the trailer\u2019s menu, in New Zealand dollars. The trailer confirms today\u2019s total.",
     pampa: GAUCHO,
   },
+  // Brazilian Beauty Therapy (spa e estética, Mount Eden)
+  "brazilian-beauty-therapy": {
+    theme: "orchid",
+    ownWords: true,
+    wideLogo: true,
+    kicker: "Beauty therapy",
+    headline: "You'll fall in love with the treatments",
+    sub: "Brazilian facials, massage and waxing in Mount Eden.",
+    noun: "treatments",
+    cta: "Plan your visit",
+    logoColors: { main: "#EB12A4" }, // medida no arquivo do logo
+    menus: [],
+    spa: BEAUTY_THERAPY,
+    faq: BEAUTY_THERAPY_FAQ,
+    priceGroups: spaPrices(BEAUTY_THERAPY),
+    priceNote: "All prices are in New Zealand dollars, from the salon's own site. The salon confirms the total when you book.",
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -1197,6 +1217,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
+  orchid: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   pampa: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
