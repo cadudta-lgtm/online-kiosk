@@ -18,10 +18,12 @@ import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { ParadeView } from "./ParadeView";
 import { PriceLink, PricesPage } from "./PricesPage";
+import { SpaView } from "./SpaView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
 import { externalUrl, formatPrice } from "@/lib/format";
+import { spaItems, spaPrices, withAdPrices } from "@/lib/spas";
 import { STORE_SEGMENTS } from "@/lib/categories";
 import { Stars } from "@/components/Stars";
 import { CustomerReviews } from "@/components/ReviewList";
@@ -107,7 +109,7 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
   const firstAd = (academy && ads.find((a) => /trial/i.test(a.title))) || ads[0];
   const owner = !!live?.owner;
   const verified = live?.verification === "APPROVED";
-  const chatHref = live && firstAd ? `/listing/${firstAd.id}` : `${home}#contact`;
+  const chatHref = sf.spa && onPrices ? `${base}?page=book` : live && firstAd ? `/listing/${firstAd.id}` : `${home}#contact`;
   const Icon = (n: string) => (Ph as unknown as Record<string, PhIcon>)[n] ?? Ph.Star;
   const theme = sf.theme;
   // Banner carrossel: fotos fixas da loja (se houver) e depois as fotos dos anúncios mais vistos.
@@ -167,6 +169,12 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
           </nav>
   );
 
+  // Tema "orchid": página própria, com uma vista por área (?page=). A de preços é a compartilhada, com a lista do salão; o preço do anúncio manda.
+  const spa = sf.spa && withAdPrices(sf.spa, ads);
+  const listed = new Set(spa && spaItems(spa).map((x) => x.ad));
+  const others = spa ? ads.filter((a) => !listed.has(a.title)) : ads;
+  if (spa && !onPrices) return <SpaView store={store} sf={sf} spa={spa} extra={others} chat={chatHref} base={base} prices={pricesHref ?? base} sp={sp} live={live} socials={SOCIALS} />;
+
   return (
     <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}${onPrices ? " sf-prices" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
       {fontUrl(sf) && <link rel="stylesheet" href={fontUrl(sf)} precedence="default" />}
@@ -198,7 +206,7 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
       </header>
 
       {onPrices ? (
-        <PricesPage ads={ads} sf={sf} shop={store.slug} price={price} href={adHref} home={base} chat={chatHref} />
+        <PricesPage ads={others} sf={spa ? { ...sf, priceGroups: spaPrices(spa) } : sf} shop={store.slug} price={price} href={adHref} home={base} chat={chatHref} />
       ) : (
       <>
       {academy ? (
