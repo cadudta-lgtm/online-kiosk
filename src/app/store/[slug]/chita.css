@@ -122,15 +122,12 @@ html:has(.sf-theme-chita), body:has(.sf-theme-chita) { overflow-x: clip; }
 .ch-shots img { grid-column: 1 / -1; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; margin-bottom: 14px; box-shadow: 0 8px 16px rgba(70, 40, 10, .25); }
 .ch-shots.n3 img { aspect-ratio: 1.36; }
 .ch-shots:is(.n1, .n2) img { aspect-ratio: 16 / 10; }
-.ch-lines { columns: 2; column-gap: 48px; }
-.ch-lines li { break-inside: avoid; border-top: 1px dashed #b99a6c; padding: 12px 0; }
-/* um prato só com foto: a lista fica ao lado dele */
-@media (min-width: 861px) {
-  .ch-course:has(.n1):has(.ch-lines) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; }
-  .ch-course:has(.n1):has(.ch-lines) > :is(h3, .ch-note) { grid-column: 1 / -1; }
-  .ch-course:has(.n1):has(.ch-lines) .n1 { grid-template-columns: 1fr; }
-  .n1 + .ch-lines { columns: 1; }
-}
+.ch-course .ch-also { margin-top: 28px; color: var(--mute); }
+.ch-course .ch-also a { display: inline-block; padding: 10px 0; font-weight: 700; text-decoration: underline; text-decoration-color: var(--logo); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.ch-course .ch-also a:hover { text-decoration-color: var(--red); }
+/* um prato só com foto: a foto ocupa a largura da folha */
+.ch-shots.n1 { grid-template-columns: 1fr; }
+.ch-shots.n1 img { aspect-ratio: 3 / 1; }
 .ch-menu .ch-foot { margin-top: 48px; }
 
 /* Feijoada de sábado */
@@ -290,8 +287,7 @@ li:not(.on) > .ch-add:disabled { opacity: .5; }
   .ch-shots a { grid-template-columns: minmax(0, 1fr); }
   .ch-shots img { margin-bottom: 10px; }
   .ch-course b { font-size: 18px; }
-  .ch-shots strong { order: 1; padding-top: 4px; }
-  .ch-lines { columns: 1; }
+  .ch-shots.n1 img { aspect-ratio: 5 / 4; }
   .ch-weekly > div, .ch-story > div { padding: 34px 20px 44px; }
   .ch-weekly p, .ch-story p { font-size: 18px; }
   .ch-table .br-order { padding: 60px 0; }

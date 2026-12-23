@@ -51,7 +51,7 @@ export function PartyBox({ house, name, chat, live }: { house: House; name: stri
       <figure className="ch-box">
         <img key={box.img} src={box.img} alt={box.alt} loading="lazy" style={{ objectPosition: box.pos }} />
         <figcaption aria-live="polite">
-          <b>{mine.length * each} of {box.pieces} {box.unit}</b>
+          <b>{full ? `${box.pieces} ${box.unit}, $${box.price}` : `${mine.length * each} of ${box.pieces} ${box.unit}`}</b>
           <span className="ch-parts" aria-hidden="true">{Array.from({ length: PARTS }, (_, p) => <i key={p} className={p < mine.length ? "on" : undefined} />)}</span>
           <small>{mine.length ? [...new Set(mine)].map((f) => `${count(f) * each} ${box.flavours[f]}`).join(", ") : `Choose ${PARTS} flavours, ${each} of each`}</small>
         </figcaption>
@@ -59,7 +59,7 @@ export function PartyBox({ house, name, chat, live }: { house: House; name: stri
 
       <div className="ch-party-form">
         <div className="ch-kinds" role="group" aria-label="Kind of box">
-          {party.boxes.map((b, i) => <button key={b.name} type="button" aria-pressed={i === kind} onClick={() => setKind(i)}><b>{b.name}</b><small>{b.pieces} {b.unit}, ${b.price}</small></button>)}
+          {party.boxes.map((b, i) => <button key={b.name} type="button" aria-pressed={i === kind} onClick={() => setKind(i)}><b>{b.name}</b><small>{b.pieces} {b.unit}</small></button>)}
         </div>
         <ul className="ch-flavours">
           {box.flavours.map((f, i) => {

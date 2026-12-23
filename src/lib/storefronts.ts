@@ -1195,7 +1195,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
         "Everyday plates": "Rice and beans, picanha, and a vegan stroganoff.",
         "Burgers and sandwiches": "Burgers come with fries.",
         Breakfast: "Açaí, eggs or a toasted sandwich.",
-        "Sweet and to drink": "The counter changes every day.",
+        "Sweet and to drink": "The sweets on the counter change every day.",
         "On the side": "",
         "For a crowd": "Party and office food. Order at least 3 days ahead.",
       },

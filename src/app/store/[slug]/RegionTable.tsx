@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { BRAZIL, BRAZIL_VIEW } from "@/lib/brazilMap";
 
-export type Stop = { uf: string; state: string; dish: string; text: string; price: string; href: string; img: string; w: number };
+export type Stop = { uf: string; state: string; dish: string; text: string; href: string; img: string; w: number };
 
 export function RegionTable({ stops, children }: { stops: Stop[]; children: React.ReactNode }) {
   const [on, setOn] = useState(0);
@@ -36,7 +36,7 @@ export function RegionTable({ stops, children }: { stops: Stop[]; children: Reac
           <h2>{cur.dish}</h2>
           <p>{cur.text}</p>
           {map /* só no celular; no computador ele fica ao lado do texto */}
-          <Link href={cur.href}>{cur.price} <u>See the dish</u></Link>
+          <Link href={cur.href}><u>See the dish</u></Link>
         </div>
       </div>
       <div className="ch-map">

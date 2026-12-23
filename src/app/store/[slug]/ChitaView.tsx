@@ -37,8 +37,10 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
   const dishes = (live ? [...ads].reverse() : ads).map((ad) => ({ ad, ...productLines(ad.description) }));
   const order = [...Object.keys(house.courseNotes ?? {}), ...dishes.map((d) => d.course ?? "Menu")];
   const courses = [...new Set(order)].map((name) => ({ name, list: dishes.filter((d) => (d.course ?? "Menu") === name) })).filter((c) => c.list.length > 0);
+  // Regra do Carlos: nenhum preço na primeira página. Ela mostra os pratos com foto; os sem foto da mesma parte entram numa linha.
+  const pictured = courses.filter((c) => c.list.some((d) => photo(d.ad)));
   const slug = (t: string) => `menu-${t.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-  const stops = (house.regions ?? []).flatMap((r) => { const ad = named(r.dish), img = cutout(ad); return ad && img ? [{ ...r, img, price: price(ad), href: href(ad.id) }] : []; });
+  const stops = (house.regions ?? []).flatMap((r) => { const ad = named(r.dish), img = cutout(ad); return ad && img ? [{ ...r, img, href: href(ad.id) }] : []; });
   const star = house.star && named(house.star.dish), weekly = house.weekly && named(house.weekly.dish);
   const main = house.places[0];
   const shown = item && productLines(item.description);
@@ -105,7 +107,6 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
             <em>Say it: {house.star.say}</em>
             <p>{house.star.text}</p>
             <div className="ch-star-end">
-              <b>{price(star)}</b>
               {house.star.link && <a href={house.star.link.href} target="_blank" rel="noopener noreferrer"><Ph.Radio size={22} weight="fill" /> {house.star.link.label}</a>}
             </div>
           </div>
@@ -116,10 +117,10 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
         <div className="ch-sheet">
         <div className="ch-menu-head">
           <h2>The menu</h2>
-          <nav aria-label="Parts of the menu">{courses.map((c) => <a key={c.name} href={`#${slug(c.name)}`}>{c.name}</a>)}</nav>
+          <nav aria-label="Parts of the menu">{pictured.map((c) => <a key={c.name} href={`#${slug(c.name)}`}>{c.name}</a>)}</nav>
         </div>
         <div className="ch-courses">
-          {courses.map((c) => {
+          {pictured.map((c) => {
             const shot = c.list.filter((d) => photo(d.ad)), plain = c.list.filter((d) => !photo(d.ad));
             return (
               <section key={c.name} id={slug(c.name)} className="ch-course">
@@ -128,16 +129,12 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
                 {shot.length > 0 && (
                   <ul className={`ch-shots n${Math.min(shot.length, 4)}`}>
                     {shot.map(({ ad, text }) => (
-                      <li key={ad.id}><Link href={href(ad.id)}><Shot src={photo(ad)!} /><b>{ad.title}</b><strong>{price(ad)}</strong><small>{text.split("\n")[0]}</small></Link></li>
+                      <li key={ad.id}><Link href={href(ad.id)}><Shot src={photo(ad)!} /><b>{ad.title}</b><small>{text.split("\n")[0]}</small></Link></li>
                     ))}
                   </ul>
                 )}
                 {plain.length > 0 && (
-                  <ul className="ch-lines">
-                    {plain.map(({ ad, text }) => (
-                      <li key={ad.id}><Link href={href(ad.id)}><b>{ad.title}</b><strong>{price(ad)}</strong><small>{text.split("\n")[0]}</small></Link></li>
-                    ))}
-                  </ul>
+                  <p className="ch-also">Also on the menu: {plain.map(({ ad }, i) => <span key={ad.id}>{i > 0 && ", "}<Link href={href(ad.id)}>{ad.title}</Link></span>)}.</p>
                 )}
               </section>
             );
@@ -157,7 +154,6 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
             <p>{house.weekly.text}</p>
             <div className="ch-actions">
               <a href="#table" className="ch-btn" data-book-day={house.weekly.day}>{house.weekly.cta}</a>
-              <b className="ch-price">{price(weekly)}</b>
             </div>
           </div>
         </section>
