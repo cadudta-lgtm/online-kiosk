@@ -22,11 +22,6 @@ export const PriceLink = ({ href }: { href?: string }) =>
 
 /** Anúncios separados pelos submenus da loja, cada um no primeiro em que se encaixa. */
 function groupAds(ads: ViewAd[], sf: Storefront) {
-  // Cardápio: vale a parte escrita na linha "Course:", na ordem da loja (courseNotes).
-  if (sf.house) {
-    const course = (a: ViewAd) => productLines(a.description).course ?? "More";
-    return [...new Set([...Object.keys(sf.house.courseNotes ?? {}), ...ads.map(course)])].map((title) => ({ title, ads: ads.filter((a) => course(a) === title) })).filter((g) => g.ads.length > 0);
-  }
   let rest = ads;
   const groups: { title: string; ads: ViewAd[] }[] = [];
   for (const it of sf.menus.flatMap((m) => m.items)) {
@@ -39,10 +34,11 @@ function groupAds(ads: ViewAd[], sf: Storefront) {
   return groups;
 }
 
-export function PricesPage({ ads, sf, shop, price, href, home, chat }: {
-  ads: ViewAd[]; sf: Storefront; shop: string; price: (a: ViewAd) => string; href: (id: string) => string; home: string; chat: string;
+/** courses: partes já separadas pela própria loja (cardápio de restaurante), no lugar dos submenus. */
+export function PricesPage({ ads, courses, sf, shop, price, href, home, chat }: {
+  ads: ViewAd[]; courses?: { title: string; note?: string; ads: ViewAd[] }[]; sf: Storefront; shop: string; price: (a: ViewAd) => string; href: (id: string) => string; home: string; chat: string;
 }) {
-  const groups = groupAds(ads, sf);
+  const groups: { title: string; note?: string; ads: ViewAd[] }[] = courses ?? groupAds(ads, sf);
   const extra = sf.priceGroups ?? [];
   const titles = [...extra.map((g) => g.title), ...groups.map((g) => g.title)];
   return (
@@ -69,11 +65,12 @@ export function PricesPage({ ads, sf, shop, price, href, home, chat }: {
         {groups.map((g, i) => (
           <section key={g.title} id={`prices-${extra.length + i + 1}`}>
             <h2>{g.title}</h2>
+            {g.note && <p>{g.note}</p>}
             <ul>
               {g.ads.map((a) => {
                 const l = productLines(a.description);
                 const off = discount(a.priceCents, l.wasCents);
-                const from = sf.house ? l.text.split("\n")[0] : l.brand ?? l.from; // no cardápio, o que vem no prato e a unidade do preço
+                const from = l.brand ?? l.from ?? (l.course && l.text.split("\n")[0]);
                 const pic = a.images.find((src) => !framing(src).hero) ?? a.images[0]; // o prato recortado é só da capa
                 return (
                   <li key={a.id}>
@@ -94,7 +91,7 @@ export function PricesPage({ ads, sf, shop, price, href, home, chat }: {
         ))}
       </div>
       {sf.bowlCost && <BowlCost c={sf.bowlCost} href={chat} all={`${home}?q=${encodeURIComponent(sf.bowlCost.serves)}#catalogue`} />}
-      <p className="pr-ask"><span>Can&rsquo;t find what you need?</span> <Link href={chat} className="sf-btn">{sf.cta}</Link></p>
+      <p className="pr-ask"><span>{courses ? "Ready to eat?" : <>Can&rsquo;t find what you need?</>}</span> <Link href={chat} className="sf-btn">{sf.cta}</Link></p>
     </>
   );
 }

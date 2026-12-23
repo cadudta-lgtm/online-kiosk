@@ -11,7 +11,8 @@ import { AddListingCta } from "@/components/AddListingCta";
 import { Comanda } from "./Comanda";
 import { HeroSlides } from "./HeroSlides";
 import { OpenNow } from "./OpenNow";
-import { PriceButton, PriceList } from "./PriceList";
+import { NavMenu } from "./NavMenu";
+import { PricesPage } from "./PricesPage";
 import type { Live, ViewAd, ViewStore } from "./StoreView";
 
 type Social = "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin";
@@ -30,9 +31,9 @@ function tile<T extends { star: boolean }>(list: T[]): (T & { size: "" | "big" |
   return list.map((x, i) => ({ ...x, size: big.includes(i) ? "big" : i > 1 - Number(list.length < 5) && wide > 0 && wide-- ? "wide" : "" }));
 }
 
-export function BrasaView({ store, sf, house, ads, item, city, heading, chat, base, sp, live, socials }: {
+export function BrasaView({ store, sf, house, ads, item, city, heading, chat, base, sp, live, socials, prices, onPrices }: {
   store: ViewStore; sf: Storefront; house: House; ads: ViewAd[]; item?: ViewAd; city: string | null; heading: string; chat: string; base: string;
-  sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[];
+  sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[]; prices?: string; onPrices: boolean;
 }) {
   const owner = !!live?.owner;
   const href = (id: string) => (live ? `/listing/${id}` : `${base}?item=${id}#item`);
@@ -49,9 +50,11 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
   const plates = tile(dishes.filter((d) => photos(d.ad).length > 0).slice(0, 16).map(({ ad }) => ({ ad, star: ad.images.some((src) => framing(src).hero) })));
   const main = house.places[0];
   const shown = item && productLines(item.description);
+  const home = onPrices ? base : ""; // na página de preços, as âncoras voltam para a primeira página
+  const links: [string, string][] = [[`${home}#menu`, "Dishes"], ...(prices ? [[prices, "Prices"] as [string, string]] : []), ...(house.board ? [[`${home}#board`, "Sharing board"] as [string, string]] : []), [`${home}#visit`, "Visit"]];
 
   return (
-    <div className="store sf sf-theme-brasa sf-own" id="top">
+    <div className={`store sf sf-theme-brasa sf-own${onPrices ? " sf-prices" : ""}`} id="top">
       <link rel="stylesheet" href={THEME_FONT_URL.brasa} precedence="default" />
       {owner && (
         <div className="sf-owner">
@@ -63,15 +66,16 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
       )}
 
       <header className="br-nav">
-        {courses.length > 0 && <PriceButton className="br-burger">Prices</PriceButton>}
-        <nav aria-label={`${store.name} menu`}>
-          <a href="#menu">Menu</a>
-          {house.board && <a href="#board">Sharing board</a>}
-          <a href="#visit">Visit</a>
-        </nav>
+        <NavMenu label={`${store.name} menu`} links={links} current={onPrices ? prices : undefined} />
+        <nav aria-label={`${store.name} menu`}>{links.map(([to, label]) => <Link key={to} href={to} aria-current={onPrices && to === prices ? "page" : undefined}>{label}</Link>)}</nav>
         <Link href={base || "#top"} className="br-brand"><b>{store.name}</b></Link>
-        <a href="#table" className="br-btn-line">{sf.cta}</a>
+        <Link href={`${home}#table`} className="br-btn-line">{sf.cta}</Link>
       </header>
+      {onPrices ? (
+        <PricesPage ads={ads} sf={sf} shop={store.slug} price={price} href={href} home={base} chat={`${base}#table`}
+          courses={courses.map((c) => ({ title: c.name, note: house.courseNotes?.[c.name], ads: c.list.map((d) => d.ad) }))} />
+      ) : (
+      <>
       <section className="br-hero">
         <HeroSlides slides={slides} />
         <div className="br-hero-text">
@@ -105,11 +109,11 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
       <section id="menu" className="br-menu">
         <div className="br-menu-head">
           <h2>The menu</h2>
-          {courses.length > 0 && <PriceButton className="br-btn-line">All dishes and prices</PriceButton>}
+          {prices && <Link href={prices} className="br-btn-line">All dishes and prices <Ph.ArrowRight size={18} weight="bold" /></Link>}
         </div>
         {plates.length > 0 && (
           <ul className="br-plates">
-            {/* A quantidade ("250 g") fica na lista de preços e no prato aberto. */}
+            {/* A quantidade ("250 g") fica na página de preços e no prato aberto. */}
             {plates.map(({ ad, size }) => <li key={ad.id} className={size || undefined}><Link href={href(ad.id)}><Shot src={photos(ad)[0]} /><b>{ad.title.replace(/, \d[^,]*$/, "")}</b></Link></li>)}
           </ul>
         )}
@@ -117,12 +121,6 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
         {house.menuNote && <p className="br-foot">{house.menuNote}</p>}
         {owner && <AddListingCta status={live?.verification} count={ads.length} />}
       </section>
-      {courses.length > 0 && (
-        <PriceList note={house.menuNote} links={[["#menu", "Dishes"], ...(house.board ? [["#board", "Sharing board"]] : []), ["#visit", "Visit"]]} courses={courses.map((c) => ({
-          name: c.name, note: house.courseNotes?.[c.name],
-          items: c.list.map(({ ad, text }) => ({ id: ad.id, href: href(ad.id), title: ad.title, text: text.split("\n")[0], price: price(ad) })),
-        }))} />
-      )}
 
       <Comanda house={house} name={store.name} chat={chat} live={!!live} cta={sf.cta} />
 
@@ -179,6 +177,8 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
           Store names, logos and business cards are published by the seller. Something wrong or copied from your brand?{" "}
           <Link href={`/report?store=${store.slug}`}>Report this store</Link>
         </p>
+      )}
+      </>
       )}
     </div>
   );

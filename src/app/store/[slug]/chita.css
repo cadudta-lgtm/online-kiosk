@@ -144,6 +144,7 @@ html:has(.sf-theme-chita), body:has(.sf-theme-chita) { overflow-x: clip; }
 .ch-prices .pr-cost b { font-size: 18px; }
 .ch-prices .pr-cost.ask b { font-size: 16px; }
 .ch-prices .pr-name small { font-size: 16px; line-height: 1.4; margin-top: 2px; }
+.ch-prices .pr-groups section > p { font-size: 17px; }
 .ch-prices .pr-ask { margin-top: 12px; }
 .sf .ch-prices .pr-ask .sf-btn { background: var(--red); color: #fff; }
 @media (min-width: 641px) { .ch-prices .pr-head nav { margin-left: -17px; } .ch-prices .pr-head nav a { background: none; } .ch-prices .pr-head nav a:hover { box-shadow: none; background: rgba(120, 80, 30, .14); } }

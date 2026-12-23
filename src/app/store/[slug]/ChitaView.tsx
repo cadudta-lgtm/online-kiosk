@@ -88,7 +88,7 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
       </header>
 
       {onPrices ? (
-        <div className="ch-menu ch-prices"><div className="ch-sheet"><PricesPage ads={dishes.map((d) => d.ad)} sf={sf} shop={store.slug} price={price} href={href} home={base || "/"} chat={`${home}#table`} /></div></div>
+        <div className="ch-menu ch-prices"><div className="ch-sheet"><PricesPage ads={ads} courses={courses.map((c) => ({ title: c.name, note: house.courseNotes?.[c.name], ads: c.list.map((d) => d.ad) }))} sf={sf} shop={store.slug} price={price} href={href} home={base || "/"} chat={`${home}#table`} /></div></div>
       ) : (
       <>
       {stops.length > 0 ? <RegionTable stops={stops}>{intro}</RegionTable> : <section className="ch-hero plain"><div className="ch-text">{intro}</div></section>}

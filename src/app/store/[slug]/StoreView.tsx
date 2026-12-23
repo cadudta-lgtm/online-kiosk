@@ -127,7 +127,7 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
   const wideLogo = !!sf.wideLogo && !!store.logoUrl;
   const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
-  if (sf.theme === "brasa" && sf.house) return <BrasaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} />;
+  if (sf.theme === "brasa" && sf.house) return <BrasaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} prices={pricesHref} onPrices={onPrices} />;
   if (sf.theme === "chita" && sf.house) return <ChitaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} pricesHref={pricesHref} onPrices={onPrices} socials={SOCIALS} />;
 
   const proof = (
