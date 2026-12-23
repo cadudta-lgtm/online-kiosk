@@ -725,3 +725,8 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 .sf-lc.sf-theme-market .sf-brandwall h2::after { content: ""; display: block; width: 88px; height: 5px; margin: 14px auto 0; border-radius: 9px; background: linear-gradient(90deg, var(--logo) 0 33.4%, var(--sun) 0 66.7%, var(--logo2) 0); }
 .sf-lc.sf-theme-market .sf-hero-full .sf-btn { background: var(--sun); }
 @media (max-width: 640px) { .sf-brand-logo.wide + span small { display: none; } } /* sem espaço ao lado do logo, a frase aparecia cortada */
+
+/* MURAL: churrascaria de rodízio. A página da loja fica em mural.css; aqui, o que também vale no anúncio e no cartão. */
+body:has(.sf-theme-mural, .sf-pt-mural) { --pg: #8fd3cb; --pg-ink: #141c4a; --pg-muted: #26355f; --pg-acc: #141c4a; --pg-foot: #141c4a; --pg-line: rgba(20,28,74,.18); background: #8fd3cb; }
+.sf-pt-mural { font-family: "DM Sans", system-ui, sans-serif; }
+.sf-pt-mural :is(h1, h2, h3) { font-family: Syne, sans-serif; font-weight: 700; letter-spacing: -.02em; }
