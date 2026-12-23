@@ -8,7 +8,7 @@ import { OpenNow } from "./OpenNow";
 /** "2026-12-25" -> true: de 24 de dezembro a 4 de janeiro. */
 export const isHoliday = (date: string) => /-(12-2[4-9]|12-3[01]|01-0[1-4])$/.test(date);
 
-export function MuralOpen({ shifts, place }: { shifts: Shifts; place: string }) {
+export function HolidayOpen({ shifts, place }: { shifts: Shifts; place: string }) {
   const [holiday, setHoliday] = useState(false);
   useEffect(() => {
     const { y, m, d } = nzNow();

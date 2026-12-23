@@ -1,5 +1,5 @@
-// Churrascaria de rodízio (tema "mural"): os murais pintados no restaurante correm por trás da página inteira, e o sinal verde e amarelo da mesa comanda a capa.
-import "./mural.css";
+// Churrascaria de rodízio (tema "churrasco"): o fogo de chão, a brasa e a grelha correm por trás da página inteira, e o sinal verde e amarelo da mesa comanda a capa.
+import "./churrasco.css";
 import Link from "next/link";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import { fontUrl, type Storefront } from "@/lib/storefronts";
@@ -9,28 +9,29 @@ import { framing, productLines } from "@/lib/productLines";
 import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
 import { MoreMenu } from "./MoreMenu";
-import { MuralOpen } from "./MuralOpen";
+import { HolidayOpen } from "./HolidayOpen";
 import { Pic } from "./Pic";
 import { PricesPage } from "./PricesPage";
 import { SkewerMenu } from "./SkewerMenu";
 import { SkewerStage } from "./SkewerStage";
+import { Sparks } from "./Sparks";
 import { TablePlan } from "./TablePlan";
 import { TableTotal } from "./TableTotal";
 import type { Live, ViewAd, ViewStore } from "./StoreView";
 
 type Social = "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin";
 
-/** Um dos três murais da parede, preso à tela enquanto o capítulo passa. */
-function Wall({ mural, part }: { mural: Rodizio["mural"]; part: keyof Rodizio["mural"]["parts"] }) {
-  const [x, w] = mural.parts[part];
+/** Foto de fogo presa à tela enquanto o capítulo passa por cima. */
+function Fire({ shot }: { shot: Rodizio["fire"]["ribs"] }) {
   return (
-    <div className={`mu-wall mu-${part}`} aria-hidden="true">
-      <svg viewBox={`${x} 0 ${w} ${mural.h}`} preserveAspectRatio={part === "toucan" ? "xMidYMid slice" : "xMidYMin slice"}><image href={mural.img} width={mural.w} height={mural.h} /></svg>
+    <div className="mu-wall" aria-hidden="true">
+      <img src={shot.img} srcSet={`${shot.sm} 1024w, ${shot.img} 2048w`} sizes="(max-width: 900px) 150vw, 100vw" alt="" loading="lazy" style={{ "--pos": shot.pos, "--mpos": shot.mpos ?? shot.pos } as React.CSSProperties} />
+      <Sparks />
     </div>
   );
 }
 
-export function MuralView({ store, sf, house, ads, item, heading, chat, base, prices, onPrices, price, href, sp, live, socials }: {
+export function ChurrascoView({ store, sf, house, ads, item, heading, chat, base, prices, onPrices, price, href, sp, live, socials }: {
   store: ViewStore; sf: Storefront; house: Rodizio; ads: ViewAd[]; item?: ViewAd; heading: string; chat: string; base: string; prices?: string; onPrices: boolean;
   price: (a: ViewAd) => string; href: (id: string) => string; sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[];
 }) {
@@ -46,7 +47,7 @@ export function MuralView({ store, sf, house, ads, item, heading, chat, base, pr
   const list = links.map(([to, label]) => <Link key={to} href={to} aria-current={onPrices && to === prices ? "page" : undefined}>{label}</Link>);
 
   return (
-    <div className={`store sf sf-theme-mural sf-own mu${onPrices ? " sf-prices" : ""}`} id="top" style={colors as React.CSSProperties}>
+    <div className={`store sf sf-theme-churrasco sf-own mu${onPrices ? " sf-prices" : ""}`} id="top" style={colors as React.CSSProperties}>
       <link rel="stylesheet" href={fontUrl(sf)} precedence="default" />
       {owner && (
         <div className="sf-owner">
@@ -66,7 +67,7 @@ export function MuralView({ store, sf, house, ads, item, heading, chat, base, pr
 
       {onPrices ? (
         <div className="mu-prices">
-          <Wall mural={house.mural} part="macaw" />
+          <Fire shot={house.fire.flames} />
           {/* A loja publicada recebe os anúncios do mais novo para o mais antigo; o cardápio segue a ordem em que o dono os criou. */}
           <PricesPage ads={live ? [...ads].reverse() : ads} sf={sf} shop={store.slug} price={price} href={href} home={base || "#top"} chat={`${base}#table`} />
           {fares.length > 0 && <TableTotal fares={fares} book={`${base}#table`} />}
@@ -76,7 +77,7 @@ export function MuralView({ store, sf, house, ads, item, heading, chat, base, pr
           <SkewerStage shots={house.stage}>
             <h1>{heading}</h1>
             <p>{sf.sub}</p>
-            <div className="mu-actions"><a href="#table" className="mu-btn">{sf.cta}</a><MuralOpen shifts={house.shifts} place="Hood Street" /></div>
+            <div className="mu-actions"><a href="#table" className="mu-btn">{sf.cta}</a><HolidayOpen shifts={house.shifts} place="Hood Street" /></div>
           </SkewerStage>
 
           {item && (
@@ -91,14 +92,20 @@ export function MuralView({ store, sf, house, ads, item, heading, chat, base, pr
             </section>
           )}
 
-          <div className="mu-chapter mu-left">
-            <Wall mural={house.mural} part="toucan" />
+          <div className="mu-chapter mu-open">
+            <Fire shot={house.fire.ribs} />
             <div className="mu-body">
               <section id="rodizio">
                 <h2>You nod. They slice.</h2>
                 <p className="mu-lead">That is rodízio: {house.menus[0].list.length} skewers and {house.sides.list.length} sides doing the rounds for {house.minutes} minutes.</p>
                 <ol className="mu-steps">{house.steps.map((s) => <li key={s.text}><Pic shot={s} /><p>{s.text}</p></li>)}</ol>
               </section>
+            </div>
+          </div>
+
+          <div className="mu-chapter mu-left">
+            <Fire shot={house.fire.embers} />
+            <div className="mu-body">
               <section id="menu">
                 <h2>What comes around</h2>
                 <SkewerMenu menus={house.menus} sides={house.sides} />
@@ -117,7 +124,7 @@ export function MuralView({ store, sf, house, ads, item, heading, chat, base, pr
           </section>
 
           <div className="mu-chapter mu-right">
-            <Wall mural={house.mural} part="macaw" />
+            <Fire shot={house.fire.steak} />
             <div className="mu-body">
               <section id="table">
                 <h2>Your table</h2>
@@ -132,7 +139,7 @@ export function MuralView({ store, sf, house, ads, item, heading, chat, base, pr
           </section>
 
           <div className="mu-chapter mu-left mu-visit">
-            <Wall mural={house.mural} part="rio" />
+            <Fire shot={house.fire.grill} />
             <div className="mu-body">
               <section id="visit">
                 <h2>{house.address}</h2>

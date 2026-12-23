@@ -16,7 +16,7 @@ import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { PriceLink, PricesPage } from "./PricesPage";
-import { MuralView } from "./MuralView";
+import { ChurrascoView } from "./ChurrascoView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
@@ -163,8 +163,8 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
           </nav>
   );
 
-  // Tema "mural": página própria, com a de preços dentro dela.
-  if (sf.rodizio) return <MuralView store={store} sf={sf} house={sf.rodizio} ads={ads} item={item} heading={heading} chat={chatHref} base={base} prices={pricesHref} onPrices={onPrices} price={price} href={adHref} sp={sp} live={live} socials={SOCIALS} />;
+  // Tema "churrasco": página própria, com a de preços dentro dela.
+  if (sf.rodizio) return <ChurrascoView store={store} sf={sf} house={sf.rodizio} ads={ads} item={item} heading={heading} chat={chatHref} base={base} prices={pricesHref} onPrices={onPrices} price={price} href={adHref} sp={sp} live={live} socials={SOCIALS} />;
 
   return (
     <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}${onPrices ? " sf-prices" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>

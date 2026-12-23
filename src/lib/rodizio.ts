@@ -1,4 +1,4 @@
-// Churrascaria de rodízio (tema "mural"). Textos, cardápio e horários de tudobem.nz, conferidos em 24/dez/2026.
+// Churrascaria de rodízio (tema "churrasco"). Textos, cardápio e horários de tudobem.nz, conferidos em 24/dez/2026.
 import type { Shifts } from "./storefronts";
 
 /** Pedaço de uma foto grande: tamanho do arquivo e a parte que tem de aparecer (x, y, largura, altura). */
@@ -13,7 +13,7 @@ export type Rodizio = {
   sweets: { ad: string; pt: string }[]; // nome do anúncio de cada sobremesa: a foto vem dele
   drinks: Shot;
   event: Shot & { title: string; text: string; email: string };
-  mural: { img: string; w: number; h: number; parts: Record<"toucan" | "macaw" | "rio", [number, number]> }; // foto dos três murais; parts: onde cada um começa e a largura
+  fire: Record<"ribs" | "embers" | "steak" | "grill" | "flames", Shot>; // fundo de cada parte da página: fogo de chão, brasa, carne na grelha e labaredas
   minutes: number;       // duração do serviço
   shifts: Shifts;
   hours: { days: string; times: string[] }[];
@@ -28,6 +28,7 @@ export type Rodizio = {
 };
 
 const up = (path: string) => `https://tudobem.nz/wp-content/uploads/${path}`;
+const free = (id: string): Shot => ({ img: `https://images.unsplash.com/photo-${id}?w=2048&q=75&auto=format`, sm: `https://images.unsplash.com/photo-${id}?w=1024&q=70&auto=format`, alt: "" });
 const d = (en: string, pt: string): Dish => ({ en, pt });
 
 export const TUDO_BEM: Rodizio = {
@@ -64,7 +65,14 @@ export const TUDO_BEM: Rodizio = {
     img: up("2026/06/Tudo-Bem-Venue-Low-Res-22-2048x1365.jpg"), sm: up("2026/06/Tudo-Bem-Venue-Low-Res-22-1024x683.jpg"), alt: "The dining room, with a yellow bench along a wall painted with the Brazilian flag and tropical leaves", pos: "50% 60%",
     title: "Bring the whole crowd", text: "Birthdays, work dos, family reunions. The team looks after the churrasco and the caipirinhas, so you can look after your guests.", email: "richard@patronsbrewing.co.nz",
   },
-  mural: { img: up("2020/11/Wall-1-montage-2048x1234.jpg"), w: 2048, h: 1234, parts: { toucan: [0, 520], macaw: [523, 675], rio: [1202, 846] } },
+  // ribs é do site deles; as outras são gratuitas, do Unsplash
+  fire: {
+    ribs: { img: up("2020/11/Churrasco-Gaucho-2048x1366.jpg"), sm: up("2020/11/Churrasco-Gaucho-1024x683.jpg"), alt: "", pos: "50% 55%", mpos: "17% 50%" },
+    embers: { ...free("1606133261539-5eb690ae1248"), pos: "50% 72%" },
+    steak: { ...free("1558030089-02acba3c214e"), pos: "14% 50%", mpos: "46% 50%" },
+    grill: { ...free("1526213174737-acd9757c6bf3"), pos: "78% 50%", mpos: "56% 50%" },
+    flames: { ...free("1568309315444-799f37a7fb6a"), pos: "50% 50%" },
+  },
   minutes: 90,
   shifts: { 5: [[1020, 1320]], 6: [[720, 930], [1020, 1320]] },
   hours: [{ days: "Friday", times: ["5pm to 10pm"] }, { days: "Saturday", times: ["12pm to 3:30pm", "5pm to 10pm"] }],

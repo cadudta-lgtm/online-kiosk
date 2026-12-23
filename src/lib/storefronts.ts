@@ -58,7 +58,7 @@ export type Storefront = {
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
-  rodizio?: Rodizio;     // tema "mural": rodízio com espetos, mesa e murais do restaurante
+  rodizio?: Rodizio;     // tema "churrasco": rodízio com espetos, fogo no fundo e pedido de mesa
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string; wide?: boolean }[]; // wide: campanha horizontal que aparece inteira, com espaço livre à esquerda para o texto; q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
@@ -66,8 +66,8 @@ export type Storefront = {
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
- *  mural = churrascaria de rodízio (murais do restaurante correndo pela página, sinal verde e amarelo que chama os espetos, pedido de mesa). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "mural";
+ *  churrasco = churrascaria de rodízio (escuro, fogo e brasa correndo por trás da página, sinal verde e amarelo que chama os espetos, pedido de mesa). */
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "churrasco";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1098,7 +1098,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   },
   // Tudo Bem Churrascaria (rodízio, Hamilton)
   "tudo-bem": {
-    theme: "mural",
+    theme: "churrasco",
     ownWords: true,
     kicker: "Brazilian churrascaria",
     headline: "Brazilian barbecue, carved at your table",
@@ -1130,7 +1130,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
-  mural: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@700;800&display=swap",
+  churrasco: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@700;800&display=swap",
 };
 
 /** Fonte da loja: a dela, se tiver, ou a do tema. */

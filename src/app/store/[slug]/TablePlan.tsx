@@ -1,6 +1,6 @@
 "use client";
 // Pedido de mesa: pessoas, dia e hora viram um recado pronto para o chat do Kiosk. Quem quiser resolver na hora usa a reserva on-line do restaurante.
-import { isHoliday } from "./MuralOpen";
+import { isHoliday } from "./HolidayOpen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Rodizio } from "@/lib/rodizio";
 import { clock, openDays } from "@/lib/shifts";
