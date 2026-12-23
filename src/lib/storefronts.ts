@@ -1091,6 +1091,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   },
   // Brazilian Divas (samba e dança para eventos, Auckland)
   "brazilian-divas": {
+    wideLogo: true,
     theme: "parade",
     ownWords: true,
     kicker: "Samba and dance for events",
