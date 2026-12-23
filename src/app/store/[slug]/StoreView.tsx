@@ -1,14 +1,17 @@
 import "./storefront.css";
 import "./glow.css";
+import "./backdrop.css";
 import "./world.css";
 import Link from "next/link";
 import type { Ad, Store, VerificationStatus } from "@prisma/client";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhIcon } from "@phosphor-icons/react";
-import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
+import { storefrontFor, fontUrl } from "@/lib/storefronts";
 import { AcademyHero, ClassMosaic, Cut, WeekNumbers, WordWall, readableOnBlack, sportOf } from "./AcademySections";
 import { Channels, Steps, Timetable, weekOf } from "./TypeSections";
 import { Brands, Faq, Finder, GlowBand, GlowCatalogue, GlowItem, Lookbook, Offers, Visit } from "./GlowSections";
+import { BowlCost } from "./BowlCost";
+import { Compare, Photos, Recipes, Stockists } from "./TradeSections";
 import { Delivery, Dishes, Trade, WorldCatalogue, WorldItem } from "./WorldSections";
 import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
@@ -83,8 +86,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const tiles: { label: string; q: string; count: number; img: string }[] = [];
   for (const it of sf.tiles ? menus.flatMap((mm) => mm.items) : []) {
     const found = find(it.q).filter((a) => a.images[0]);
-    const pick = found.find((a) => !tiles.some((t) => t.img === a.images[0])) ?? found[0];
-    if (pick) tiles.push({ label: it.label, q: it.q, count: found.length, img: pick.images[0] });
+    const pick = it.img ? found[0] : found.find((a) => !tiles.some((t) => t.img === a.images[0])) ?? found[0];
+    if (pick) tiles.push({ label: it.label, q: it.q, count: found.length, img: it.img ?? pick.images[0] });
   }
   const filterHref = (term: string) => `${base}?q=${encodeURIComponent(term)}#catalogue`;
   const list = q ? matches : tabList;
@@ -122,7 +125,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
     <div className="sf-proof">
       {verified && <span className="sf-proof-badge"><Ph.SealCheck size={18} weight="fill" /> Verified seller</span>}
       {live && live.metrics.reviews > 0 && <a href="#reviews"><Stars avg={live.metrics.avg} count={live.metrics.reviews} /></a>}
-      {live && (!academy || live.metrics.deals > 0) && <span><b>{live.metrics.deals}</b> confirmed deals</span>}
+      {live && (!(academy || sf.backdrop) || live.metrics.deals > 0) && <span><b>{live.metrics.deals}</b> confirmed deals</span>}
       {live?.ambassador && <span>🏅 Kiosk Ambassador</span>}
     </div>
   );
@@ -154,8 +157,9 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   );
 
   return (
-    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}`} id="top" style={{ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color, ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}) } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}) } as React.CSSProperties}>
-      {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
+    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
+      {fontUrl(sf) && <link rel="stylesheet" href={fontUrl(sf)} precedence="default" />}
+      {sf.backdrop && <div className="sf-backdrop" aria-hidden="true" />}
       {owner && (
         <div className="sf-owner">
           <span>This is your store page.</span>
@@ -236,7 +240,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           <ul>
             {sf.brandWall.logos.map((b) => {
               const logoImg = <img src={b.img} alt={b.name} loading="lazy" />;
-              return <li key={b.name}>{find(b.name).length > 0 ? <Link href={filterHref(b.name.toLowerCase())}>{logoImg}</Link> : <span>{logoImg}</span>}</li>;
+              return <li key={b.name} className={b.dark ? "dark" : undefined}>{find(b.name).length > 0 ? <Link href={filterHref(b.name.toLowerCase())}>{logoImg}</Link> : <span>{logoImg}</span>}</li>;
             })}
           </ul>
         </section>
@@ -267,7 +271,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </section>
       )}
 
-      {popular.length > 0 && !q && !academy && !glow && !world && (
+      {popular.length > 0 && !q && !academy && !glow && !world && !sf.backdrop && (
         <section className="sf-popular">
           <span className="sf-kicker sf-center">{popular[0].views > 0 ? "Our popular" : "Featured"} {sf.noun}</span>
           <span className="sf-rule" aria-hidden="true" />
@@ -299,7 +303,12 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </section>
       )}
 
-      {sf.channels && !q && <Channels c={sf.channels} href={chatHref} icon={Icon} />}
+      {sf.origin && !q && <Photos p={sf.origin} id="origin" />}
+      {sf.bowlCost && !q && <BowlCost c={sf.bowlCost} href={chatHref} all={filterHref(sf.bowlCost.serves)} />}
+      {sf.compare && !q && <Compare c={sf.compare} ads={ads} href={adHref} fallback={chatHref} />}
+      {sf.gallery && !q && <Photos p={sf.gallery} id="gallery" />}
+      {sf.recipes && !q && <Recipes r={sf.recipes} />}
+      {sf.channels && !sf.backdrop && !q && <Channels c={sf.channels} href={chatHref} icon={Icon} />}
 
       {glow && !q && (
         <>
@@ -394,6 +403,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       {academy && !q && (week.length > 0 || owner) && <Timetable week={week} href={adHref} owner={owner} />}
       {academy && !q && <WeekNumbers week={week} photo={photos[3] ?? photos[2]} />}
       {sf.steps && !q && <Steps s={sf.steps} />}
+      {sf.stockists && !q && <Stockists s={sf.stockists} />}
 
       {glow && <GlowBand band={sf.band} src={ads.filter((a) => a.images.length > 1).map((a) => a.images[0])[1]} href={chatHref} />}
       {glow && (
@@ -455,6 +465,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           <CustomerReviews sellerId={live.userId} basePath={base} searchParams={sp} />
         </div>
       )}
+      {sf.backdrop?.credit && <p className="sf-backdrop-credit">{sf.backdrop.credit}</p>}
       {live && !owner && (
         <p className="muted" style={{ fontSize: 13, marginTop: 24 }}>
           Store names, logos and business cards are published by the seller. Something wrong or copied from your brand?{" "}
