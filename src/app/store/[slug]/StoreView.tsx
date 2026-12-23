@@ -10,7 +10,7 @@ import { AcademyHero, ClassMosaic, Cut, WeekNumbers, WordWall, readableOnBlack, 
 import { Channels, Steps, Timetable, weekOf } from "./TypeSections";
 import { Brands, Faq, Finder, GlowBand, GlowCatalogue, GlowItem, Lookbook, Offers, Visit } from "./GlowSections";
 import { BowlCost } from "./BowlCost";
-import { Compare, Recipes, Stockists } from "./TradeSections";
+import { Compare, Photos, Recipes, Stockists } from "./TradeSections";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
@@ -79,8 +79,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const tiles: { label: string; q: string; count: number; img: string }[] = [];
   for (const it of sf.tiles ? menus.flatMap((mm) => mm.items) : []) {
     const found = find(it.q).filter((a) => a.images[0]);
-    const pick = found.find((a) => !tiles.some((t) => t.img === a.images[0])) ?? found[0];
-    if (pick) tiles.push({ label: it.label, q: it.q, count: found.length, img: pick.images[0] });
+    const pick = it.img ? found[0] : found.find((a) => !tiles.some((t) => t.img === a.images[0])) ?? found[0];
+    if (pick) tiles.push({ label: it.label, q: it.q, count: found.length, img: it.img ?? pick.images[0] });
   }
   const filterHref = (term: string) => `${base}?q=${encodeURIComponent(term)}#catalogue`;
   const list = q ? matches : tabList;
@@ -116,7 +116,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
     <div className="sf-proof">
       {verified && <span className="sf-proof-badge"><Ph.SealCheck size={18} weight="fill" /> Verified seller</span>}
       {live && live.metrics.reviews > 0 && <a href="#reviews"><Stars avg={live.metrics.avg} count={live.metrics.reviews} /></a>}
-      {live && (!academy || live.metrics.deals > 0) && <span><b>{live.metrics.deals}</b> confirmed deals</span>}
+      {live && (!(academy || sf.backdrop) || live.metrics.deals > 0) && <span><b>{live.metrics.deals}</b> confirmed deals</span>}
       {live?.ambassador && <span>🏅 Kiosk Ambassador</span>}
     </div>
   );
@@ -283,8 +283,10 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         </section>
       )}
 
+      {sf.origin && !q && <Photos p={sf.origin} id="origin" />}
       {sf.bowlCost && !q && <BowlCost c={sf.bowlCost} href={chatHref} all={filterHref(sf.bowlCost.serves)} />}
       {sf.compare && !q && <Compare c={sf.compare} ads={ads} href={adHref} fallback={chatHref} />}
+      {sf.gallery && !q && <Photos p={sf.gallery} id="gallery" />}
       {sf.recipes && !q && <Recipes r={sf.recipes} />}
       {sf.channels && !sf.backdrop && !q && <Channels c={sf.channels} href={chatHref} icon={Icon} />}
 

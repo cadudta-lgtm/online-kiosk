@@ -1,6 +1,6 @@
 import Link from "next/link";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
-import type { Storefront } from "@/lib/storefronts";
+import type { PhotoSet, Storefront } from "@/lib/storefronts";
 import type { ViewAd } from "./StoreView";
 
 // Seções para importadoras que vendem a cafés e lojas: modelos lado a lado, ideias de cardápio e onde provar.
@@ -15,7 +15,10 @@ export function Compare({ c, ads, href, fallback }: { c: NonNullable<Storefront[
           return (
             <li key={m.name}>
               <Link href={ad ? href(ad.id) : fallback}>
-                <img src={m.img} alt={`${m.name} soft-serve machine`} loading="lazy" />
+                <picture>
+                  <source media="(max-width: 1100px)" srcSet={m.wide} />
+                  <img src={m.img} alt={`${m.name} soft-serve machine`} loading="lazy" />
+                </picture>
                 <h3>{m.name}</h3>
                 <p className="tr-big"><b>{m.big}</b> {m.unit}</p>
                 <p className="tr-tags">{m.tags.map((t) => <span key={t}>{t}</span>)}</p>
@@ -30,10 +33,26 @@ export function Compare({ c, ads, href, fallback }: { c: NonNullable<Storefront[
   );
 }
 
+/** Fotos da própria empresa em mosaico: a primeira grande, as outras ao redor. */
+export function Photos({ p, id }: { p: PhotoSet; id: string }) {
+  return (
+    <section className={`tr-photos tr-photos-${id}`} aria-labelledby={`tr-${id}`}>
+      <div className="tr-head"><h2 id={`tr-${id}`}>{p.title}</h2><p>{p.text}</p></div>
+      <ul>
+        {p.shots.map((s) => (
+          <li key={s.img}>
+            <figure><img src={s.img} alt={s.alt} loading="lazy" style={s.pos ? { objectPosition: s.pos } : undefined} /><figcaption>{s.title}</figcaption></figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Recipes({ r }: { r: NonNullable<Storefront["recipes"]> }) {
   return (
     <section className="tr-recipes" aria-labelledby="tr-recipes">
-      <img src={r.img} alt="Açaí bowl with banana, berries and granola" loading="lazy" />
+      <img src={r.img} alt={r.alt} loading="lazy" />
       <div>
         <h2 id="tr-recipes">{r.title}</h2>
         <p>{r.text}</p>

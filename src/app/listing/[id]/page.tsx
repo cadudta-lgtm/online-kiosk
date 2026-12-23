@@ -134,7 +134,8 @@ export default async function AdPage({ params, searchParams }: { params: Promise
   const front = ad.seller.store ? storefrontFor(ad.seller.store.segment, ad.seller.store.slug) : undefined;
   const theme = front?.theme ?? "classic";
   // Tipos que usam a cor da própria loja (academia, mercado): o botão principal também fica nessa cor.
-  const own = front?.ownWords && !ad.seller.store!.darkText ? ({ "--awning": ad.seller.store!.color, "--awning-2": ad.seller.store!.color } as React.CSSProperties) : undefined;
+  const ownColor = front?.ownWords && !ad.seller.store!.darkText ? { "--awning": ad.seller.store!.color, "--awning-2": ad.seller.store!.color } : {};
+  const own = { ...ownColor, ...(front?.font ? { "--mk-head": `"${front.font}", sans-serif`, "--mk-body": `"${front.font}", sans-serif` } : {}) } as React.CSSProperties;
 
   return (
     <div className={theme !== "classic" ? `sf-pt sf-pt-${theme}${front?.ownWords ? " sf-own" : ""}` : undefined} style={own}>

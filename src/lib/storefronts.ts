@@ -1,9 +1,12 @@
 // Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
-export type SubItem = { label: string; q: string };
+export type SubItem = { label: string; q: string; img?: string };
 export type MenuItem = { label: string; items: SubItem[] };
 export type Feature = { icon: string; label: string };
+/** Um grupo de fotos com legenda (ver Photos em TradeSections). */
+export type PhotoSet = { title: string; text: string; shots: { img: string; alt: string; title: string; pos?: string }[] };
+
 export type Storefront = {
   kicker: string;        // linha pequena acima do título
   headline: string;      // título padrão (o vendedor pode trocar pela descrição)
@@ -31,8 +34,10 @@ export type Storefront = {
   backdrop?: { img: string; sm: string; color: string }; // uma imagem que corre por trás da página inteira (repete na vertical); sm: celular
   font?: string;         // fonte própria da loja (da lista do Design Studio), no lugar da fonte do tema
   bowlCost?: { title: string; text: string; serves: string; tubs: { label: string; kg: number; price: number; units: number; note: string }[] }; // calculadora de custo por porção
-  compare?: { title: string; text: string; items: { name: string; q: string; img: string; big: string; unit: string; tags: string[]; specs: [string, string][] }[] }; // modelos lado a lado
-  recipes?: { title: string; text: string; img: string; items: { name: string; with: string }[] }; // ideias de cardápio
+  compare?: { title: string; text: string; items: { name: string; q: string; img: string; wide: string; big: string; unit: string; tags: string[]; specs: [string, string][] }[] }; // modelos lado a lado
+  recipes?: { title: string; text: string; img: string; alt: string; items: { name: string; with: string }[] }; // ideias de cardápio
+  origin?: PhotoSet;     // de onde vem: fotos da própria empresa, em mosaico
+  gallery?: PhotoSet;    // o produto servido: fotos da própria empresa, em mosaico
   stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
@@ -51,7 +56,13 @@ const unsplash = (id: string, w = 1800) => `https://images.unsplash.com/photo-${
 const wix = (id: string, crop?: string) => `https://static.wixstatic.com/media/${id}/v1/${crop ? `crop/${crop}/` : ""}fit/w_360,h_220,q_90/logo.${id.split(".").pop()}`;
 
 /** Foto de máquina no site da Branz: só a vista da direita, que mostra a frente e a lateral. */
-const machine = (id: string) => `https://static.wixstatic.com/media/e3103e_${id}~mv2.png/v1/crop/x_575,y_0,w_575,h_885/fill/w_460,h_600,q_90/machine.jpg`;
+const machine = (id: string) => `https://static.wixstatic.com/media/e3103e_${id}~mv2.png/v1/crop/x_575,y_0,w_575,h_885/fill/w_520,h_800,q_90/machine.jpg`;
+
+/** Fotos do site da Savor Amazon, marca da Branz. */
+const savor = (name: string) => `https://savoramazon.co.nz/assets/acai/${name}-web.webp`;
+
+/** As duas vistas da máquina na mesma foto (telas menores). */
+const machineWide = (id: string) => `https://static.wixstatic.com/media/e3103e_${id}~mv2.png/v1/fit/w_900,h_700,q_90/machine.jpg`;
 
 const DEFAULT: Storefront = {
   kicker: "Local business · Verified on Kiosk",
@@ -853,7 +864,8 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     noun: "products",
     cta: "Ask for a quote",
     font: "Urbanist",
-    backdrop: { img: "/demo/branz/acai-fundo.webp", sm: "/demo/branz/acai-fundo-sm.webp", color: "#3a0c36" },
+    // Açaí no pé e folhas de palmeira: Kawê Rodrigues, CHUTTERSNAP e Raelle Cameron (Unsplash).
+    backdrop: { img: "/demo/branz/natureza.webp", sm: "/demo/branz/natureza-sm.webp", color: "#0b1f15" },
     features: [
       { icon: "Leaf", label: "Organic açaí, certified by Ecocert" },
       { icon: "Boat", label: "Imported directly from Brazil" },
@@ -867,7 +879,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     menus: [
       { label: "Frozen", items: [s("Açaí", "açaí sorbet"), s("Cupuaçu", "cupuaçu"), s("Pitaya", "pitaya")] },
       { label: "Pantry", items: [s("Beans", "beans")] },
-      { label: "For your business", items: [s("Machines", "soft-serve machine"), s("Wholesale packs", "wholesale")] },
+      { label: "For your business", items: [{ ...s("Machines", "soft-serve machine"), img: "https://static.wixstatic.com/media/e3103e_4514b28aad4c4d3a9aba2b31512bef57~mv2.png/v1/crop/x_250,y_0,w_1980,h_1418/fit/w_500,h_360,q_90/machines.png" }, s("Wholesale packs", "wholesale")] },
     ],
     bowlCost: {
       title: "What does a bowl cost you?",
@@ -882,16 +894,38 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       title: "Find the machine for your counter",
       text: "Four Savor Soft models, all with France Tecumseh compressors and single-phase power. Team training and technical support come with every one.",
       items: [
-        { name: "Macaw", q: "macaw", img: machine("af09e4966db84daebb0b93ed44b72420"), big: "300", unit: "serves an hour", tags: ["Countertop", "Single flavour"], specs: [["Hopper", "8 L"], ["Cylinder", "2.1 L"], ["Size", "795 × 440 × 885 mm"], ["Power", "1,800 W"]] },
-        { name: "Tucan", q: "soft tucan", img: machine("5cf2c114928f4e40b2f0ff8e17cb5ede"), big: "400", unit: "serves an hour", tags: ["Countertop", "Twin twist"], specs: [["Hoppers", "2 × 8 L"], ["Cylinders", "2 × 1.8 L"], ["Size", "760 × 540 × 920 mm"], ["Power", "2,600 W"]] },
-        { name: "Tucan Altu", q: "tucan altu", img: machine("673a66498a104cdb908b8ed31c3f4c14"), big: "500", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "770 × 540 × 1,435 mm"], ["Power", "2,600 W"]] },
-        { name: "Curassow", q: "curassow", img: machine("dd6c3ca8d9b74f488535fbd69afa7a12"), big: "650", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "800 × 620 × 1,460 mm"], ["Power", "2 × 2,600 W"]] },
+        { name: "Macaw", q: "macaw", img: machine("af09e4966db84daebb0b93ed44b72420"), wide: machineWide("af09e4966db84daebb0b93ed44b72420"), big: "300", unit: "serves an hour", tags: ["Countertop", "Single flavour"], specs: [["Hopper", "8 L"], ["Cylinder", "2.1 L"], ["Size", "795 × 440 × 885 mm"], ["Power", "1,800 W"]] },
+        { name: "Tucan", q: "soft tucan", img: machine("5cf2c114928f4e40b2f0ff8e17cb5ede"), wide: machineWide("5cf2c114928f4e40b2f0ff8e17cb5ede"), big: "400", unit: "serves an hour", tags: ["Countertop", "Twin twist"], specs: [["Hoppers", "2 × 8 L"], ["Cylinders", "2 × 1.8 L"], ["Size", "760 × 540 × 920 mm"], ["Power", "2,600 W"]] },
+        { name: "Tucan Altu", q: "tucan altu", img: machine("673a66498a104cdb908b8ed31c3f4c14"), wide: machineWide("673a66498a104cdb908b8ed31c3f4c14"), big: "500", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "770 × 540 × 1,435 mm"], ["Power", "2,600 W"]] },
+        { name: "Curassow", q: "curassow", img: machine("dd6c3ca8d9b74f488535fbd69afa7a12"), wide: machineWide("dd6c3ca8d9b74f488535fbd69afa7a12"), big: "650", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "800 × 620 × 1,460 mm"], ["Power", "2 × 2,600 W"]] },
+      ],
+    },
+    origin: {
+      title: "From the Amazon to your freezer",
+      text: "Savor Amazon açaí grows in Pará, in the north of Brazil. We bring it to New Zealand ourselves.",
+      shots: [
+        { img: savor("harvest-1"), alt: "Men unloading baskets full of açaí berries from boats at sunset", title: "Baskets arriving at the port, Pará", pos: "50% 60%" },
+        { img: savor("harvest-3"), alt: "Harvester holding a freshly cut bunch of açaí", title: "Picked by hand", pos: "50% 30%" },
+        { img: savor("harvest-2"), alt: "Harvester in the forest with a tall bunch of açaí", title: "Straight from the forest", pos: "50% 25%" },
+        { img: "https://static.wixstatic.com/media/e3103e_04a463b8d0ec48c6a0812ba71554a9fb~mv2.png/v1/crop/x_30,y_24,w_735,h_700/fit/w_1050,h_1000,q_90/plantation.jpg", alt: "Rows of açaí palms seen from above", title: "Palms as far as you can see" },
+        { img: "https://static.wixstatic.com/media/e3103e_30c06d190d2e46f29337e381a7e6164a~mv2.png/v1/fit/w_1200,h_800,q_88/container.jpg", alt: "Green Branz Market Group container lifted by a crane at the port", title: "Our container at the port", pos: "30% 50%" },
+      ],
+    },
+    gallery: {
+      title: "What lands on the counter",
+      text: "Savor Amazon bowls, the way customers get them.",
+      shots: [
+        { img: savor("proof-store"), alt: "Hand holding a Savor Amazon açaí bowl in front of a soft-serve machine", title: "Swirled in store" },
+        { img: savor("proof-matcha"), alt: "Açaí bowl with matcha drizzle, kiwifruit and banana", title: "With matcha and kiwifruit" },
+        { img: savor("proof-macro"), alt: "Close-up of a golden spoon in creamy açaí with a blueberry", title: "Thick and creamy" },
+        { img: savor("proof-hands"), alt: "Customer spooning granola onto an açaí bowl outdoors", title: "Finished with granola" },
       ],
     },
     recipes: {
+      alt: "Savor Amazon açaí bowl with banana, strawberries, kiwifruit and blueberries",
       title: "Five bowls for your menu",
       text: "Start with two or three toppings, then let regulars choose their own.",
-      img: unsplash("1684403731883-67a71a793d2d", 1200), // Abdelrahman Sarayreh
+      img: savor("proof-fruit"),
       items: [
         { name: "The classic", with: "Granola, banana, strawberries" },
         { name: "The Brazilian", with: "Granola, banana, condensed milk, powdered milk" },
@@ -946,7 +980,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "Is there a minimum order?", a: "For açaí, two 10 kg tubs or one pack of six 3 kg tubs. Pantry orders are limited to 25 kg each." },
       { q: "Can I order through Bidfood?", a: "Yes. If you already buy from Bidfood, you can add Savor Amazon açaí to your usual order." },
     ],
-    band: { kicker: "Cafés, bowl shops, gyms and distributors", title: "Put açaí\non your menu", button: "Ask for a quote", badge: "Machines, açaí\nand training", img: "https://static.wixstatic.com/media/e3103e_30c06d190d2e46f29337e381a7e6164a~mv2.png/v1/fill/w_1200,h_800,q_88/container.jpg" },
+    band: { kicker: "Cafés, bowl shops, gyms and distributors", title: "Put açaí\non your menu", button: "Ask for a quote", badge: "Machines, açaí\nand training", img: "https://savoramazon.co.nz/assets/journal/soft-serve-vs-scooped-acai-1600-web.webp" },
     visit: { address: "7/63 Arrenway Drive, Rosedale, Auckland 0632", hours: "Message us to book a visit", phone: "+64 22 384 8086" },
   },
 };
