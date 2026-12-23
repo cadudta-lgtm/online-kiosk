@@ -36,7 +36,7 @@ export function CarePlan({ services, areas, offer, name, chat, live, whatsapp }:
   useEffect(() => {
     const seen = new Map<Element, boolean>();
     const io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target, e.isIntersecting)); setFloat(![...seen.values()].some(Boolean)); });
-    [root.current!, ...document.querySelectorAll(".at-hero-text, .at-end")].forEach((x) => io.observe(x));
+    [root.current!, ...document.querySelectorAll(".at-cover-text, .at-end")].forEach((x) => io.observe(x));
     return () => io.disconnect();
   }, []);
 
@@ -54,7 +54,7 @@ export function CarePlan({ services, areas, offer, name, chat, live, whatsapp }:
   return (
     <section id="quote" className="at-plan" ref={root}>
       <div className="at-in">
-        <h2>Plan your cleaning, then ask for a quote</h2>
+        <h2>Choose your days, then ask for a quote</h2>
         <div className="at-plan-grid">
           <div className="at-form">
             <fieldset>

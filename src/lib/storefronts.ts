@@ -1100,10 +1100,11 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     ownWords: true,
     kicker: "Residential and commercial cleaning",
     headline: "Premium cleaning for Auckland homes and workplaces",
-    sub: "Punctual, discreet and thorough, from a Brazilian team that works across the city.",
+    sub: "Premium cleaning for Auckland homes, offices and clinics, by a Brazilian team.",
+    logoFrame: { src: "https://images.squarespace-cdn.com/content/v1/69a8938db71da649f9a43faf/fc1b0c72-2120-4dcb-aeae-02d55a872669/fotoabc.png?format=2500w", size: 1800, x: 520, y: 467, w: 758, h: 225 }, // logo completo, com nome e frase
     noun: "services",
     cta: "Plan your cleaning",
-    logoColors: { main: "#0010fb", second: "#cbcefe", sun: "#f3fb08" }, // medidas no arquivo do logo: azul e lilás das pétalas, amarelo do contorno
+    logoColors: { main: "#99bcaf", second: "#cbcefe", sun: "#f3fb08" }, // medidas no arquivo do logo: verde do nome, lilás das pétalas, amarelo do contorno
     menus: [],
     care: ABSOLUTO,
     faq: ABSOLUTO_FAQ,
@@ -1126,7 +1127,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
-  atrium: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&display=swap",
+  atrium: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Prata&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };

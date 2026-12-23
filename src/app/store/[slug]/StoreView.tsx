@@ -164,7 +164,7 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
   );
 
   // Tema "atrium": página própria. A de preços, se um dia houver preço, é a compartilhada.
-  if (sf.care && !onPrices) return <CareView store={store} sf={sf} care={sf.care} ads={ads} heading={heading} chat={chatHref} base={base} prices={pricesHref} sp={sp} live={live} socials={SOCIALS} />;
+  if (sf.care && !onPrices) return <CareView store={store} sf={sf} care={sf.care} ads={ads} chat={chatHref} base={base} prices={pricesHref} sp={sp} live={live} socials={SOCIALS} />;
 
   return (
     <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}${onPrices ? " sf-prices" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
