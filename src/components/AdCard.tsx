@@ -11,10 +11,12 @@ export type CardAd = {
   id: string; sellerId?: string; kind?: "PRODUCT" | "SERVICE"; title: string; priceCents: number; city: string; images: string[];
   createdAt?: Date; boostedUntil?: Date | null; dealPriceCents?: number | null; dealEndsAt?: Date | null;
   seller?: { store: { slug: string } | null };
+  previewHref?: string; // só na prévia do cliente: anúncio dele, ainda não publicado
 };
 
 /** Serviços levam direto para a loja personalizada do prestador; produtos, para a página do anúncio. */
 export function adHref(ad: CardAd) {
+  if (ad.previewHref) return ad.previewHref;
   if (ad.kind === "SERVICE" && ad.seller?.store) return `/store/${ad.seller.store.slug}`;
   return `/listing/${ad.id}`;
 }
@@ -44,11 +46,12 @@ export async function AdCard({ ad, saved = false, back = "/", countdown = false 
   const deal = activeDeal(ad);
   const boosted = isBoosted(ad);
   return (
-    <div className="card">
+    <div className={ad.previewHref ? "card card-yours" : "card"}>
       <Link href={adHref(ad)} className="card-link">
         <div className="card-img">
           {ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>{t("card.noPhoto")}</span>}
           <span className="badges">
+            {ad.previewHref && <span className="badge badge-yours">Your ad</span>}
             {deal && <span className="badge badge-deal">-{deal.percent}%</span>}
             {boosted && <span className="badge badge-boost">{t("card.featured")}</span>}
             {!deal && !boosted && isNew(ad) && <span className="badge badge-new">{t("card.new")}</span>}

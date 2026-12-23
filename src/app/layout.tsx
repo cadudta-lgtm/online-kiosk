@@ -6,6 +6,7 @@ import { Inter, Poppins } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Logo } from "@/components/Logo";
 import { Effects } from "@/components/Effects";
+import { PreviewLinks } from "@/components/PreviewLinks";
 import { Tracker } from "@/components/Tracker";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -25,7 +26,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { locale, messages, t } = await getI18n();
   const htmlProps = { lang: localeInfo(locale).htmlLang, className: `${sans.variable} ${display.variable}` };
   // Prévia do cliente (/preview/..., ver middleware.ts): só a loja, sem cabeçalho, rodapé nem estatísticas (o endereço contém o token).
-  if ((await headers()).get("x-kiosk-preview") === "1")
+  // Em /preview/.../kiosk aparece o Kiosk inteiro com os anúncios do cliente no meio, também sem estatísticas.
+  const preview = (await headers()).get("x-kiosk-preview");
+  if (preview === "1")
     return (
       <html {...htmlProps}>
         <body>
@@ -40,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
        <I18nProvider locale={locale} messages={messages}>
         <Effects />
-        <Suspense fallback={null}><Tracker /></Suspense>
+        {preview ? <PreviewLinks /> : <Suspense fallback={null}><Tracker /></Suspense>}
         <Header />
         <main className="container">{children}</main>
         <footer className="footer">
