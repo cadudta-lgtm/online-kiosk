@@ -57,6 +57,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "cat.vehicles": "वाहन",
   "cat.viewAll": "सब देखें",
   "cat.bar": "श्रेणियाँ",
+  "cat.academy": "मार्शल आर्ट और फ़िटनेस क्लास",
+  "cat.market": "किराना और आयातक",
   "featured.gaming.title": "गेमिंग",
   "featured.gaming.sub": "कंसोल, गेम और एक्सेसरीज़",
   "featured.home.title": "घर",

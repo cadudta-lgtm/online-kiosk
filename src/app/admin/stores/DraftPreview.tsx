@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/lib/categories";
+import { STORE_SEGMENTS } from "@/lib/categories";
 import { externalUrl, formatPrice } from "@/lib/format";
 import { readServices } from "@/lib/storeDrafts";
 
@@ -12,7 +12,7 @@ const SOCIALS = [["website", "Website"], ["instagram", "Instagram"], ["facebook"
 /** Como a loja vai ficar (mesmo visual da página da loja). Usado pelo admin e pelo dono antes de aceitar. */
 export function DraftPreview({ d }: { d: D }) {
   const services = readServices(d.services);
-  const segment = CATEGORIES.find((c) => c.slug === d.segment)?.name;
+  const segment = STORE_SEGMENTS.find((c) => c.slug === d.segment)?.name;
   return (
     <div className="store draft-preview" style={{ "--store": d.color, "--store-fg": d.darkText ? "#1c1b1a" : "#ffffff" } as React.CSSProperties}>
       <section className="store-hero">

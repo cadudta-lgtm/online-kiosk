@@ -131,10 +131,13 @@ export default async function AdPage({ params, searchParams }: { params: Promise
   );
 
   // Anúncio de loja com tema: a página segue a cor da loja (fundo, cabeçalho e rodapé).
-  const theme = ad.seller.store ? storefrontFor(ad.seller.store.segment, ad.seller.store.slug).theme : "classic";
+  const front = ad.seller.store ? storefrontFor(ad.seller.store.segment, ad.seller.store.slug) : undefined;
+  const theme = front?.theme ?? "classic";
+  // Tipos que usam a cor da própria loja (academia, mercado): o botão principal também fica nessa cor.
+  const own = front?.ownWords && !ad.seller.store!.darkText ? ({ "--awning": ad.seller.store!.color, "--awning-2": ad.seller.store!.color } as React.CSSProperties) : undefined;
 
   return (
-    <div className={theme !== "classic" ? `sf-pt sf-pt-${theme}` : undefined}>
+    <div className={theme !== "classic" ? `sf-pt sf-pt-${theme}${front?.ownWords ? " sf-own" : ""}` : undefined} style={own}>
       {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       {isOwner && (
         <div className={`live-banner st-${ad.status.toLowerCase()}`} role="status">
