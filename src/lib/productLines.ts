@@ -32,7 +32,7 @@ export const discount = (priceCents: number, wasCents?: number) =>
 /**
  * Enquadramento da foto no fim do endereço, depois de "#":
  *   crop=x,y,w  recorte quadrado (em %: canto esquerdo, topo e largura)
- *   pos=75,50   ponto da foto que fica no centro;  mpos = o mesmo no banner do celular
+ *   pos=75,50   ponto da foto que fica no centro;  mpos = o mesmo no banner do celular;  sq = o mesmo nos quadros quadrados
  *   bg=7a0d2a   cor do fundo da foto: ela entra no banner, e o fundo continua nessa cor
  */
 export function framing(src: string) {
@@ -46,6 +46,7 @@ export function framing(src: string) {
     url,
     pos: at("pos"),
     mpos: at("mpos"),
+    sq: at("sq"),
     crop: c.length === 3 && c[2] > 0 && c[2] < 100 ? { x: c[0], y: c[1], w: c[2] } : undefined,
     bg: bg && /^[0-9a-f]{6}$/i.test(bg) ? `#${bg}` : undefined,
   };
