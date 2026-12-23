@@ -20,6 +20,10 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 .sf-theme-world .sf-nav { margin-bottom: -96px; border: 0; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-radius: 99px; padding: 10px 10px 10px 28px; background: rgba(255,255,255,.93); box-shadow: var(--lift); }
 /* sem o arquivo do logo, o nome fica em texto comum: não imitamos a arte deles */
 .sf-theme-world .sf-brand b { font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+/* logo do cliente: o arquivo original, inteiro, sobre branco */
+.wd-logo { position: relative; display: block; flex: none; height: 56px; overflow: hidden; }
+.wd-logo img { position: absolute; max-width: none; height: auto; }
+.sf-theme-world .sf-nav:has(.wd-logo) { background: #fff; padding-block: 6px; padding-left: 24px; }
 .sf-theme-world .sf-menu a { color: var(--ink); font-size: 15px; }
 .sf-theme-world .sf-cta { min-height: 46px; background: var(--store); color: #fff; }
 .sf-theme-world .sf-drop { border: 0; border-radius: 24px; }
@@ -206,6 +210,7 @@ html:has(.sf-theme-world) { overflow-x: clip; scroll-behavior: smooth; }
 }
 @media (max-width: 760px) {
   .sf.sf-theme-world { gap: 72px; font-size: 16.5px; }
+  .wd-logo { height: 50px; }
   .sf-theme-world .sf-nav { margin: 0 8px -146px; top: auto; padding: 8px 8px 8px 22px; z-index: 30; }
   .sf-theme-world .sf-burger > summary { width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--sf-tint); }
   .sf-theme-world .sf-burger[open] .sf-menu { left: 0; right: 0; border: 0; border-radius: 30px; }

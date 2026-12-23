@@ -31,6 +31,7 @@ export type Storefront = {
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
   logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow e world)
+  logoFrame?: { src: string; size: number; x: number; y: number; w: number; h: number }; // arquivo quadrado do logo com margem branca: moldura (em px do arquivo) que mostra a arte inteira, sem cortar nem mudar nada
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
@@ -866,7 +867,8 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { label: "Countries", items: [s("Colombia", "from: colombia"), s("Brazil", "from: brazil"), s("Mexico", "from: mexico"), s("Argentina", "from: argentina"), s("Peru", "from: peru"), s("Venezuela", "from: venezuela")] },
       { label: "Pantry", items: [s("Coffee & mate", "kind: coffee"), s("Flours & tapioca", "kind: flours"), s("Chillies & sauces", "kind: chillies"), s("Sweets", "kind: sweets")] },
     ],
-    logoColors: { main: "#009EE1", second: "#78BA5F" }, // azul de "Foods" e verde de "Latino", medidos no logo do cartão-presente do site deles
+    logoColors: { main: "#009EE2", second: "#78BB60" }, // azul de "Foods" e verde de "Latino", medidos no arquivo do logo
+    logoFrame: { src: "https://cdn.prod.website-files.com/5f3cd3f6e12e6cfc56813de3/6550ad810e73ac9da9f978ea_256x256-70CA1FEE8DB6612D3CE3B5727803AF45.png", size: 256, x: 29, y: 69, w: 194, h: 108 },
     pattern: "https://static.wixstatic.com/media/b0568f_03457fdaf09b457ca8b481f576eda737~mv2.png/v1/fit/w_1200,h_1200,q_80/pattern.png",
     countries: [
       { name: "Colombia", flag: flag("ad467329806b453baf152608721f5c40"), stage: { color: "#FFC21A", img: unsplash("1768407683196-521a0764da27", 2000), sm: unsplash("1768407683196-521a0764da27", 1000), line: "Single-origin coffee, drinking chocolate and guava sweets." } },
