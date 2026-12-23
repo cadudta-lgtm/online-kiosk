@@ -47,7 +47,7 @@ export type Storefront = {
   stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
-  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow e market)
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market e dunes)
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
@@ -1099,6 +1099,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     sub: "One salon for your skin, your muscles and your nails. Late on Thursdays, until 8pm.",
     noun: "treatments",
     cta: "Plan your visit",
+    logoColors: { main: "#EB12A4" }, // medida no arquivo do logo
     menus: [],
     spa: BEAUTY_THERAPY,
     faq: BEAUTY_THERAPY_FAQ,

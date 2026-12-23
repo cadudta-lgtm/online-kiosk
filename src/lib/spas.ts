@@ -178,7 +178,7 @@ export const BEAUTY_THERAPY: Spa = {
   people: {
     title: "Nilza taught this in Belo Horizonte",
     text: ["Before New Zealand, Nilza ran a beauty therapy clinic school in Brazil. In Auckland, day spas hired Nilza to teach their teams the bikini waxing of Rio de Janeiro.", "Then came a salon of Nilza's own, and more than 20 years of creating treatments."],
-    photo: { img: "https://brazilianbeautytherapy.co.nz/wp-content/uploads/2019/12/bbt-nilza-001.jpg", w: 800, h: 800, alt: "Nilza, founder of Brazilian Beauty Therapy" },
+    photo: { img: "https://brazilianbeautytherapy.co.nz/wp-content/uploads/2019/12/bbt-nilza-001.jpg", w: 659, h: 1080, alt: "Nilza, of Brazilian Beauty Therapy, smiling in a dark blazer" },
     route: [{ place: "Belo Horizonte", text: "Running a beauty clinic school" }, { place: "USA", text: "A few years in a beauty salon" }, { place: "Auckland, 2003", text: "Training day spa teams, then eight years with a salon" }, { place: "Australia", text: "One year in a spa" }, { place: "Mount Eden", text: "Back for good" }],
   },
   rules: [

@@ -5,7 +5,7 @@ html:has(.sf-theme-dunes), body:has(.sf-theme-dunes) { overflow-x: clip; }
 .sf-theme-dunes, .sf-pt-dunes { --ink: #12333b; --muted: #4e666b; --line: #d9dedd; --paper-2: #f1ece7; color: var(--ink); font-family: Manrope, system-ui, sans-serif; }
 :is(.sf-theme-dunes, .sf-pt-dunes) :is(h1, h2, h3) { font-family: Philosopher, sans-serif; font-weight: 400; color: inherit; margin: 0; text-wrap: balance; }
 
-.du { --lagoon: #0d4a57; --lagoon2: #0a3742; --logo: var(--lagoon); --logo2: var(--logo); --curve: clamp(44px, 9vw, 150px); --side: clamp(20px, 4vw, 56px);
+.sf.sf-own.du { --lagoon: #0d4a57; --lagoon2: #0a3742; --logo: var(--lagoon); --logo2: var(--logo); --curve: clamp(44px, 9vw, 150px); --side: clamp(20px, 4vw, 56px);
   display: block; padding: 0; isolation: isolate; position: relative; font-size: 17px; line-height: 1.55; }
 .du > * { margin-block: 0; }
 .du h1 { font-size: clamp(42px, 5.2vw, 84px); line-height: 1; letter-spacing: -.025em; }
@@ -31,7 +31,7 @@ html:has(.sf-theme-dunes), body:has(.sf-theme-dunes) { overflow-x: clip; }
 
 .du .du-nav { position: static; margin-block: 0; box-shadow: none; display: flex; align-items: center; gap: 26px; margin-inline: calc(50% - 50vw); padding: 12px max(var(--side), calc(50vw - 640px)); background: #fff; border-bottom: 3px solid var(--logo); }
 .du-brand { margin-right: auto; color: var(--ink); font-size: 22px; }
-.du-brand img { height: 64px; width: auto; }
+.du .du-brand img { width: min(560px, 44vw); height: auto; }
 .du-nav nav { display: flex; gap: 4px; }
 .du-nav nav a { display: flex; align-items: center; min-height: 44px; padding: 0 13px; color: inherit; text-decoration: none; font-weight: 600; }
 .du-nav nav a:hover { text-decoration: underline; text-decoration-color: var(--logo); text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -176,10 +176,11 @@ html:has(.sf-theme-dunes), body:has(.sf-theme-dunes) { overflow-x: clip; }
 .du-report { margin: 24px 0 !important; font-size: 14px; color: var(--muted); }
 
 /* Página de preços compartilhada, com as cores desta loja */
-.sf-theme-dunes.sf-prices { position: relative; isolation: isolate; --logo: #0d4a57; --pr-mark: #0d4a57; }
+.sf-theme-dunes.sf-prices { position: relative; isolation: isolate; --pr-mark: #0d4a57; }
+.sf-theme-dunes.sf-prices .pr-head h1::after { background: var(--logo, #0d4a57); }
 .sf-theme-dunes.sf-prices::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw) -80px; background: linear-gradient(rgba(246,240,234,.45), #f1ece7 1100px), url("https://images.unsplash.com/photo-1766488735864-44c313801587?auto=format&fit=max&w=2000&q=70") top / auto 1120px no-repeat, #f1ece7; }
-.sf-theme-dunes.sf-prices .sf-brand-logo { width: auto; height: 60px; background: none; border-radius: 0; overflow: visible; }
-.sf-theme-dunes.sf-prices .sf-brand-logo img { width: auto; height: 100%; object-fit: contain; border-radius: 0; }
+.sf-theme-dunes.sf-prices .sf-brand-logo { width: min(440px, 40vw); height: auto; background: none; border-radius: 0; overflow: visible; }
+.sf-theme-dunes.sf-prices .sf-brand-logo img { width: 100%; height: auto; max-width: none; max-height: none; object-fit: contain; border-radius: 0; }
 .sf-theme-dunes.sf-prices :is(.sf-cta, .sf-btn) { background: #0d4a57; color: #fff; }
 
 @media (max-width: 1100px) {
@@ -191,10 +192,13 @@ html:has(.sf-theme-dunes), body:has(.sf-theme-dunes) { overflow-x: clip; }
   .du-rit-names button { font-size: 22px; }
 }
 @media (max-width: 860px) {
-  .du .du-nav { flex-wrap: wrap; gap: 6px 12px; padding-block: 10px 4px; }
-  .du-brand img { height: 56px; }
-  .du-nav nav { order: 3; width: 100%; justify-content: space-between; }
-  .du-nav nav a { padding: 0 2px; font-size: 16px; }
+  .sf-theme-dunes.sf-prices .sf-brand-logo { width: min(440px, 66vw); }
+  .du .du-nav { flex-wrap: wrap; gap: 6px 12px; padding-block: 14px 8px; }
+  .du-brand { width: 100%; }
+  .du .du-brand img { width: min(100%, 560px); }
+  .du-nav nav { flex: 1; justify-content: space-between; max-width: 420px; }
+  .du-nav nav a { padding: 0 2px; font-size: clamp(14.5px, 4vw, 16px); }
+  .du-nav .du-btn { min-height: 44px; padding: 4px 20px; margin-left: auto; }
   .du-visit { grid-template-columns: minmax(0, 1fr); }
   .du-route li { grid-template-columns: minmax(0, 1fr); }
 }

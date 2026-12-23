@@ -107,7 +107,7 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
   const firstAd = (academy && ads.find((a) => /trial/i.test(a.title))) || ads[0];
   const owner = !!live?.owner;
   const verified = live?.verification === "APPROVED";
-  const chatHref = live && firstAd ? `/listing/${firstAd.id}` : `${home}#contact`;
+  const chatHref = sf.spa && onPrices ? `${base}#book` : live && firstAd ? `/listing/${firstAd.id}` : `${home}#contact`;
   const Icon = (n: string) => (Ph as unknown as Record<string, PhIcon>)[n] ?? Ph.Star;
   const theme = sf.theme;
   // Banner carrossel: fotos fixas da loja (se houver) e depois as fotos dos anúncios mais vistos.
