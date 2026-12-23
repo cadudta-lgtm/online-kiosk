@@ -47,7 +47,8 @@ export type Storefront = {
   stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
-  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market e dunes)
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market, world e dunes)
+  logoFrame?: { src: string; size: number; x: number; y: number; w: number; h: number }; // arquivo quadrado do logo com margem branca: moldura (em px do arquivo) que mostra a arte inteira, sem cortar nem mudar nada
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
@@ -855,11 +856,12 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // A foto do topo é a do site dela, recortada para ficar sem o texto. As fotos de campanha das marcas ficam só no rascunho, não aqui.
   "pure-brazil": {
     logoColors: { main: "#1e71b7", second: "#3aab35", sun: "#fcd22e" },
+    priceNote: "All prices are in New Zealand dollars. Delivery is free in New Zealand on orders over $199.",
     kicker: "Brazilian beauty store",
     features: [
       { icon: "SealCheck", label: "100% original Brazilian brands" },
       { icon: "Leaf", label: "Vegan and natural options" },
-      { icon: "Truck", label: "Free NZ delivery over $199" },
+      { icon: "Truck", label: "Free NZ delivery on larger orders" },
       { icon: "Storefront", label: "Free pick-up in Mount Albert" },
     ],
     heroSlides: [
@@ -879,7 +881,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     },
     faq: [
       { q: "How long does delivery take?", a: "Parcels are sent Monday to Friday and take 2 to 5 working days in New Zealand. Aerosols take 5 to 7 working days and can't go to a PO box." },
-      { q: "How much is delivery?", a: "Delivery is free in New Zealand on orders over $199. For smaller orders, send us your suburb and we'll tell you the cost." },
+      { q: "How much is delivery?", a: "Delivery is free in New Zealand on larger orders. The minimum order is on our prices page. For smaller orders, send us your suburb and we'll tell you the cost." },
       { q: "Can I pick up my order?", a: "Yes, pick-up is free at 6A Lloyd Ave, Mount Albert, Auckland. Message us first so your order is ready." },
       { q: "Do you send to Australia?", a: "Yes. The only products we can't send to Australia are perfumes." },
       { q: "Are the products original?", a: "Yes. We sell 100% original products from Brazilian brands." },
@@ -1016,7 +1018,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   },
   // Latino Foods é uma empresa real (latinofoods.co.nz): entrega, retirada, atacado e lojas parceiras conferidos no site dela em 23/dez/2026.
   // Bandeiras, estampa, mapa e fotos de arepa e de entrega são do site dela. Paisagens e outros pratos: Unsplash (Sebastian Laverde,
-  // gustavo nacht, stephan de MARANTHI, Samuel Quek, Eddie Kiszka, Cynthia Winward, Felippe Lopes, Frankie Lopez, Alexandre Debiève, Pirata Studio Film).
+  // Lena Polishko, gustavo nacht, stephan de MARANTHI, Samuel Quek, Eddie Kiszka, Cynthia Winward, Felippe Lopes, Frankie Lopez, Alexandre Debiève, Pirata Studio Film).
   "latino-foods": {
     theme: "world",
     ownWords: true,
@@ -1027,6 +1029,8 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { label: "Countries", items: [s("Colombia", "from: colombia"), s("Brazil", "from: brazil"), s("Mexico", "from: mexico"), s("Argentina", "from: argentina"), s("Peru", "from: peru"), s("Venezuela", "from: venezuela")] },
       { label: "Pantry", items: [s("Coffee & mate", "kind: coffee"), s("Flours & tapioca", "kind: flours"), s("Chillies & sauces", "kind: chillies"), s("Sweets", "kind: sweets")] },
     ],
+    logoColors: { main: "#009EE2", second: "#78BB60" }, // azul de "Foods" e verde de "Latino", medidos no arquivo do logo
+    logoFrame: { src: "https://cdn.prod.website-files.com/5f3cd3f6e12e6cfc56813de3/6550ad810e73ac9da9f978ea_256x256-70CA1FEE8DB6612D3CE3B5727803AF45.png", size: 256, x: 29, y: 69, w: 194, h: 108 },
     pattern: "https://static.wixstatic.com/media/b0568f_03457fdaf09b457ca8b481f576eda737~mv2.png/v1/fit/w_1200,h_1200,q_80/pattern.png",
     countries: [
       { name: "Colombia", flag: flag("ad467329806b453baf152608721f5c40"), stage: { color: "#FFC21A", img: unsplash("1768407683196-521a0764da27", 2000), sm: unsplash("1768407683196-521a0764da27", 1000), line: "Single-origin coffee, drinking chocolate and guava sweets." } },
@@ -1045,10 +1049,10 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     ],
     delivery: {
       title: "From our warehouse to your kitchen",
-      img: "https://static.wixstatic.com/media/58924e_22f07e627a1f4fb09464c22e7a3df17c~mv2.png/v1/fit/w_1000,h_1250,q_85/delivery.png",
-      alt: "Unpacking Latin American groceries on a kitchen bench",
+      img: "https://images.unsplash.com/photo-1696229487537-db1a10542298?w=1000&h=1150&q=78&fit=crop&auto=format", // sem marcas: a foto gerada por IA do site deles deforma os rótulos
+      alt: "Pineapple, oranges and lemons spilling out of a shopping bag in the sun",
       items: [
-        { title: "Free over $100", text: "Delivery is free on orders of $100 or more. Below that, we'll tell you the cost for your address." },
+        { title: "Free on larger orders", text: "The minimum order for free delivery is on our prices page. Below that, we'll tell you the cost for your address." },
         { title: "Anywhere in New Zealand", text: "Sent with NZ Post, Monday to Friday, rural addresses included." },
         { title: "Frozen goes early in the week", text: "Orders with frozen food leave Monday to Wednesday." },
         { title: "Or collect it", text: "Order first, then pick up from our warehouse at 3 Porters Avenue, Eden Terrace, Auckland." },
@@ -1080,6 +1084,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     tiles: false,
     channels: undefined,
     box: { freeOver: 100 },
+    priceNote: "All prices are in New Zealand dollars. Delivery is free on orders of $100 or more.",
     band: { kicker: "", title: "Run a restaurant, a bar or a shop?", button: "Ask about wholesale", badge: "" },
     faq: [
       { q: "Do you have a shop I can visit?", a: "Not a retail shop. You can order and collect from the warehouse at 3 Porters Avenue, Eden Terrace, or buy from one of the shops on the map." },
