@@ -155,8 +155,6 @@
   .sf-theme-salon .sf-features > div + div { border-left: 1px solid rgba(255,255,255,.9); }
   .sf-theme-luxe, .sf-theme-motor { padding: 10px; border-radius: 18px; }
 }
-.sf-theme-luxe .price-tag { background: #E3A857; color: #17110a; }
-.sf-theme-motor .price-tag { background: #E11D2E; color: #fff; }
 .sf-theme-salon .sf-hero-full { padding-bottom: 130px; }
 .sf-theme-salon .sf-hero-full .sf-kicker { color: #f3e6d8; }
 .sf-theme-salon .sf-hero-full .sf-proof, .sf-theme-salon .sf-hero-full .sf-proof-badge { color: #fff; }
@@ -257,7 +255,6 @@ body:has(.sf-theme-salon, .sf-pt-salon) .footer a:not(.btn-accent), body:has(.sf
 
   /* vitrine: foto quadrada inteira e preço embaixo, sem cobrir o logo da foto */
   .sf-catalogue .card-img { aspect-ratio: 1; }
-  .sf-catalogue .price-tag { top: auto; bottom: 10px; }
 }
 @media (max-width: 980px) { /* menu aberto nos temas escuros: antes ficava letra clara em fundo branco */
   .sf-theme-luxe .sf-burger[open] .sf-menu, .sf-theme-motor .sf-burger[open] .sf-menu { background: var(--surface); border-color: var(--line-2); }
@@ -273,7 +270,7 @@ body:has(.sf-theme-salon, .sf-pt-salon) .footer a:not(.btn-accent), body:has(.sf
 .sf-theme-market .sf-hero-full::before { background: linear-gradient(90deg, rgba(5,46,30,.94) 0%, rgba(5,46,30,.74) 42%, rgba(5,46,30,.08) 85%); }
 .sf-theme-market .sf-hero-full h1 { color: #fff; }
 .sf-theme-market .sf-hero-full .sf-kicker { color: var(--sun); }
-.sf-theme-market .sf-hero-full .sf-btn, .sf-theme-market .price-tag { background: var(--sun); color: #0A3B27; }
+.sf-theme-market .sf-hero-full .sf-btn { background: var(--sun); color: #0A3B27; }
 .sf-theme-market .sf-hero-full .sf-btn-line { background: transparent; border-color: rgba(255,255,255,.7); color: #fff; }
 .sf-theme-market .sf-features { background: #0B5D3B; }
 .sf-theme-market .sf-features > div { color: #fff; }
@@ -284,7 +281,6 @@ body:has(.sf-theme-salon, .sf-pt-salon) .footer a:not(.btn-accent), body:has(.sf
 .sf-theme-market :is(.sf-pop-img, .card-img, .sf-item-photos) img { object-fit: contain; padding: 14px; background: #fff; }
 .sf-theme-market .card-img { aspect-ratio: 1; }
 .sf-theme-market .card-img img { padding-bottom: 42px; }
-.sf-theme-market .card-img .price-tag { top: auto; bottom: 10px; }
 .sf-theme-market .sf-item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
 .sf-theme-market .sf-item-photos { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .sf-theme-market .sf-band-badge > svg { color: #0B5D3B; }
@@ -393,7 +389,6 @@ body:has(.sf-theme-market, .sf-pt-market) { --mk-head: "Outfit", sans-serif; --m
 .sf-theme-academy .sf-chips a:is(.on, :hover) { background: var(--store); border-color: var(--store); color: var(--store-fg); }
 .sf-theme-academy .sf-catalogue > :is(.tabs, .grid:not(:empty), p) { margin-left: var(--pad); margin-right: var(--pad); }
 .sf-theme-academy .card-title { color: #fff; }
-.sf-theme-academy .price-tag { background: var(--store); color: var(--store-fg); }
 
 .ac-mosaic { display: grid; grid-template-columns: 1fr 1fr; }
 .ac-class { display: grid; grid-template-columns: 1fr 1fr; min-height: clamp(300px, 25vw, 440px); color: #fff; text-decoration: none; }
@@ -635,9 +630,6 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 .sf-theme-market .grid .card-img { border-radius: 0; box-shadow: none; }
 .sf-theme-market .card-img img { padding: 24px 24px 50px; }
 .sf-theme-market .grid .card-body { padding: 4px 18px 18px; }
-.sf-theme-market .price-tag { right: auto; left: 16px; bottom: 10px; padding: 5px 13px; border-radius: 999px; clip-path: none; transform: none; filter: none; box-shadow: none; font-weight: 600; background: rgba(255,198,41,.5); }
-.sf-theme-market .card:hover .price-tag { animation: none; }
-.sf-theme-market .price-tag-hole { display: none; }
 .sf-theme-market .sf-chips a { background: rgba(255,255,255,.82); border-color: transparent; padding: 8px 15px; font-weight: 500; }
 .sf-theme-market .sf-chips a:is(.on, :hover) { background: rgba(11,93,59,.86); }
 .sf-theme-market .sf-brands span { color: #3F5248; }
@@ -679,7 +671,6 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
   .sf-theme-market .grid .card { border-radius: 24px; }
   .sf-theme-market .card-img img { padding: 14px 14px 44px; }
   .sf-theme-market .grid .card-body { padding: 2px 12px 14px; }
-  .sf-theme-market .price-tag { left: 10px; }
   .sf-theme-market .sf-band-media > img { border-radius: 70px 26px 26px 26px; }
 }
 /* tablet e celular deitado: três cartões lado a lado em vez de fotos gigantes empilhadas */
@@ -718,7 +709,6 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 .sf-own.sf-theme-market .sf-tile img { padding: 0; object-fit: cover; max-width: 300px; margin-inline: auto; } /* com uma ou duas categorias a foto não vira gigante */
 .sf-own.sf-theme-market :is(.sf-pop-img, .card-img, .sf-item-photos) img { padding: 0; }
 .sf-own.sf-theme-market .grid .card-body { padding-top: 12px; }
-.sf-own.sf-theme-market .price-tag { background: color-mix(in srgb, var(--sun) 94%, transparent); }
 .sf-own.sf-theme-market .sf-band { background: var(--sf-tint); }
 .sf-own.sf-theme-market .sf-band-media > img { opacity: 1; }
 .sf-own.sf-theme-market .sf-channels a { border-radius: 34px; }
@@ -747,5 +737,5 @@ body:has(.sf-theme-brasa, .sf-pt-brasa) :is(.btn-sell, .footer .btn-accent) { ba
 .sf-lc.sf-theme-market :is(.sf-cta, .sf-chips a.on, .sf-chips a:hover, .sf-pop-go, .sf-band .sf-btn, .sf-reach .sf-btn) { background: var(--logo); }
 .sf-lc.sf-theme-market :is(.sf-feat-icon, .sf-band-badge > svg) { color: var(--logo2); }
 .sf-lc.sf-theme-market .sf-brandwall h2::after { content: ""; display: block; width: 88px; height: 5px; margin: 14px auto 0; border-radius: 9px; background: linear-gradient(90deg, var(--logo) 0 33.4%, var(--sun) 0 66.7%, var(--logo2) 0); }
-.sf-lc.sf-theme-market :is(.sf-hero-full .sf-btn, .price-tag) { background: var(--sun); }
+.sf-lc.sf-theme-market .sf-hero-full .sf-btn { background: var(--sun); }
 @media (max-width: 640px) { .sf-brand-logo.wide + span small { display: none; } } /* sem espaço ao lado do logo, a frase aparecia cortada */
