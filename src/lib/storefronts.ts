@@ -8,15 +8,14 @@ export type Feature = { icon: string; label: string };
 export type Shifts = Record<number, [number, number][]>;
 /** Férias da casa. until: dia da volta (AAAA-MM-DD); text: frase curta no topo; note: aviso acima das datas. */
 export type Pause = { until: string; text: string; note?: string };
-/** Caixa de festa montada em quatro partes iguais. shape: desenho da peça; color: cor da massa ou da cobertura. */
-export type PartyBoxKind = { name: string; price: number; pieces: number; unit: string; hint: string; options?: string[]; flavours: { name: string; shape: "drop" | "ball" | "moon" | "pie" | "pastel" | "truffle"; color: string }[] };
+/** Caixa de festa montada em quatro partes iguais. img: foto real da mesa servida, nunca desenho. */
+export type PartyBoxKind = { name: string; price: number; pieces: number; unit: string; img: string; alt: string; pos?: string; options?: string[]; flavours: string[] };
 export type House = {
   pause?: Pause;
   // Tema "chita". dish/title: nome exato do prato no cardápio (sem ele, a parte some da página); w: largura do prato na mesa, em %.
   regions?: { uf: string; state: string; dish: string; text: string; w: number }[];
   star?: { dish: string; name: string; say: string; text: string; link?: { label: string; href: string } };
   weekly?: { dish: string; day: number; title: string; text: string; cta: string };
-  photoCourse?: string;  // parte do cardápio mostrada com fotos grandes
   party?: { title: string; text: string; leadDays: number; boxes: PartyBoxKind[]; more?: { label: string; href: string } };
   visitImg?: { img: string; alt: string };
   links?: { label: string; href: string }[];
@@ -1020,7 +1019,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     cta: "Book a table",
     menus: [],
     house: {
-      hero: { img: "/store/chita.svg" },
+      hero: { img: "/store/mesa.webp" },
       pause: { until: "2027-01-18", text: "On summer break, back mid-January", note: "The café is on its summer break and reopens in mid-January. Choose a day from then on and the team will confirm it." },
       shifts: { 1: [[h(10), h(15)]], 2: [[h(10), h(15)]], 3: [[h(10), h(15)]], 4: [[h(10), h(15)]], 5: [[h(10), h(15)]], 6: [[h(11), h(15)]] },
       hours: [
@@ -1037,13 +1036,15 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
         { uf: "SP", state: "São Paulo", dish: "Pastel", text: "Thin, crisp pastry with beef, cheese or pizza filling.", w: 72 },
       ],
       star: { dish: "Coxinha", name: "Coxinha", say: "ko-SHEEN-ya", text: "Soft dough, a crisp crust and seasoned shredded chicken inside. It was named among the 100 Iconic Auckland Eats two years running, in 2022 and 2023.", link: { label: "Hear Patricia talk about it on RNZ", href: "https://www.rnz.co.nz/national/programmes/ninetonoon/audio/2018934291/the-brazilian-cafe-a-taste-of-brazil-and-award-winning-coxinha-in-north-auckland" } },
-      photoCourse: "Regional dishes",
       courseNotes: {
         "Regional dishes": "Popular dishes from different parts of Brazil.",
-        "To start": "Brazilian snacks to share, or not.",
+        "To start": "Brazilian snacks, each with its own sauce.",
         "Everyday plates": "Rice and beans, picanha, and a vegan stroganoff.",
         "Burgers and sandwiches": "Burgers come with fries.",
         Breakfast: "Açaí, eggs or a toasted sandwich.",
+        "Sweet and to drink": "The counter changes every day.",
+        "On the side": "",
+        "For a crowd": "Party and office food. Order at least 3 days ahead.",
       },
       weekly: { dish: "Feijoada", day: 6, title: "Saturday is feijoada day", text: "In Brazil, feijoada is a long Saturday lunch. The café keeps the tradition and makes it on that day only: smoked pork ribs, sausages, beef and bacon in black beans, with rice, silverbeet, cassava flour, orange and crackling.", cta: "Book a Saturday" },
       party: {
@@ -1052,19 +1053,12 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
         leadDays: 3,
         more: { label: "Grazing tables, lunches and kids' parties", href: "https://www.braziliancafe.co.nz/catering" },
         boxes: [
-          { name: "Savoury", price: 180, pieces: 100, unit: "snacks", hint: "Crisp outside, soft inside.", options: ["Ready to eat", "Frozen"], flavours: [
-            { name: "Chicken coxinha", shape: "drop", color: "#d98a35" }, { name: "Cheese ball", shape: "ball", color: "#e0a04a" },
-            { name: "Risolis, ham and cheese", shape: "moon", color: "#dc9640" }, { name: "Risolis, beef mince", shape: "moon", color: "#b96c28" },
-            { name: "Tapioca cheese bread", shape: "ball", color: "#f3d58c" }, { name: "Sweet corn and cheese ball", shape: "ball", color: "#f2b632" },
-            { name: "Chicken pie", shape: "pie", color: "#e2a650" }, { name: "Vegetarian pie", shape: "pie", color: "#a9a044" },
-            { name: "Mini pastel, cheese", shape: "pastel", color: "#efc87c" }, { name: "Mini pastel, beef mince", shape: "pastel", color: "#cf8f48" },
-          ] },
-          { name: "Sweet", price: 140, pieces: 100, unit: "truffles", hint: "Brazilian party truffles.", flavours: [
-            { name: "Brigadeiro (cocoa)", shape: "truffle", color: "#4a2414" }, { name: "Beijinho (coconut)", shape: "truffle", color: "#fbf4e4" },
-            { name: "Peanut", shape: "truffle", color: "#c98f4e" }, { name: "Milk and Nutella", shape: "truffle", color: "#ead9bd" },
-            { name: "Churros", shape: "truffle", color: "#b5763c" }, { name: "Passionfruit", shape: "truffle", color: "#f4b62c" },
-            { name: "Coffee", shape: "truffle", color: "#6b3f22" }, { name: "Lemon", shape: "truffle", color: "#dfe486" }, { name: "Orange", shape: "truffle", color: "#ef8a2e" },
-          ] },
+          { name: "Savoury", price: 180, pieces: 100, unit: "snacks", options: ["Ready to eat", "Frozen"],
+            img: "https://static.wixstatic.com/media/b41177_7b29d122d60e43c2835e6ecce5b2e78e~mv2.png/v1/fit/w_1400,h_1700,q_85/party.jpg", pos: "50% 78%", alt: "Box of coxinhas and cheese balls on a party table with floral cloth, bread, grapes and dips",
+            flavours: ["Chicken coxinha", "Cheese ball", "Risolis, ham and cheese", "Risolis, beef mince", "Tapioca cheese bread", "Sweet corn and cheese ball", "Chicken pie", "Vegetarian pie", "Mini pastel, cheese", "Mini pastel, beef mince"] },
+          { name: "Sweet", price: 140, pieces: 100, unit: "truffles",
+            img: "https://static.wixstatic.com/media/b41177_fafaadddbf2546af889d5137956321ce~mv2.png/v1/fit/w_1700,h_1300,q_85/sweets.jpg", pos: "30% 70%", alt: "Truffles, passionfruit cups and a cake on wooden boards",
+            flavours: ["Brigadeiro (cocoa)", "Beijinho (coconut)", "Peanut", "Milk and Nutella", "Churros", "Passionfruit", "Coffee", "Lemon", "Orange"] },
         ],
       },
       story: { title: "Two friends and a lot of saudade", text: "Patricia and Roberta took over the café at Albany Tennis Park in 2014 to feed tennis players. Friends kept asking for Brazilian food, so a few dishes from home joined the menu, then many more. It was the customers who began calling it the Brazilian Café.\n\nSaudade is the Portuguese word for missing what is far away. They say cooking is the closest way back.", img: "https://static.wixstatic.com/media/b41177_41b6d102a7a84d9185e05ccab2a73160~mv2.jpg/v1/fit/w_1600,h_1200,q_85/story.jpg", pos: "42% 40%" },

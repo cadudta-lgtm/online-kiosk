@@ -1,4 +1,4 @@
-// Página de café e bistrô (tema "chita"): a toalha florida das fotos da casa, o prato visto de cima e o cardápio contado pelos estados do Brasil.
+// Página de café e bistrô (tema "chita"): mesa de madeira farta vista de cima, esteira de palha, papel kraft e o cardápio contado pelos estados do Brasil.
 import "./brasa.css"; // a comanda da mesa usa a estrutura de lá, com as cores daqui
 import "./chita.css";
 import Link from "next/link";
@@ -79,7 +79,7 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
         </nav>
       </header>
 
-      {stops.length > 0 ? <RegionTable stops={stops}>{intro}</RegionTable> : <section className="ch-hero plain"><div className="ch-text">{intro}</div><div className="ch-cloth" /></section>}
+      {stops.length > 0 ? <RegionTable stops={stops}>{intro}</RegionTable> : <section className="ch-hero plain"><div className="ch-text">{intro}</div></section>}
 
       {item && shown && (
         <section id="item" className={`ch-item${itemImg ? "" : " plain"}`}>
@@ -99,7 +99,7 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
 
       {house.star && star && (
         <section className="ch-star">
-          {cutout(star) && <img src={cutout(star)} alt="A golden, pear-shaped coxinha" loading="lazy" />}
+          {photo(star) && <Shot src={photo(star)!} alt={`${star.title}, served on a plate with sauce`} />}
           <div>
             <h2>{house.star.name}</h2>
             <em>Say it: {house.star.say}</em>
@@ -113,28 +113,32 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
       )}
 
       <section id="menu" className="ch-menu">
+        <div className="ch-sheet">
         <div className="ch-menu-head">
           <h2>The menu</h2>
           <nav aria-label="Parts of the menu">{courses.map((c) => <a key={c.name} href={`#${slug(c.name)}`}>{c.name}</a>)}</nav>
         </div>
         <div className="ch-courses">
           {courses.map((c) => {
-            const big = c.name === house.photoCourse;
+            const shot = c.list.filter((d) => photo(d.ad)), plain = c.list.filter((d) => !photo(d.ad));
             return (
-              <section key={c.name} id={slug(c.name)} className={big ? "ch-course big" : "ch-course"}>
+              <section key={c.name} id={slug(c.name)} className="ch-course">
                 <h3>{c.name}</h3>
                 {house.courseNotes?.[c.name] && <p className="ch-note">{house.courseNotes[c.name]}</p>}
-                <ul>
-                  {c.list.map(({ ad, text }) => (
-                    <li key={ad.id}>
-                      <Link href={href(ad.id)}>
-                        {photo(ad) && <Shot src={photo(ad)!} />}
-                        <span><b>{ad.title}</b><small>{text.split("\n")[0]}</small></span>
-                        <strong>{price(ad)}</strong>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {shot.length > 0 && (
+                  <ul className={`ch-shots n${Math.min(shot.length, 4)}`}>
+                    {shot.map(({ ad, text }) => (
+                      <li key={ad.id}><Link href={href(ad.id)}><Shot src={photo(ad)!} /><b>{ad.title}</b><strong>{price(ad)}</strong><small>{text.split("\n")[0]}</small></Link></li>
+                    ))}
+                  </ul>
+                )}
+                {plain.length > 0 && (
+                  <ul className="ch-lines">
+                    {plain.map(({ ad, text }) => (
+                      <li key={ad.id}><Link href={href(ad.id)}><b>{ad.title}</b><strong>{price(ad)}</strong><small>{text.split("\n")[0]}</small></Link></li>
+                    ))}
+                  </ul>
+                )}
               </section>
             );
           })}
@@ -142,6 +146,7 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
         {courses.length === 0 && <p className="ch-note">The menu is on its way.</p>}
         {house.menuNote && <p className="ch-foot">{house.menuNote}</p>}
         {owner && <AddListingCta status={live?.verification} count={ads.length} />}
+        </div>
       </section>
 
       {house.weekly && weekly && (

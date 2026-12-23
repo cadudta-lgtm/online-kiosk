@@ -1,6 +1,6 @@
 "use client";
-// Capa do tema "chita": a toalha vista de cima. O cliente escolhe um estado no mapa e o prato daquele lugar chega à mesa.
-import { useEffect, useState } from "react";
+// Capa do tema "chita": uma mesa de madeira farta, vista de cima. O cliente escolhe um estado no mapa (ou um prato da mesa) e ele vem para a esteira.
+import { useState } from "react";
 import Link from "next/link";
 import { BRAZIL, BRAZIL_VIEW } from "@/lib/brazilMap";
 
@@ -10,11 +10,6 @@ export function RegionTable({ stops, children }: { stops: Stop[]; children: Reac
   const [on, setOn] = useState(0);
   const [turned, setTurned] = useState(false); // a primeira foto já vem pronta do servidor, sem animação
   const cur = stops[on];
-  // Os outros pratos carregam depois da página, para a troca ser imediata.
-  useEffect(() => {
-    const t = setTimeout(() => stops.slice(1).forEach((s) => { new Image().src = s.img; }), 1200);
-    return () => clearTimeout(t);
-  }, [stops]);
   const pick = (i: number) => { if (i !== on) { setTurned(true); setOn(i); } };
   const map = (
     <svg viewBox={BRAZIL_VIEW} aria-hidden="true">
@@ -29,6 +24,10 @@ export function RegionTable({ stops, children }: { stops: Stop[]; children: Reac
     <section className="ch-hero">
       <div className="ch-text">{children}</div>
       <div className="ch-cloth">
+        {/* os outros pratos ficam em volta; um toque troca com o do meio */}
+        {stops.map((s, i) => i !== on && (
+          <button key={s.uf} type="button" className={`ch-side p${(i - on + stops.length) % stops.length}`} onClick={() => pick(i)} aria-label={`Serve ${s.dish}`}><img src={s.img} alt="" /></button>
+        ))}
         <Link href={cur.href} className="ch-plate" style={{ "--w": `${cur.w}%` } as React.CSSProperties} tabIndex={-1} aria-hidden="true">
           <img key={cur.uf} className={turned ? "serve" : undefined} src={cur.img} alt="" fetchPriority="high" />
         </Link>

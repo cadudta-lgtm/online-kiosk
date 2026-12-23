@@ -5,7 +5,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { db } from "./db";
 
 export const INVITE_DAYS = 14; // o link do convite vale 14 dias; depois o admin gera outro
-export const MAX_SERVICES = 20; // produtos ou serviços que o admin pode deixar prontos (viram anúncios)
+export const MAX_SERVICES = 40; // produtos ou serviços que o admin pode deixar prontos (viram anúncios)
 
 export const STATUS_LABEL = {
   DRAFT: "Draft (hidden)",
