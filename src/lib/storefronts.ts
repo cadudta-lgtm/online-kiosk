@@ -15,7 +15,7 @@ export type Storefront = {
   band: { kicker: string; title: string; button: string; badge: string; img?: string }; // img: foto fixa da faixa (senão, a de um anúncio)
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
   tiles?: boolean;       // vitrine "Shop by category": um cartão com foto por submenu que tem produto
-  brandWall?: { title: string; logos: { name: string; img: string }[] }; // logos das marcas em destaque; as que têm produto filtram o catálogo
+  brandWall?: { title: string; logos: { name: string; img: string; dark?: boolean }[] }; // logos das marcas em destaque; as que têm produto filtram o catálogo
   brands?: string[];     // marcas que filtram o catálogo
   occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
   occasionsTitle?: string;
@@ -28,6 +28,12 @@ export type Storefront = {
   brandNotes?: Record<string, string>; // uma frase por marca (as marcas vêm da linha "Brand:" dos produtos)
   faq?: { q: string; a: string }[];
   visit?: { address: string; hours: string; phone?: string };
+  backdrop?: { img: string; sm: string; color: string }; // uma imagem que corre por trás da página inteira (repete na vertical); sm: celular
+  font?: string;         // fonte própria da loja (da lista do Design Studio), no lugar da fonte do tema
+  bowlCost?: { title: string; text: string; serves: string; tubs: { label: string; kg: number; price: number; units: number; note: string }[] }; // calculadora de custo por porção
+  compare?: { title: string; text: string; items: { name: string; q: string; img: string; big: string; unit: string; tags: string[]; specs: [string, string][] }[] }; // modelos lado a lado
+  recipes?: { title: string; text: string; img: string; items: { name: string; with: string }[] }; // ideias de cardápio
+  stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
@@ -43,6 +49,9 @@ const unsplash = (id: string, w = 1800) => `https://images.unsplash.com/photo-${
 
 /** Imagem no site do cliente (Wix), no tamanho de um logo. */
 const wix = (id: string, crop?: string) => `https://static.wixstatic.com/media/${id}/v1/${crop ? `crop/${crop}/` : ""}fit/w_360,h_220,q_90/logo.${id.split(".").pop()}`;
+
+/** Foto de máquina no site da Branz: só a vista da direita, que mostra a frente e a lateral. */
+const machine = (id: string) => `https://static.wixstatic.com/media/e3103e_${id}~mv2.png/v1/crop/x_575,y_0,w_575,h_885/fill/w_460,h_600,q_90/machine.jpg`;
 
 const DEFAULT: Storefront = {
   kicker: "Local business · Verified on Kiosk",
@@ -836,6 +845,110 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     ],
     visit: { address: "6A Lloyd Ave, Mount Albert, Auckland", hours: "Monday to Saturday, 9am to 6pm", phone: "+64 210 870 5674" },
   },
+  // Branz Market Group é uma empresa real (branzmarketgroup.com e savoramazon.co.nz, mesmo endereço): preços, medidas das máquinas,
+  // endereços e pedidos conferidos nos sites dela em 23/dez/2026. O fundo de açaí é uma imagem nossa, feita em 3D.
+  "branz-market-group": {
+    theme: "market",
+    kicker: "Açaí, soft-serve machines and Brazilian food",
+    noun: "products",
+    cta: "Ask for a quote",
+    font: "Urbanist",
+    backdrop: { img: "/demo/branz/acai-fundo.webp", sm: "/demo/branz/acai-fundo-sm.webp", color: "#3a0c36" },
+    features: [
+      { icon: "Leaf", label: "Organic açaí, certified by Ecocert" },
+      { icon: "Boat", label: "Imported directly from Brazil" },
+      { icon: "IceCream", label: "One tub to scoop or soft-serve" },
+      { icon: "Storefront", label: "Served in 50+ stores in New Zealand" },
+    ],
+    heroSlides: [
+      { img: "https://static.wixstatic.com/media/e3103e_68005e097da344bcbdd49985a95692aa~mv2.png/v1/fit/w_1100,h_1100,q_90/acai.png", label: "Açaí sorbet", q: "açaí sorbet", bg: "transparent" },
+      { img: "https://static.wixstatic.com/media/e3103e_19ba52ca43f046779f5d4bbd0971b56b~mv2.png/v1/fit/w_1100,h_1100,q_90/machine.png", label: "Soft-serve machines", q: "soft-serve machine", bg: "transparent" },
+    ],
+    menus: [
+      { label: "Frozen", items: [s("Açaí", "açaí sorbet"), s("Cupuaçu", "cupuaçu"), s("Pitaya", "pitaya")] },
+      { label: "Pantry", items: [s("Beans", "beans")] },
+      { label: "For your business", items: [s("Machines", "soft-serve machine"), s("Wholesale packs", "wholesale")] },
+    ],
+    bowlCost: {
+      title: "What does a bowl cost you?",
+      text: "Pick a tub, set your bowl size and see the açaí cost before you order.",
+      serves: "açaí sorbet",
+      tubs: [
+        { label: "10 kg tub", kg: 10, price: 150, units: 1, note: "$150 + GST, minimum 2 tubs" },
+        { label: "6 × 3 kg tubs", kg: 18, price: 350, units: 6, note: "$350 + GST per pack of 6" },
+      ],
+    },
+    compare: {
+      title: "Find the machine for your counter",
+      text: "Four Savor Soft models, all with France Tecumseh compressors and single-phase power. Team training and technical support come with every one.",
+      items: [
+        { name: "Macaw", q: "macaw", img: machine("af09e4966db84daebb0b93ed44b72420"), big: "300", unit: "serves an hour", tags: ["Countertop", "Single flavour"], specs: [["Hopper", "8 L"], ["Cylinder", "2.1 L"], ["Size", "795 × 440 × 885 mm"], ["Power", "1,800 W"]] },
+        { name: "Tucan", q: "soft tucan", img: machine("5cf2c114928f4e40b2f0ff8e17cb5ede"), big: "400", unit: "serves an hour", tags: ["Countertop", "Twin twist"], specs: [["Hoppers", "2 × 8 L"], ["Cylinders", "2 × 1.8 L"], ["Size", "760 × 540 × 920 mm"], ["Power", "2,600 W"]] },
+        { name: "Tucan Altu", q: "tucan altu", img: machine("673a66498a104cdb908b8ed31c3f4c14"), big: "500", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "770 × 540 × 1,435 mm"], ["Power", "2,600 W"]] },
+        { name: "Curassow", q: "curassow", img: machine("dd6c3ca8d9b74f488535fbd69afa7a12"), big: "650", unit: "serves an hour", tags: ["Floor standing", "Twin twist"], specs: [["Hoppers", "2 × 10 L"], ["Cylinders", "2 × 2.1 L"], ["Size", "800 × 620 × 1,460 mm"], ["Power", "2 × 2,600 W"]] },
+      ],
+    },
+    recipes: {
+      title: "Five bowls for your menu",
+      text: "Start with two or three toppings, then let regulars choose their own.",
+      img: unsplash("1684403731883-67a71a793d2d", 1200), // Abdelrahman Sarayreh
+      items: [
+        { name: "The classic", with: "Granola, banana, strawberries" },
+        { name: "The Brazilian", with: "Granola, banana, condensed milk, powdered milk" },
+        { name: "The Kiwi", with: "Gold kiwifruit, blueberries, toasted coconut, honey" },
+        { name: "The nutty one", with: "Banana, peanut butter, crushed paçoca" },
+        { name: "The twist", with: "Vanilla soft-serve with açaí, berries, granola" },
+      ],
+    },
+    steps: {
+      kicker: "Ordering",
+      title: "From message to freezer",
+      items: [
+        { title: "Tell us what you need", text: "Send the products, quantities and your delivery address." },
+        { title: "Get your invoice", text: "Freight depends on where you are, so we add it to the invoice. No payment before that." },
+        { title: "We send it out", text: "Your order leaves once the invoice is paid. Keep açaí below \u221218 °C." },
+      ],
+    },
+    stockists: {
+      title: "Taste it first",
+      text: "These places serve Savor Amazon açaí. Hours change, so check with the store before you go.",
+      groups: [
+        { area: "Auckland", places: [
+          { name: "Duck, Duck, Goose", address: "6/56 Apollo Drive, Rosedale" },
+          { name: "Casa Açaí", address: "17a Clyde Road, Browns Bay" },
+          { name: "Reflekt Wellness", address: "1 Te Oranui Way, Westgate" },
+          { name: "Flip Henderson", address: "2/151 Lincoln Road, Henderson" },
+          { name: "Flip CBD", address: "11/350 Queen Street, Auckland CBD" },
+          { name: "Atmosphere", address: "21 Remuera Road, Newmarket" },
+          { name: "Solacia", address: "501 New North Road, Auckland" },
+          { name: "Jungle Cave", address: "157a Onehunga Mall, Onehunga" },
+        ] },
+        { area: "Beyond Auckland", places: [
+          { name: "Olah Açaí", address: "Coastlands Shoppingtown, Paraparaumu" },
+          { name: "Savor kiosk at Bin Inn", address: "688 Main Street, Palmerston North" },
+        ] },
+      ],
+    },
+    brandWall: {
+      title: "Our brands and distributors",
+      logos: [
+        { name: "Savor Amazon", img: wix("e3103e_23fcf3b231d144468f751d11796f486d~mv2.png"), dark: true },
+        { name: "Camil", img: wix("e3103e_ac710e7af6374efaae67d823139db2db~mv2.png") },
+        { name: "Bauducco", img: wix("e3103e_8f53f76150a64c689d8794098368225d~mv2.png") },
+        { name: "Bidfood", img: wix("e3103e_474a4e2639ac446cb108595ce940e788~mv2.png") },
+        { name: "Service Foods", img: wix("e3103e_26f065d9bdb644c88122ccbebe306e94~mv2.png") },
+      ],
+    },
+    faq: [
+      { q: "Is the açaí vegan and gluten-free?", a: "Yes. It is plant-based, dairy-free and gluten-free. It contains guarana extract, a natural source of caffeine, so let your team and customers know." },
+      { q: "How do I store it?", a: "Keep it frozen below \u221218 °C. Scoop straight from the freezer, or give a firm tub a few minutes in the chiller. Don't refreeze it once thawed." },
+      { q: "Can I use the same tub in a soft-serve machine?", a: "Yes. The 10 kg and 3 kg tubs work for scooping and for soft-serve." },
+      { q: "Is there a minimum order?", a: "For açaí, two 10 kg tubs or one pack of six 3 kg tubs. Pantry orders are limited to 25 kg each." },
+      { q: "Can I order through Bidfood?", a: "Yes. If you already buy from Bidfood, you can add Savor Amazon açaí to your usual order." },
+    ],
+    band: { kicker: "Cafés, bowl shops, gyms and distributors", title: "Put açaí\non your menu", button: "Ask for a quote", badge: "Machines, açaí\nand training", img: "https://static.wixstatic.com/media/e3103e_30c06d190d2e46f29337e381a7e6164a~mv2.png/v1/fill/w_1200,h_800,q_88/container.jpg" },
+    visit: { address: "7/63 Arrenway Drive, Rosedale, Auckland 0632", hours: "Message us to book a visit", phone: "+64 22 384 8086" },
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -856,3 +969,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };
+
+/** Fonte da loja: a dela, se tiver, ou a do tema. */
+export const fontUrl = (sf: Storefront) =>
+  sf.font ? `https://fonts.googleapis.com/css2?family=${sf.font.replace(/ /g, "+")}:wght@400;500;600;700;800&display=swap` : THEME_FONT_URL[sf.theme];

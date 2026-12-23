@@ -1,6 +1,6 @@
 import Link from "next/link";
 import "@/app/store/[slug]/storefront.css";
-import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
+import { storefrontFor, fontUrl } from "@/lib/storefronts";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
@@ -138,7 +138,7 @@ export default async function AdPage({ params, searchParams }: { params: Promise
 
   return (
     <div className={theme !== "classic" ? `sf-pt sf-pt-${theme}${front?.ownWords ? " sf-own" : ""}` : undefined} style={own}>
-      {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
+      {front && fontUrl(front) && <link rel="stylesheet" href={fontUrl(front)} precedence="default" />}
       {isOwner && (
         <div className={`live-banner st-${ad.status.toLowerCase()}`} role="status">
           <div>
