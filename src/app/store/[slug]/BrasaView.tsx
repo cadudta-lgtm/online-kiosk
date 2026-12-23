@@ -56,6 +56,11 @@ export function BrasaView({ store, sf, house, ads, item, city, heading, chat, ba
   return (
     <div className={`store sf sf-theme-brasa sf-own${onPrices ? " sf-prices" : ""}`} id="top">
       <link rel="stylesheet" href={THEME_FONT_URL.brasa} precedence="default" />
+      {sf.backdrop && (
+        <div className="br-bg" aria-hidden="true">
+          <picture><source media="(max-width: 640px), (orientation: portrait)" srcSet={sf.backdrop.sm} /><img src={sf.backdrop.img} alt="" /></picture>
+        </div>
+      )}
       {owner && (
         <div className="sf-owner">
           <span>This is your store page.</span>

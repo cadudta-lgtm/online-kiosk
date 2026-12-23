@@ -74,7 +74,7 @@ export type Storefront = {
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
- *  brasa = churrascaria e restaurante (creme e carvão, capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
+ *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar). */
 export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa";
@@ -906,6 +906,8 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // Fotos: Unsplash (Emerson Vieira na capa reserva, Felippe Lopes na picanha). A fachada vem do site dela; as outras fotos da casa ficam só no rascunho.
   "kikas-kitchen": {
     theme: "brasa",
+    // Carvão em brasa: Adobe Stock 475689820, do acervo gratuito.
+    backdrop: { img: "/demo/kikas-kitchen/brasa.webp", sm: "/demo/kikas-kitchen/brasa-sm.webp", color: "#170d08" },
     ownWords: true,
     kicker: "Brazilian churrasco",
     headline: "Brazil, cooked over charcoal",

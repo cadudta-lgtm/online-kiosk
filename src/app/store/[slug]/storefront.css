@@ -719,8 +719,9 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 }
 @media (pointer: coarse) { .sf-theme-academy .sf-chips a { display: inline-flex; align-items: center; min-height: 44px; } }
 
-/* BRASA (restaurante): a página inteira em creme, com o topo e o rodapé do Kiosk em carvão. O resto do estilo fica em brasa.css. */
+/* BRASA (restaurante): a página da loja em carvão, com o topo e o rodapé do Kiosk juntos; a página de cada anúncio (.sf-pt-brasa) em creme. O resto do estilo fica em brasa.css. */
 body:has(.sf-theme-brasa, .sf-pt-brasa) { --pg: #fbf3e1; --pg-bar: #170d08; --pg-ink: #f8eedb; --pg-muted: #d9c7ae; --pg-acc: #ffdd15; --pg-foot: #170d08; --pg-line: rgba(246, 234, 210, .13); background: var(--pg); }
+body:has(.sf-theme-brasa) { --pg: #170d08; }
 body:has(.sf-theme-brasa) > header, body:has(.sf-theme-brasa) header:not(.sf-nav, .br-nav) { background: var(--pg-bar); box-shadow: 0 1px 0 var(--pg-line); }
 body:has(.sf-theme-brasa) :is(.announce, .mainbar) { background: transparent; border-color: var(--pg-line); color: var(--pg-ink); }
 body:has(.sf-theme-brasa) .announce svg { color: var(--pg-acc); }
