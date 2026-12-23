@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-export type StageCountry = { name: string; flag: string; color: string; img: string; sm: string; line: string; href: string; items: { title: string; price: string; img: string; href: string }[] };
+export type StageCountry = { name: string; flag: string; color: string; img: string; sm: string; line: string; href: string; items: { title: string; img: string; href: string }[] };
 
 export function CountryStage({ countries, children }: { countries: StageCountry[]; children: React.ReactNode }) {
   const [i, setI] = useState(0);
@@ -47,7 +47,7 @@ export function CountryStage({ countries, children }: { countries: StageCountry[
         </div>
         <ul>
           {c.items.map((p) => (
-            <li key={p.href}><Link href={p.href}><span><img src={p.img} alt="" /></span><b>{p.title}</b><em>{p.price}</em></Link></li>
+            <li key={p.href}><Link href={p.href}><span><img src={p.img} alt="" /></span><b>{p.title}</b></Link></li>
           ))}
         </ul>
         <Link href={c.href} className="wd-all">Shop {c.name}</Link>

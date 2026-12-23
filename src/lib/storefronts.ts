@@ -33,6 +33,9 @@ export type House = {
 /** Um grupo de fotos com legenda (ver Photos em TradeSections). */
 export type PhotoSet = { title: string; text: string; shots: { img: string; alt: string; title: string; pos?: string }[] };
 
+/** Um bloco da página de preços. price já vem escrito ("$42", "From $80"). */
+export type PriceGroup = { title: string; note?: string; items: { name: string; text?: string; price: string; href?: string }[] };
+
 export type Storefront = {
   kicker: string;        // linha pequena acima do título
   headline: string;      // título padrão (o vendedor pode trocar pela descrição)
@@ -75,6 +78,8 @@ export type Storefront = {
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
   house?: House;         // restaurante (tema "brasa"): mesa, tábua, casa e horários
+  priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
+  priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string; wide?: boolean }[]; // wide: campanha horizontal que aparece inteira, com espaço livre à esquerda para o texto; q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
@@ -911,6 +916,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // Branz Market Group é uma empresa real (branzmarketgroup.com e savoramazon.co.nz, mesmo endereço): preços, medidas das máquinas,
   // endereços e pedidos conferidos nos sites dela em 23/dez/2026.
   "branz-market-group": {
+    priceNote: "All prices are in New Zealand dollars. The açaí tubs are before GST and freight.",
     theme: "market",
     kicker: "Açaí, soft-serve machines and Brazilian food",
     noun: "products",

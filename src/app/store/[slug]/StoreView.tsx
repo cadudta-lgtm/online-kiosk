@@ -10,7 +10,6 @@ import { storefrontFor, fontUrl } from "@/lib/storefronts";
 import { AcademyHero, ClassMosaic, Cut, WeekNumbers, WordWall, readableOnBlack, sportOf } from "./AcademySections";
 import { Channels, Steps, Timetable, weekOf } from "./TypeSections";
 import { Brands, Faq, Finder, GlowBand, GlowCatalogue, GlowItem, Lookbook, Offers, Visit } from "./GlowSections";
-import { BowlCost } from "./BowlCost";
 import { Compare, Photos, Recipes, Stockists } from "./TradeSections";
 import { Delivery, Dishes, Trade, WorldCatalogue, WorldItem } from "./WorldSections";
 import { CountryStage } from "./CountryStage";
@@ -18,6 +17,7 @@ import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { BrasaView } from "./BrasaView";
 import { ChitaView } from "./ChitaView";
+import { PriceLink, PricesPage } from "./PricesPage";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
@@ -59,9 +59,10 @@ export type Live = {
 /**
  * Visual da página da loja. Com `live`, é a loja publicada (/store/[slug]).
  * Sem `live`, é a prévia isolada do cliente (/preview/[token]): nenhum link leva ao resto do Kiosk.
+ * Regra do Carlos (23/dez/2026): a primeira página não mostra preço nenhum. Os preços ficam em `view="prices"` (base + /prices).
  */
-export function StoreView({ store, city, ads, sp, base, live }: {
-  store: ViewStore; city: string | null; ads: ViewAd[]; sp: Record<string, string | string[] | undefined>; base: string; live?: Live;
+export function StoreView({ store, city, ads, sp, base, live, view }: {
+  store: ViewStore; city: string | null; ads: ViewAd[]; sp: Record<string, string | string[] | undefined>; base: string; live?: Live; view?: "prices";
 }) {
   const tabParam = typeof sp.tab === "string" ? sp.tab : undefined;
   const sf = storefrontFor(store.segment, store.slug);
@@ -76,6 +77,9 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const heading = (sf.ownWords && store.cardTagline) || sf.headline;
   const adHref = (id: string) => (live ? `/listing/${id}` : `${base}?item=${id}#item`);
   const price = (ad: ViewAd) => (academy && ad.kind === "SERVICE" ? (ad.priceCents === 0 ? "Ask about fees" : `From ${formatPrice(ad.priceCents)}`) : (!live || sf.ownWords) && ad.priceCents === 0 ? (sf.ownWords ? "Ask for the price" : "Ask for a quote") : formatPrice(ad.priceCents));
+  const onPrices = view === "prices";
+  const home = onPrices ? base : ""; // na página de preços, as âncoras voltam para a primeira página
+  const pricesHref = ads.some((a) => a.priceCents > 0) || sf.priceGroups || sf.bowlCost ? `${base}/prices` : undefined;
   const item = live ? undefined : ads.find((a) => a.id === sp.item);
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase().slice(0, 40) : "";
   const services = ads.filter((a) => a.kind === "SERVICE");
@@ -103,7 +107,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const firstAd = (academy && ads.find((a) => /trial/i.test(a.title))) || ads[0];
   const owner = !!live?.owner;
   const verified = live?.verification === "APPROVED";
-  const chatHref = live && firstAd ? `/listing/${firstAd.id}` : "#contact";
+  const chatHref = live && firstAd ? `/listing/${firstAd.id}` : `${home}#contact`;
   const Icon = (n: string) => (Ph as unknown as Record<string, PhIcon>)[n] ?? Ph.Star;
   const theme = sf.theme;
   // Banner carrossel: fotos fixas da loja (se houver) e depois as fotos dos anúncios mais vistos.
@@ -152,17 +156,18 @@ export function StoreView({ store, city, ads, sp, base, live }: {
                   </ul>
                 </li>
               ))}
+              {pricesHref && <li><Link href={pricesHref} aria-current={onPrices ? "page" : undefined}>Prices</Link></li>}
               {sf.places && <li><Link href={`${base}#where-to-buy`}>Where to buy</Link></li>}
               {week.length > 0 && <li><Link href={`${base}#timetable`}>Timetable</Link></li>}
-              <li><a href="#about">About</a></li>
-              {live && <li><a href="#reviews">Reviews</a></li>}
-              <li><a href="#contact">Contact</a></li>
+              <li><a href={`${home}#about`}>About</a></li>
+              {live && <li><a href={`${home}#reviews`}>Reviews</a></li>}
+              <li><a href={`${home}#contact`}>Contact</a></li>
             </ul>
           </nav>
   );
 
   return (
-    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
+    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}${onPrices ? " sf-prices" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
       {fontUrl(sf) && <link rel="stylesheet" href={fontUrl(sf)} precedence="default" />}
       {sf.backdrop && <div className="sf-backdrop" aria-hidden="true" />}
       {owner && (
@@ -187,6 +192,10 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         <Link href={owner ? "/store/settings" : chatHref} className="sf-cta">{owner ? "Customise" : sf.cta}</Link>
       </header>
 
+      {onPrices ? (
+        <PricesPage ads={ads} sf={sf} shop={store.slug} price={price} href={adHref} home={base} chat={chatHref} />
+      ) : (
+      <>
       {academy ? (
         <AcademyHero word={word} kicker={`${sf.kicker}${city ? ` in ${city}` : ""}`} title={heading} text={store.description ? shortText(store.description, 180) : sf.sub} photo={photos[0]}>
           <div className="sf-hero-btns">
@@ -198,7 +207,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       ) : world ? (
         <CountryStage countries={countries.flatMap((c) => (c.stage ? [{ ...c.stage, name: c.name, flag: c.flag, found: find(`from: ${c.name}`) }] : [])).filter((c) => c.found.length > 0).map(({ found, ...c }) => ({
           ...c, href: filterHref(`from: ${c.name.toLowerCase()}`),
-          items: found.filter((a) => a.images[0]).slice(0, 3).map((a) => ({ title: a.title, price: price(a), img: a.images[0], href: adHref(a.id) })),
+          items: found.filter((a) => a.images[0]).slice(0, 3).map((a) => ({ title: a.title, img: a.images[0], href: adHref(a.id) })),
         }))}>
           <h1>{heading}</h1>
           <p>{sf.kicker}</p>
@@ -285,7 +294,6 @@ export function StoreView({ store, city, ads, sp, base, live }: {
               <Link key={ad.id} href={adHref(ad.id)} className="sf-pop">
                 <div className="sf-pop-img">{ad.images[0] ? <img src={ad.images[0]} alt="" /> : <span>No photo</span>}</div>
                 <div className="sf-pop-body"><b>{ad.title}</b><span className="sf-pop-go"><Ph.ArrowRight size={14} weight="bold" /></span></div>
-                <small>{price(ad)}</small>
               </Link>
             ))}
           </div>
@@ -309,7 +317,6 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       )}
 
       {sf.origin && !q && <Photos p={sf.origin} id="origin" />}
-      {sf.bowlCost && !q && <BowlCost c={sf.bowlCost} href={chatHref} all={filterHref(sf.bowlCost.serves)} />}
       {sf.compare && !q && <Compare c={sf.compare} ads={ads} href={adHref} fallback={chatHref} />}
       {sf.gallery && !q && <Photos p={sf.gallery} id="gallery" />}
       {sf.recipes && !q && <Recipes r={sf.recipes} />}
@@ -319,14 +326,14 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         <>
           {sf.finder && <Finder f={sf.finder} icon={Icon} href={filterHref} has={has} />}
           {sf.lookbook && <Lookbook ads={ads} href={adHref} {...sf.lookbook} />}
-          <Offers ads={ads} href={adHref} all={filterHref("was:")} />
+          <Offers ads={ads} href={adHref} all={pricesHref ?? filterHref("was:")} />
           <Brands ads={ads} href={filterHref} notes={sf.brandNotes} />
         </>
       )}
       {glow && item && <GlowItem ad={item} chat={chatHref} cta={sf.cta} back={`${base}#catalogue`} />}
       {glow && (
         <GlowCatalogue
-          list={q ? matches : ads} q={q} base={base} href={{ ad: adHref, q: filterHref }}
+          list={q ? matches : ads} q={q} base={base} href={{ ad: adHref, q: filterHref }} prices={pricesHref}
           title={activeSub?.label ?? sf.finder?.items.find((i) => i.q === q)?.label ?? (q === "was:" ? "On offer" : q ? ads.map((a) => productLines(a.description).brand).find((b) => b?.toLowerCase() === q) ?? `“${q}”` : "All products")}
           chips={menus.flatMap((mm) => mm.items)}
           empty={q ? `Nothing here right now. ${live ? `Ask ${store.name} in the chat, they may have it.` : ""}` : "Nothing here yet."}
@@ -337,7 +344,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
       {world && item && <WorldItem ad={item} price={price(item)} shop={store.slug} back={`${base}#catalogue`} countries={countries} box={!!sf.box} />}
       {world && (
         <WorldCatalogue
-          ads={q ? matches : ads} all={ads.length} q={q} base={base} href={{ ad: adHref, q: filterHref }} shop={store.slug} price={price} box={!!sf.box} countries={countries}
+          ads={q ? matches : ads} all={ads.length} q={q} base={base} href={{ ad: adHref, q: filterHref }} shop={store.slug} prices={pricesHref} box={!!sf.box} countries={countries}
           title={activeSub?.label ?? (q ? `“${q}”` : "On the shelf")} kinds={menus.flatMap((mm) => mm.items)}
           empty={`Nothing here right now.${live ? ` Ask ${store.name} in the chat, they may have it.` : ""}`}
         >
@@ -368,6 +375,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
         <Scene img={sf.scenery?.catalogue} />
         <div className="sf-cat-head">
           <h2>{activeSub ? activeSub.label : q ? `“${q}”` : academy ? "Our classes" : `All ${sf.noun}`}</h2>
+          <PriceLink href={pricesHref} />
           <div className="sf-chips">
             <Link href={`${base}#catalogue`} className={!q ? "on" : ""}>All</Link>
             {menus.flatMap((mm) => mm.items).map((it) => (
@@ -389,13 +397,12 @@ export function StoreView({ store, city, ads, sp, base, live }: {
             <Link href={`${base}?tab=products#catalogue`} role="tab" aria-selected={tab === "products"}>Products ({products.length})</Link>
           </div>
         )}
-        {academy && <ClassMosaic ads={list.filter((a) => a.kind === "SERVICE")} href={adHref} price={(id) => { const a = ads.find((x) => x.id === id)!; return a.priceCents > 0 ? price(a) : null; }} />}
+        {academy && <ClassMosaic ads={list.filter((a) => a.kind === "SERVICE")} href={adHref} />}
         <div className="grid">
           {list.filter((a) => !academy || a.kind !== "SERVICE").map((ad) => (
             <Link key={ad.id} href={adHref(ad.id)} className="card">
               <div className="card-img">
                 {ad.images[0] ? <img src={ad.images[0]} alt="" loading="lazy" /> : <span>No photo</span>}
-                <span className="price-tag"><span className="price-tag-hole" aria-hidden="true" />{price(ad)}</span>
               </div>
               <div className="card-body"><span className="card-title">{ad.title}</span><small className="card-city">{ad.images.length} {ad.images.length === 1 ? "photo" : "photos"}</small></div>
             </Link>
@@ -461,11 +468,13 @@ export function StoreView({ store, city, ads, sp, base, live }: {
           {city && <small className="muted"><Ph.MapPin size={14} /> {city}</small>}
         </div>
       </section>
+      </>
+      )}
 
       {sf.box && !owner && <OrderBox shop={store.slug} name={store.name} freeOver={sf.box.freeOver} chat={chatHref} live={!!live} />}
       {!owner && <Link href={chatHref} className="sf-btn sf-sticky-cta"><Ph.ChatsCircle size={18} weight="fill" /> {sf.cta}</Link>}
 
-      {live && (
+      {live && !onPrices && (
         <div className="box" style={{ marginTop: 32 }}>
           <CustomerReviews sellerId={live.userId} basePath={base} searchParams={sp} />
         </div>

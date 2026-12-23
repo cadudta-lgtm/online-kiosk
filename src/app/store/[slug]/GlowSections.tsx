@@ -5,6 +5,7 @@ import type { Storefront } from "@/lib/storefronts";
 import { discount, framing, productLines } from "@/lib/productLines";
 import { formatPrice } from "@/lib/format";
 import { FramedPhoto } from "@/components/FramedPhoto";
+import { PriceLink } from "./PricesPage";
 import { RowArrows } from "./RowArrows";
 import type { ViewAd } from "./StoreView";
 
@@ -23,10 +24,10 @@ export function Photo({ src, alt = "", lazy = true, square }: { src: string; alt
   return <span className="gl-photo"><img src={f.url} alt={alt} loading={lazy ? "lazy" : undefined} style={style} /></span>;
 }
 
-const pack = (ad: ViewAd) => ad.images[ad.images.length - 1];
+export const pack = (ad: ViewAd) => ad.images[ad.images.length - 1];
 const worn = (ad: ViewAd) => ad.images.length > 1;
 
-function Price({ ad, was, badge }: { ad: ViewAd; was?: number; badge?: boolean }) {
+export function Price({ ad, was, badge }: { ad: ViewAd; was?: number; badge?: boolean }) {
   const off = discount(ad.priceCents, was);
   return (
     <span className="gl-price">
@@ -49,7 +50,6 @@ function Card({ ad, href }: { ad: ViewAd; href: string }) {
       </span>
       {l.brand && <small>{l.brand}</small>}
       <span className="gl-title">{ad.title}</span>
-      <Price ad={ad} was={l.wasCents} />
       <span className="gl-go">View product</span>
     </Link>
   );
@@ -86,7 +86,7 @@ export function Lookbook({ ads, href, title, text }: { ads: ViewAd[]; href: Href
               <span className="gl-look-pic"><Photo src={ad.images[0]} square /></span>
               <span className="gl-tag">
                 <span className="gl-pack"><Photo src={pack(ad)} /></span>
-                <span><b>{ad.title}</b><small>{ad.priceCents > 0 ? formatPrice(ad.priceCents) : "Ask for the price"}</small></span>
+                <b>{ad.title}</b>
               </span>
             </Link>
           </li>
@@ -161,13 +161,14 @@ export function GlowItem({ ad, chat, cta, back }: { ad: ViewAd; chat: string; ct
   );
 }
 
-export function GlowCatalogue({ list, title, q, base, chips, href, empty, children }: {
-  list: ViewAd[]; title: string; q: string; base: string; chips: { label: string; q: string }[]; href: { ad: Href; q: Href }; empty: string; children?: React.ReactNode;
+export function GlowCatalogue({ list, title, q, base, chips, href, prices, empty, children }: {
+  list: ViewAd[]; title: string; q: string; base: string; chips: { label: string; q: string }[]; href: { ad: Href; q: Href }; prices?: string; empty: string; children?: React.ReactNode;
 }) {
   return (
     <section id="catalogue" className="sf-catalogue">
       <div className="sf-cat-head">
         <h2>{title}</h2>
+        <PriceLink href={prices} />
         <form className="sf-search" action={`${base}#catalogue`}>
           <Ph.MagnifyingGlass size={18} />
           <input name="q" defaultValue={q} placeholder="Search products" aria-label="Search products" />
