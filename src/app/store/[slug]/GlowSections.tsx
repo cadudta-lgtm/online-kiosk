@@ -2,9 +2,8 @@ import Link from "next/link";
 import type { Icon as PhIcon } from "@phosphor-icons/react";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Storefront } from "@/lib/storefronts";
-import { discount, productLines } from "@/lib/productLines";
+import { discount, framing, productLines } from "@/lib/productLines";
 import { formatPrice } from "@/lib/format";
-import { Photo } from "./Photo";
 import { RowArrows } from "./RowArrows";
 import type { ViewAd } from "./StoreView";
 
@@ -13,6 +12,14 @@ import type { ViewAd } from "./StoreView";
 
 type Icon = (name: string) => PhIcon;
 type Href = (x: string) => string;
+
+export function Photo({ src, alt = "", lazy = true }: { src: string; alt?: string; lazy?: boolean }) {
+  const f = framing(src);
+  const style: React.CSSProperties = f.crop
+    ? { transform: `scale(${100 / f.crop.w})`, transformOrigin: `${(f.crop.x / (100 - f.crop.w)) * 100}% ${(f.crop.y / (100 - f.crop.w)) * 100}%` }
+    : { objectPosition: f.pos };
+  return <span className="gl-photo"><img src={f.url} alt={alt} loading={lazy ? "lazy" : undefined} style={style} /></span>;
+}
 
 const pack = (ad: ViewAd) => ad.images[ad.images.length - 1];
 const worn = (ad: ViewAd) => ad.images.length > 1;
