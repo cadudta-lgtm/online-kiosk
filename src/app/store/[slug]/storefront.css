@@ -719,6 +719,21 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 }
 @media (pointer: coarse) { .sf-theme-academy .sf-chips a { display: inline-flex; align-items: center; min-height: 44px; } }
 
+/* BRASA (restaurante): a página da loja em carvão, com o topo e o rodapé do Kiosk juntos; a página de cada anúncio (.sf-pt-brasa) em creme. O resto do estilo fica em brasa.css. */
+body:has(.sf-theme-brasa, .sf-pt-brasa) { --pg: #fbf3e1; --pg-bar: #170d08; --pg-ink: #f8eedb; --pg-muted: #d9c7ae; --pg-acc: #ffdd15; --pg-foot: #170d08; --pg-line: rgba(246, 234, 210, .13); background: var(--pg); }
+body:has(.sf-theme-brasa) { --pg: #170d08; }
+body:has(.sf-theme-brasa) > header, body:has(.sf-theme-brasa) header:not(.sf-nav, .br-nav) { background: var(--pg-bar); box-shadow: 0 1px 0 var(--pg-line); }
+body:has(.sf-theme-brasa) :is(.announce, .mainbar) { background: transparent; border-color: var(--pg-line); color: var(--pg-ink); }
+body:has(.sf-theme-brasa) .announce svg { color: var(--pg-acc); }
+body:has(.sf-theme-brasa) :is(.mainbar .logo, .mainnav > a, .mainnav summary, .mainbar-icons .icon-btn, .mainbar .lang-switch) { color: var(--pg-ink); }
+body:has(.sf-theme-brasa) .mainbar-icons .icon-btn:hover { background: var(--pg-line); color: var(--pg-ink); }
+body:has(.sf-theme-brasa) .mainbar .dropdown-panel { color: #14213D; }
+body:has(.sf-theme-brasa) .footer { background: var(--pg-foot); margin-top: 0; border-top: 1px solid var(--pg-line); }
+body:has(.sf-theme-brasa) .footer::before { display: none; }
+body:has(.sf-theme-brasa, .sf-pt-brasa) :is(.btn-sell, .footer .btn-accent) { background: var(--pg-acc); color: #1b1a08 !important; }
+.sf-pt-brasa { --ink: #21170f; --ink-2: #443425; --muted: #655340; --line: #dccbab; --line-2: #c9b48e; --paper: #fbf3e1; --paper-2: #f1e5cb; --surface: #fffaf0; --awning: #046839; --awning-2: #057a43; --awning-soft: #e3ecd9; color: var(--ink); padding: 18px 0 40px; font-family: "Work Sans", system-ui, sans-serif; }
+.sf-pt-brasa :is(h1, h2, h3) { font-family: "Alfa Slab One", Rockwell, serif; font-weight: 400; letter-spacing: 0; }
+.sf-pt-brasa .btn-accent { background: #ffdd15; color: #1b1a08 !important; }
 /* cores exatas do logo da loja em botões, ícones e destaques (regra do Carlos, 23/dez/2026) */
 .sf-lc.sf-theme-market :is(.sf-cta, .sf-chips a.on, .sf-chips a:hover, .sf-pop-go, .sf-band .sf-btn, .sf-reach .sf-btn) { background: var(--logo); }
 .sf-lc.sf-theme-market :is(.sf-feat-icon, .sf-band-badge > svg) { color: var(--logo2); }
@@ -728,8 +743,9 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 
 /* CHURRASCO: churrascaria de rodízio. A página da loja fica em churrasco.css; aqui, o que também vale no anúncio e no cartão. */
 body:has(.sf-theme-churrasco, .sf-pt-churrasco) { --pg: #120b08; --pg-ink: #fff4e6; --pg-muted: #d8c5b3; --pg-acc: #fbd80e; --pg-foot: #0b0705; --pg-line: rgba(255,236,214,.16); background: #120b08; }
-body:has(.sf-theme-churrasco, .sf-pt-churrasco) :is(.btn-sell, .footer .btn-accent) { color: #20130c !important; }
+body:has(.sf-pt-churrasco) :is(.btn-sell, .footer .btn-accent) { color: #20130c !important; }
 .sf-pt-churrasco { --ink: #fff4e6; --ink-2: #ecdccb; --muted: #d8c5b3; --line: #3a2a20; --line-2: #4a382c; --paper: #120b08; --paper-2: #2a1c14; --surface: #1e130d; --awning: #fbd80e; --awning-2: #fbd80e; --awning-soft: #2a1c14; color: var(--ink); padding: 18px 0 40px; font-family: "DM Sans", system-ui, sans-serif; }
-.sf-pt-churrasco .btn-accent { color: #20130c !important; }
+.bizcard-page.sf-pt-churrasco .btn-accent { color: #20130c !important; }
 .sf-pt-churrasco :is(.box, .card) a:not([class]) { color: #fff4e6; text-decoration: underline; text-underline-offset: 3px; }
 .sf-pt-churrasco :is(h1, h2, h3) { font-family: Syne, sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.sf-pt-churrasco .bizcard { --ink: #20130c; --muted: #5c4a3d; } /* o verso do cartão é claro */
