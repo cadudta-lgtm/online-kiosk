@@ -1,6 +1,7 @@
 import Link from "next/link";
 import "@/app/store/[slug]/storefront.css";
 import { storefrontFor, THEME_FONT_URL } from "@/lib/storefronts";
+import { productLines } from "@/lib/productLines";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/auth";
@@ -196,7 +197,7 @@ export default async function AdPage({ params, searchParams }: { params: Promise
           </div>
           <div className="box">
             <h2>{t("listing.description")}</h2>
-            <p style={{ whiteSpace: "pre-line" }}>{ad.description}</p>
+            <p style={{ whiteSpace: "pre-line" }}>{theme === "world" ? productLines(ad.description).text : ad.description}</p>
             <p className="muted">
               {v ? t("cat.vehicles") : ad.kind === "SERVICE" ? t("listing.service") : t("listing.condition", { c: ad.condition === "NEW" ? t("search.new") : t("search.used") })} · {t("listing.listedOn", { date: date(ad.createdAt) })} · {t("listing.ref", { id: ad.id.slice(-6) })}
             </p>
