@@ -3,7 +3,7 @@
 // É um pedido, não uma reserva confirmada: quem confirma é o restaurante.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { House } from "@/lib/storefronts";
-import { clock, openDays } from "@/lib/shifts";
+import { clock, openDays, pausedNow } from "@/lib/shifts";
 
 const MAX_PEOPLE = 20;
 const toggle = (list: string[], x: string, max: number) => (list.includes(x) ? list.filter((v) => v !== x) : list.length < max ? [...list, x] : list);
@@ -31,7 +31,8 @@ export function Comanda({ house, name, chat, live, cta }: { house: House; name: 
   const board = house.board;
   // As datas dependem do relógio: só aparecem no navegador, para o HTML do servidor não divergir.
   const [days, setDays] = useState<ReturnType<typeof openDays>>([]);
-  useEffect(() => setDays(openDays(house.shifts, 10)), [house.shifts]);
+  const [off, setOff] = useState<House["pause"]>();
+  useEffect(() => { setDays(openDays(house.shifts, 10, new Date(), house.pause)); setOff(pausedNow(house.pause)); }, [house.shifts, house.pause]);
   const [people, setPeople] = useState(2);
   const [dayKey, setDayKey] = useState("");
   const [time, setTime] = useState<number | null>(null);
@@ -59,6 +60,17 @@ export function Comanda({ house, name, chat, live, cta }: { house: House; name: 
   ].join("\n"), [name, people, day, time, chosen, meats, sauces, sides, house.places]);
   useEffect(() => setCopied(""), [text]);
 
+  // Um botão da página com data-book-day="6" já deixa o próximo sábado escolhido.
+  useEffect(() => {
+    const pick = (e: MouseEvent) => {
+      const want = (e.target as Element).closest?.("[data-book-day]")?.getAttribute("data-book-day");
+      const next = want && days.find((d) => new Date(d.key).getUTCDay() === Number(want));
+      if (next) { setStarted(true); setDayKey(next.key); setTime((t) => (t !== null && next.times.includes(t) ? t : null)); }
+    };
+    document.addEventListener("click", pick);
+    return () => document.removeEventListener("click", pick);
+  }, [days]);
+
   // No celular o papel fica abaixo das escolhas: a barra do rodapé mostra o andamento, menos quando o papel ou os botões da capa já estão na tela.
   useEffect(() => {
     const seen = new Set<Element>();
@@ -66,7 +78,7 @@ export function Comanda({ house, name, chat, live, cta }: { house: House; name: 
       for (const e of list) if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
       setBarHidden(seen.size > 0);
     }, { threshold: 0.1 });
-    for (const el of [paper.current, document.querySelector(".br-hero-text")]) if (el) o.observe(el);
+    for (const el of [paper.current, document.querySelector(".br-hero-text, .ch-text .ch-btn")]) if (el) o.observe(el);
     return () => o.disconnect();
   }, []);
 
@@ -79,10 +91,11 @@ export function Comanda({ house, name, chat, live, cta }: { house: House; name: 
   const summary = ready ? `${people} ${people === 1 ? "person" : "people"}, ${day.label} ${clock(time)}` : started ? "Pick a day and time" : `${house.places[0].name}, North Shore`;
 
   return (
-    <section className="br-order" aria-label="Book a table and plan your board">
+    <section className="br-order" aria-label={board ? "Book a table and plan your board" : "Book a table"}>
       <div className="br-choose">
         <div id="table">
           <h2>Your table</h2>
+          {off?.note && <p className="br-hint br-pause">{off.note}</p>}
           <div className="br-people">
             <span id="br-people">How many people?</span>
             <div role="group" aria-labelledby="br-people">
@@ -100,7 +113,7 @@ export function Comanda({ house, name, chat, live, cta }: { house: House; name: 
           </div>
           {day ? (
             <div className="br-times" role="group" aria-label="Time">
-              {[["Lunch", day.times.filter((t) => t < 960)], ["Dinner", day.times.filter((t) => t >= 960)]].map(([label, list]) => (list as number[]).length > 0 && (
+              {[[day.times.some((t) => t >= 960) ? "Lunch" : "Time", day.times.filter((t) => t < 960)], ["Dinner", day.times.filter((t) => t >= 960)]].map(([label, list]) => (list as number[]).length > 0 && (
                 <div key={label as string}><span>{label as string}</span>{(list as number[]).map((t) => <button key={t} type="button" aria-pressed={t === time} onClick={() => setTime(t)}>{clock(t)}</button>)}</div>
               ))}
             </div>

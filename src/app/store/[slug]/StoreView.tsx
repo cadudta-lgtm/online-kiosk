@@ -15,6 +15,7 @@ import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { BrasaView } from "./BrasaView";
+import { ChitaView } from "./ChitaView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
@@ -127,6 +128,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   const logo = store.logoUrl ? <img src={store.logoUrl} alt="" /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
   if (sf.theme === "brasa" && sf.house) return <BrasaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} />;
+  if (sf.theme === "chita" && sf.house) return <ChitaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} />;
 
   const proof = (
     <div className="sf-proof">

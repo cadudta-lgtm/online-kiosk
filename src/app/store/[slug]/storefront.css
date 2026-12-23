@@ -742,3 +742,10 @@ body:has(.sf-theme-brasa, .sf-pt-brasa) :is(.btn-sell, .footer .btn-accent) { ba
 .sf-pt-brasa { --ink: #f6ead2; --ink-2: #dfd8c2; --muted: #c6d0b9; --line: #23543f; --line-2: #2f6950; --paper: #0a2c1f; --paper-2: #17462f; --surface: #123d2c; --awning: #ffd21f; --awning-2: #ffde55; --awning-soft: #2b4a22; color: var(--ink); padding: 18px 0 40px; font-family: "Work Sans", system-ui, sans-serif; }
 .sf-pt-brasa :is(h1, h2, h3) { font-family: "Alfa Slab One", Rockwell, serif; font-weight: 400; letter-spacing: 0; }
 .sf-pt-brasa .btn-accent { color: #1b1a08 !important; }
+
+/* CHITA (café e bistrô): página branca com a tinta azul-marinho do logo. O resto do estilo fica em chita.css. */
+body:has(.sf-theme-chita, .sf-pt-chita) { background: #fff; }
+.sf-pt-chita { --ink: #1b2c55; --ink-2: #33426a; --muted: #55607c; --line: #d7dfd2; --paper-2: #edf4e9; color: var(--ink); font-family: "Urbanist", system-ui, sans-serif; }
+.sf-pt-chita :is(h1, h2, h3) { font-family: "Yeseva One", Georgia, serif; font-weight: 400; letter-spacing: 0; }
+.sf-theme-chita .box { margin-top: 40px; box-shadow: none; border-color: #d7dfd2; color: #1b2c55; }
+.sf-theme-chita .box h2 { font-size: 30px; }
