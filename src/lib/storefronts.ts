@@ -15,6 +15,7 @@ export type Storefront = {
   band: { kicker: string; title: string; button: string; badge: string; img?: string }; // img: foto fixa da faixa (senão, a de um anúncio)
   theme: Theme;          // estilo visual da página (modelos que o Carlos mandou em 16/dez)
   tiles?: boolean;       // vitrine "Shop by category": um cartão com foto por submenu que tem produto
+  wideLogo?: boolean;    // o logo já traz o nome da loja: aparece inteiro na barra, sem repetir o nome ao lado
   brandWall?: { title: string; logos: { name: string; img: string }[] }; // logos das marcas em destaque; as que têm produto filtram o catálogo
   brands?: string[];     // marcas que filtram o catálogo
   occasions?: { title: string; text: string; q: string; img: string }[]; // ideias (receita, churrasco) que levam aos produtos
@@ -30,7 +31,7 @@ export type Storefront = {
   visit?: { address: string; hours: string; phone?: string };
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
-  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (tema glow)
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow e market)
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
@@ -754,8 +755,11 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   // Brazil Express é uma empresa real (brasil.co.nz): fatos (desde 2009, prazos, atacado) conferidos no site dela em 22/dez/2026.
   // Fotos do banner: Unsplash (Rodrigo Rodrigues, Mikey Frost, Emerson Vieira, rodolfo allen, Junior Bazzo, Snappr, Chantal Lim, Farhad Ibrahimzade, Lee Milo, David Foodphototasty).
   // Paisagens de fundo: Unsplash (Fernando de Noronha: Rodolfo Barretto e Ze Paulo; Lençóis Maranhenses: Léo Castro).
+  // Logos: sempre a arte original, sem cortar nem mexer (regra do Carlos, 23/dez/2026).
   "brazil-express": {
     theme: "market",
+    wideLogo: true,
+    logoColors: { main: "#0F7A49", second: "#20528B", sun: "#FBD215" }, // medidas no arquivo do logo
     kicker: "Brazilian groceries · Importing since 2009",
     headline: "The taste of Brazil, delivered across New Zealand",
     noun: "products",
@@ -788,10 +792,10 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
         { name: "Guaraná Antarctica", img: wix("d6f6f9_70cca2bcd959457fa4ba4365a595610b~mv2.jpg") },
         { name: "Casa Madeira", img: wix("d6f6f9_ee356b48fc5e41d191f2c91636d834f3~mv2.jpg") },
         { name: "Amafil", img: wix("d6f6f9_8f0f964506a0416694bb3a5ab9738fc3~mv2.png") },
-        { name: "Yoki", img: wix("844a04_007e6627a22146b7a5530bd7cc9b6a2b~mv2.jpg", "x_36,y_0,w_1679,h_870") },
+        { name: "Yoki", img: wix("844a04_007e6627a22146b7a5530bd7cc9b6a2b~mv2.jpg") },
         { name: "Maguary", img: wix("d6f6f9_7c7b596c714845bf8cc813bb0090afc6~mv2.png") },
         { name: "Cepêra", img: wix("844a04_1a12ed3c6cd640bdacc713db7370fbf1~mv2.png") },
-        { name: "Pampero", img: wix("d6f6f9_4e7eea67a88e42e990397bcb3c14df91~mv2.jpg", "x_0,y_0,w_241,h_70") },
+        { name: "Pampero", img: wix("d6f6f9_4e7eea67a88e42e990397bcb3c14df91~mv2.jpg") },
         { name: "Skala", img: wix("d6f6f9_bb73645dce674bffbb50ff3817786fca~mv2.jpg") },
         { name: "Mor", img: wix("844a04_e991626e73cd42ac9483089da29b1ebb~mv2.png") },
         { name: "Nestlé", img: wix("d6f6f9_554b6da9e58d4d1ba7d29244c3212bf2~mv2.jpg") },
