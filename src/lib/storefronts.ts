@@ -1048,7 +1048,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       img: "https://images.unsplash.com/photo-1696229487537-db1a10542298?w=1000&h=1150&q=78&fit=crop&auto=format", // sem marcas: a foto gerada por IA do site deles deforma os rótulos
       alt: "Pineapple, oranges and lemons spilling out of a shopping bag in the sun",
       items: [
-        { title: "Free over $100", text: "Delivery is free on orders of $100 or more. Below that, we'll tell you the cost for your address." },
+        { title: "Free on larger orders", text: "The minimum order for free delivery is on our prices page. Below that, we'll tell you the cost for your address." },
         { title: "Anywhere in New Zealand", text: "Sent with NZ Post, Monday to Friday, rural addresses included." },
         { title: "Frozen goes early in the week", text: "Orders with frozen food leave Monday to Wednesday." },
         { title: "Or collect it", text: "Order first, then pick up from our warehouse at 3 Porters Avenue, Eden Terrace, Auckland." },
@@ -1080,6 +1080,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     tiles: false,
     channels: undefined,
     box: { freeOver: 100 },
+    priceNote: "All prices are in New Zealand dollars. Delivery is free on orders of $100 or more.",
     band: { kicker: "", title: "Run a restaurant, a bar or a shop?", button: "Ask about wholesale", badge: "" },
     faq: [
       { q: "Do you have a shop I can visit?", a: "Not a retail shop. You can order and collect from the warehouse at 3 Porters Avenue, Eden Terrace, or buy from one of the shops on the map." },
