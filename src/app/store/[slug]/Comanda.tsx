@@ -127,7 +127,7 @@ export function Comanda({ house, name, chat, live, cta }: { house: House; name: 
             <p className="br-hint">Optional. Choose now and the kitchen knows what you&rsquo;re after.</p>
             <div className="br-sizes" role="group" aria-label="Board size">
               {board.sizes.map((s) => (
-                <button key={s.people} type="button" aria-pressed={size === s.people} onClick={() => pickSize(s.people)}><b>For {s.people}</b><small>${s.price}</small></button>
+                <button key={s.people} type="button" aria-pressed={size === s.people} onClick={() => pickSize(s.people)}><b>For {s.people}</b><small>{board.pick} meats, {board.pickSauces} sauces, {board.pickSides} sides</small></button>
               ))}
             </div>
             {chosen && (
