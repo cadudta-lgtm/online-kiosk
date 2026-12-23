@@ -96,6 +96,7 @@ export const pt: Partial<Record<MessageKey, string>> = {
   "card.featured": "★ Destaque",
   "card.new": "Novo",
   "card.service": "Serviço",
+  "card.quote": "Peça um orçamento",
   "card.save": "Salvar",
   "card.saved": "Salvo",
   "card.saveListing": "Salvar anúncio",

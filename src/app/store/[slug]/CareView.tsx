@@ -34,7 +34,7 @@ export function CareView({ store, sf, care, ads, heading, chat, base, prices, sp
   const known = new Set(care.services.map((s) => s.ad));
   const extra = live ? ads.filter((a) => !known.has(a.title)) : []; // o que o dono anunciar além dos três serviços
   const wa = store.whatsapp ? externalUrl(store.whatsapp) ?? undefined : undefined;
-  const colors = sf.logoColors ? { "--logo": sf.logoColors.main, "--logo2": sf.logoColors.second ?? sf.logoColors.main } : {};
+  const colors = sf.logoColors ? { "--logo": sf.logoColors.main, "--logo2": sf.logoColors.second ?? sf.logoColors.main, "--sun": sf.logoColors.sun ?? sf.logoColors.main } : {};
 
   return (
     <div className="store sf sf-theme-atrium sf-own at" id="top" style={colors as React.CSSProperties}>
@@ -48,7 +48,7 @@ export function CareView({ store, sf, care, ads, heading, chat, base, prices, sp
         </div>
       )}
       <header className="at-nav">
-        <a href="#top" className="at-brand" aria-label={store.name}>{store.logoUrl ? <img src={store.logoUrl} alt={store.name} /> : <b>{store.name}</b>}</a>
+        <a href="#top" className="at-brand" aria-label={store.name}>{store.logoUrl && <img src={store.logoUrl} alt="" />}{!(store.logoUrl && sf.wideLogo) && <b>{store.name}</b>}</a>
         <nav aria-label={`${store.name} menu`}>
           <a href="#services">Services</a>
           <a href="#areas">Areas</a>
@@ -98,7 +98,7 @@ export function CareView({ store, sf, care, ads, heading, chat, base, prices, sp
       </section>
 
       <section id="contact" className="at-end">
-        <div className="at-in">
+        <div>
           <h2>Tell us about the place</h2>
           <div className="at-actions"><a href="#quote" className="at-btn">{sf.cta}</a>{live && <Link href={chat} className="at-link">Chat on Kiosk</Link>}</div>
           <div className="at-links">
@@ -107,6 +107,7 @@ export function CareView({ store, sf, care, ads, heading, chat, base, prices, sp
             {live && <Link href={`${base}/card`}>Business card</Link>}
           </div>
         </div>
+        {store.logoUrl && <img src={store.logoUrl} alt={`${store.name} logo`} loading="lazy" />}
       </section>
 
       {live && <div className="box" id="reviews"><CustomerReviews sellerId={live.userId} basePath={base} searchParams={sp} /></div>}

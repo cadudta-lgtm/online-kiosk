@@ -88,7 +88,7 @@ export const ABSOLUTO: CareTeam = {
     { name: "West", suburbs: ["Henderson", "Massey", "Waitākere Ranges", "New Lynn", "Titirangi", "Avondale", "Blockhouse Bay"] },
   ],
   areasPhoto: u("1602847189686-6bb361a3066d", 2000, 1000, "Auckland skyline and Sky Tower across the harbour", "50% 62%"),
-  portal: { title: "Already a client?", text: "Absoluto has an online client portal, so you can manage your service in one place, at your own pace.", href: "https://www.absolutobc.com/clientportal", cta: "Open the client portal" },
+  portal: { title: "Already a client?", text: "Absoluto has an online client portal, so you can manage your service in one place, at your own pace. You need the password they gave you.", href: "https://www.absolutobc.com/clientportal", cta: "Open the client portal" },
   offer: "20% off your first service",
 };
 

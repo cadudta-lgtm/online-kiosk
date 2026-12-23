@@ -63,6 +63,7 @@ export const mi: Partial<Record<MessageKey, string>> = {
 
   "card.new": "Hou",
   "card.service": "Ratonga",
+  "card.quote": "Tonoa he utu",
   "card.save": "Tiaki",
   "card.saved": "Kua tiakina",
   "home.all": "Katoa",

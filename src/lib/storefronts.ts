@@ -1103,6 +1103,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     sub: "Punctual, discreet and thorough, from a Brazilian team that works across the city.",
     noun: "services",
     cta: "Plan your cleaning",
+    logoColors: { main: "#0010fb", second: "#cbcefe", sun: "#f3fb08" }, // medidas no arquivo do logo: azul e lilás das pétalas, amarelo do contorno
     menus: [],
     care: ABSOLUTO,
     faq: ABSOLUTO_FAQ,
