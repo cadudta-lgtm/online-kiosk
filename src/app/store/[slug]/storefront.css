@@ -725,3 +725,9 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
 .sf-lc.sf-theme-market .sf-brandwall h2::after { content: ""; display: block; width: 88px; height: 5px; margin: 14px auto 0; border-radius: 9px; background: linear-gradient(90deg, var(--logo) 0 33.4%, var(--sun) 0 66.7%, var(--logo2) 0); }
 .sf-lc.sf-theme-market .sf-hero-full .sf-btn { background: var(--sun); }
 @media (max-width: 640px) { .sf-brand-logo.wide + span small { display: none; } } /* sem espaço ao lado do logo, a frase aparecia cortada */
+
+/* MARINA (limpeza de barcos): cores e fontes da loja, do anúncio e do cartão. O resto da página está em boat.css */
+body:has(.sf-theme-marina, .sf-pt-marina) { --pg: #fff; --pg-ink: #0c2a33; --pg-muted: #48626a; --pg-acc: #0b5a66; --pg-foot: #072c35; --pg-line: rgba(12,42,51,.14); background: #fff; }
+.sf-theme-marina, .sf-pt-marina { --ink: #0c2a33; --muted: #48626a; --line: #cfdee2; --paper-2: #e9f3f5; color: var(--ink); font-family: Archivo, system-ui, sans-serif; }
+:is(.sf-theme-marina, .sf-pt-marina) :is(h1, h2, h3) { font-family: Archivo, sans-serif; font-stretch: 118%; font-weight: 600; color: inherit; margin: 0; text-wrap: balance; }
+.sf-pt-marina.sf-pt.sf-own :is(h1, h2, h3), .sf-pt-marina.sf-pt :is(h1, h2, h3) { font-family: Archivo, sans-serif; }

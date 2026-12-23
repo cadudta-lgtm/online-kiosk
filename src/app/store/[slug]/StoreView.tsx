@@ -16,6 +16,7 @@ import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { PriceLink, PricesPage } from "./PricesPage";
+import { BoatView } from "./BoatView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
 import { framing, productLines } from "@/lib/productLines";
@@ -46,7 +47,7 @@ export type ViewStore = Pick<Store,
   "website" | "instagram" | "facebook" | "whatsapp" | "tiktok" | "youtube" | "linkedin">;
 export type ViewAd = Pick<Ad, "id" | "kind" | "title" | "description" | "priceCents" | "images" | "views">;
 
-type Live = {
+export type Live = {
   userId: string;
   owner: boolean;
   verification?: VerificationStatus;
@@ -161,6 +162,9 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
             </ul>
           </nav>
   );
+
+  // Tema "marina": página própria. Os serviços da foto já dizem o que os anúncios da casa dizem; só os outros anúncios aparecem à parte.
+  if (sf.boats && !onPrices) return <BoatView store={store} sf={sf} care={sf.boats} extra={ads.filter((a) => !/\b(marine|boat|residential) .*clean/i.test(a.title))} heading={sf.headline} chat={live && firstAd ? `/listing/${firstAd.id}` : "#contact"} base={base} sp={sp} live={live} socials={SOCIALS} />;
 
   return (
     <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}${sf.backdrop ? " sf-drop-bg" : ""}${onPrices ? " sf-prices" : ""}`} id="top" style={({ ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color } : {}), ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}), ...(sf.logoColors ? { "--logo": sf.logoColors.main, ...(sf.logoColors.second ? { "--logo2": sf.logoColors.second } : {}), ...(sf.logoColors.sun ? { "--sun": sf.logoColors.sun } : {}) } : {}), ...(sf.backdrop ? { "--bd": `url("${sf.backdrop.img}")`, "--bd-sm": `url("${sf.backdrop.sm}")`, "--bd-color": sf.backdrop.color } : {}), ...(sf.font ? { "--mk-head": `"${sf.font}", sans-serif`, "--mk-body": `"${sf.font}", sans-serif` } : {}) }) as React.CSSProperties}>
