@@ -149,7 +149,7 @@ export async function HomeView({ seg, mine = [] }: { seg?: string; mine?: Previe
                 {f.ads.map((ad) => (
                   <span key={ad.id} className="stall-item">
                     {ad.images[0] && <img src={ad.images[0]} alt="" loading="lazy" />}
-                    <b>{formatPrice(ad.priceCents)}</b>
+                    <b>{ad.kind === "SERVICE" && ad.priceCents === 0 ? t("card.quote") : formatPrice(ad.priceCents)}</b>
                   </span>
                 ))}
               </div>

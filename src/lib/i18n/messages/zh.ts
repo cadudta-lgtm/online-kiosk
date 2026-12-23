@@ -97,6 +97,7 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "card.featured": "★ 推荐",
   "card.new": "新品",
   "card.service": "服务",
+  "card.quote": "索取报价",
   "card.save": "收藏",
   "card.saved": "已收藏",
   "card.saveListing": "收藏商品",

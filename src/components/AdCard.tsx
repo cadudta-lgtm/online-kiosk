@@ -61,7 +61,7 @@ export async function AdCard({ ad, saved = false, back = "/", countdown = false 
         </div>
         <div className="card-body">
           <span className="card-price">
-            <strong className={deal ? "now deal" : "now"}>{formatPrice(deal ? deal.priceCents : ad.priceCents)}</strong>
+            <strong className={deal ? "now deal" : "now"}>{ad.kind === "SERVICE" && ad.priceCents === 0 ? t("card.quote") : formatPrice(deal ? deal.priceCents : ad.priceCents)}</strong>
             {deal && <s>{formatPrice(ad.priceCents)}</s>}
           </span>
           <span className="card-title">{ad.title}</span>
