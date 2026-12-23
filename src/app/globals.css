@@ -187,7 +187,7 @@ button:disabled { opacity: .6; cursor: progress; }
 .place { position: absolute; left: 18px; top: 14px; font-family: var(--display); font-weight: 800; font-size: 46px; line-height: 1; color: var(--line-2); }
 .place-1 .place { color: var(--gold); }
 .top-logo { width: 72px; height: 72px; border-radius: 20px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; overflow: hidden; flex: none; margin-bottom: 6px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); }
-.top-logo img { width: 100%; height: 100%; object-fit: cover; }
+.top-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .top-card > strong { font-family: var(--display); font-size: 22px; letter-spacing: -.015em; line-height: 1.1; }
 .rating { display: inline-flex; gap: 6px; align-items: baseline; font-family: var(--display); font-weight: 800; font-size: 40px; letter-spacing: -.015em; margin: 6px 0; }
 .rating .stars { font-size: 28px; color: var(--gold); }

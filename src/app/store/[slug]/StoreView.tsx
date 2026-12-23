@@ -115,7 +115,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
     if (slides.length < 5 && !slides.some((x) => x.img === s.img)) slides.push(s);
   }
   const full = theme !== "classic" && slides.length > 0; // modelos com foto de ponta a ponta no topo
-  const logo = store.logoUrl ? <img src={store.logoUrl} alt="" /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
+  const wideLogo = !!sf.wideLogo && !!store.logoUrl;
+  const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
   const proof = (
     <div className="sf-proof">
@@ -153,7 +154,7 @@ export function StoreView({ store, city, ads, sp, base, live }: {
   );
 
   return (
-    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}`} id="top" style={(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color, ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}) } : {}) as React.CSSProperties}>
+    <div className={`store sf sf-theme-${theme}${sf.ownWords ? " sf-own" : ""}${sf.logoColors ? " sf-lc" : ""}`} id="top" style={({ ...(sf.logoColors ? { "--lc-main": sf.logoColors.main, "--lc-detail": sf.logoColors.detail, "--sun": sf.logoColors.accent } : {}), ...(theme === "classic" || sf.ownWords ? { "--store": store.color, "--store-fg": fg, "--store-text": academy ? readableOnBlack(store.color) : store.darkText ? "#12161c" : store.color, ...(sf.pattern ? { "--pattern": `url("${sf.pattern}")` } : {}) } : {}) }) as React.CSSProperties}>
       {THEME_FONT_URL[theme] && <link rel="stylesheet" href={THEME_FONT_URL[theme]} precedence="default" />}
       {owner && (
         <div className="sf-owner">
@@ -166,8 +167,8 @@ export function StoreView({ store, city, ads, sp, base, live }: {
 
       <header className="sf-nav">
         <Link href={base} className="sf-brand">
-          {(!world || store.logoUrl) && <span className="sf-brand-logo">{logo}</span>}
-          <span><b>{store.name}</b>{store.cardTagline && heading !== store.cardTagline && <small>{store.cardTagline}</small>}</span>
+          {(!world || store.logoUrl) && <span className={`sf-brand-logo${wideLogo ? " wide" : ""}`}>{logo}</span>}
+          <span>{!wideLogo && <b>{store.name}</b>}{store.cardTagline && heading !== store.cardTagline && <small>{store.cardTagline}</small>}</span>
         </Link>
         <div className="sf-desk">{menu}</div>
         <details className="sf-burger">
