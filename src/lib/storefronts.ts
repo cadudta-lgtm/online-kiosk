@@ -28,8 +28,6 @@ export type Storefront = {
   brandNotes?: Record<string, string>; // uma frase por marca (as marcas vêm da linha "Brand:" dos produtos)
   faq?: { q: string; a: string }[];
   visit?: { address: string; hours: string; phone?: string };
-  /** Tema glow: banner com as embalagens na frente e a modelo ao lado. title: nome exato do produto; x: centro da embalagem (%); size: tamanho; tint: cor clara do fundo; img: foto da modelo (sem ela, vale a do primeiro produto). */
-  heroStage?: { label: string; q: string; tint: string; img?: string; pos?: string; packs: { title: string; x: number; size: number }[] }[];
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
   pattern?: string;      // estampa da marca, bem clara ao fundo
@@ -37,7 +35,7 @@ export type Storefront = {
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
-  heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string }[]; // q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
+  heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string; wide?: boolean }[]; // wide: campanha horizontal que aparece inteira, com espaço livre à esquerda para o texto; q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
 };
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
@@ -829,13 +827,10 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { icon: "Truck", label: "Free NZ delivery over $199" },
       { icon: "Storefront", label: "Free pick-up in Mount Albert" },
     ],
-    heroStage: [
-      { label: "Leave-ins for curls", q: "curls", tint: "#dff1f3", img: "https://www.purebrazil.co.nz/cdn/shop/files/foto_3x-100_bb5eecb3-e93e-4f7a-a161-1cc6e89906de.jpg?v=1777698776&crop=region&crop_left=1944&crop_top=1130&crop_width=1296&crop_height=2380&width=900", pos: "50% 20%",
-        packs: [{ title: "Salon Line Mermaid Curls Leave-in 1kg", x: 26, size: 98 }, { title: "Salon Line Natural Definition Leave-in 1kg", x: 76, size: 98 }] },
-      { label: "Tododia Cherry & Hazelnut", q: "cherry & hazelnut", tint: "#f9e1e4", pos: "68% 0",
-        packs: [{ title: "Tododia Cherry & Hazelnut Body Splash 200ml", x: 24, size: 140 }, { title: "Tododia Cherry & Hazelnut Bar Soap, 5 x 90g", x: 71, size: 68 }] },
-      { label: "Tododia Mango & Coconut Water", q: "mango & coconut", tint: "#ffe9d2", pos: "85% 50%",
-        packs: [{ title: "Tododia Mango & Coconut Water Body Splash 200ml", x: 27, size: 140 }, { title: "Tododia Mango & Coconut Water Body Lotion 400ml", x: 71, size: 132 }] },
+    heroSlides: [
+      // Campanha da Natura com os produtos ao redor da modelo: aparece inteira, sem cortar as embalagens.
+      { img: "https://production.na01.natura.com/dw/image/v2/BFKR_PRD/on/demandware.static/-/Sites-NatBrazil-Library/default/dw8b7013b1/Categorias%20-%202026/Ciclo%2019/Movimento%20Verao/76221-movimento-verao-main-desk.jpg", label: "Natura Tododia", q: "tododia", wide: true },
+      { img: "https://www.purebrazil.co.nz/cdn/shop/files/foto_3x-100_bb5eecb3-e93e-4f7a-a161-1cc6e89906de.jpg?v=1777698776&crop=region&crop_left=1380&crop_top=1190&crop_width=1860&crop_height=1860&width=1400", bg: "#3f5f1c" },
     ],
     lookbook: { title: "Brazilian beauty, worn well", text: "The faces and hands behind each product. Tap a photo to see it up close." },
     brandNotes: {
