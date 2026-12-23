@@ -1181,6 +1181,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     menus: [],
     acai: ACAI_DO_BRASIL,
     faq: ACAI_FAQ,
+  },
   // Brazilian Beauty Therapy (spa e estética, Mount Eden)
   "brazilian-beauty-therapy": {
     theme: "orchid",
