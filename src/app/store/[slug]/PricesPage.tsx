@@ -39,7 +39,20 @@ export function PricesPage({ ads, sf, shop, price, href, home, chat }: {
 }) {
   const groups = groupAds(ads, sf);
   const extra = sf.priceGroups ?? [];
-  const titles = [...extra.map((g) => g.title), ...groups.map((g) => g.title)];
+  const names = [extra.map((g) => g.title), groups.map((g) => g.title)];
+  const titles = (sf.priceGroupsLast ? names.reverse() : names).flat();
+  const fixed = extra.map((g, i) => (
+      <section key={g.title} id={`prices-${(sf.priceGroupsLast ? groups.length : 0) + i + 1}`}>
+        <h2>{g.title}</h2>
+        {g.note && <p>{g.note}</p>}
+        <ul>
+          {g.items.map((x) => {
+            const row = <><span className="pr-name"><b>{x.name}</b>{x.text && <small>{x.text}</small>}</span><span className="pr-cost"><b>{x.price}</b></span></>;
+            return <li key={x.name}>{x.href ? <Link href={x.href} className="pr-row">{row}</Link> : <span className="pr-row">{row}</span>}</li>;
+          })}
+        </ul>
+      </section>
+    ));
   return (
     <>
       <div className="pr-head">
@@ -49,20 +62,9 @@ export function PricesPage({ ads, sf, shop, price, href, home, chat }: {
         {titles.length > 2 && <nav aria-label="Price list sections">{titles.map((t, i) => <a key={t} href={`#prices-${i + 1}`}>{t}</a>)}</nav>}
       </div>
       <div className="pr-groups">
-        {extra.map((g, i) => (
-          <section key={g.title} id={`prices-${i + 1}`}>
-            <h2>{g.title}</h2>
-            {g.note && <p>{g.note}</p>}
-            <ul>
-              {g.items.map((x) => {
-                const row = <><span className="pr-name"><b>{x.name}</b>{x.text && <small>{x.text}</small>}</span><span className="pr-cost"><b>{x.price}</b></span></>;
-                return <li key={x.name}>{x.href ? <Link href={x.href} className="pr-row">{row}</Link> : <span className="pr-row">{row}</span>}</li>;
-              })}
-            </ul>
-          </section>
-        ))}
+        {!sf.priceGroupsLast && fixed}
         {groups.map((g, i) => (
-          <section key={g.title} id={`prices-${extra.length + i + 1}`}>
+          <section key={g.title} id={`prices-${(sf.priceGroupsLast ? 0 : extra.length) + i + 1}`}>
             <h2>{g.title}</h2>
             <ul>
               {g.ads.map((a) => {
@@ -86,6 +88,7 @@ export function PricesPage({ ads, sf, shop, price, href, home, chat }: {
             </ul>
           </section>
         ))}
+        {sf.priceGroupsLast && fixed}
       </div>
       {sf.bowlCost && <BowlCost c={sf.bowlCost} href={chat} all={`${home}?q=${encodeURIComponent(sf.bowlCost.serves)}#catalogue`} />}
       <p className="pr-ask"><span>Can&rsquo;t find what you need?</span> <Link href={chat} className="sf-btn">{sf.cta}</Link></p>
