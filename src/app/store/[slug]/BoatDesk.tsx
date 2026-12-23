@@ -5,10 +5,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { BoatCare, BoatJob } from "@/lib/boats";
 import { BoatChart } from "./BoatChart";
 
-type Data = Pick<BoatCare, "services" | "outside" | "inside" | "marinas" | "homes" | "boatTypes" | "phone" | "tel">;
+type Data = Pick<BoatCare, "services" | "outside" | "inside" | "work" | "marinas" | "homes" | "boatTypes" | "phone" | "tel">;
 
 export function BoatDesk({ care, name, chat, live, children }: { care: Data; name: string; chat: string; live: boolean; children: ReactNode }) {
-  const { outside, inside, marinas, homes } = care;
+  const { outside, inside, work, marinas, homes } = care;
   const [picks, setPicks] = useState<string[]>([]);
   const [marina, setMarina] = useState("");
   const [type, setType] = useState("");
@@ -58,16 +58,22 @@ export function BoatDesk({ care, name, chat, live, children }: { care: Data; nam
 
       <section id="services" className="mr-panel mr-services">
         <div><h2>{care.services.title}</h2><p>{care.services.text}</p></div>
-        {[{ title: outside.title, photo: outside.close, jobs: outside.jobs }, inside].map((g) => (
+        {[outside, inside].map((g) => (
           <div key={g.title}>
-            <img src={g.photo.img} alt={g.photo.alt} width={g.photo.w} height={g.photo.h} loading="lazy" />
             <h3>{g.title}</h3>
-            <ul className="mr-jobs">
-              {g.jobs.map((j) => <li key={j.id}><button type="button" aria-pressed={picks.includes(j.id)} onClick={() => toggle(j.id)}><span><b>{j.name}</b><small>{j.text}</small></span><i aria-hidden="true" /></button></li>)}
+            <ul className={g.jobs.length === 4 ? "mr-jobs mr-four" : "mr-jobs"}>
+              {g.jobs.map((j) => (
+                <li key={j.id}><button type="button" aria-pressed={picks.includes(j.id)} onClick={() => toggle(j.id)}>
+                  {j.photo && <img src={j.photo.img} alt={j.photo.alt} width={j.photo.w} height={j.photo.h} loading="lazy" />}
+                  <span><b>{j.name}</b><small>{j.text}</small></span><i aria-hidden="true" />
+                </button></li>
+              ))}
             </ul>
           </div>
         ))}
       </section>
+
+      <div className="mr-work">{work.map((f) => <img key={f.img} src={f.img} alt={f.alt} width={f.w} height={f.h} loading="lazy" />)}</div>
 
       <section id="marinas" className="mr-panel">
         <div className="mr-marinas">
@@ -88,7 +94,7 @@ export function BoatDesk({ care, name, chat, live, children }: { care: Data; nam
           <p>{homes.text}</p>
           <div className="mr-tags">{tags(homes.jobs)}</div>
         </div>
-        <div className="mr-photo"><img src={homes.photo.img} alt={homes.photo.alt} width={homes.photo.w} height={homes.photo.h} loading="lazy" /></div>
+        <div className="mr-photo">{homes.photos.map((f) => <img key={f.img} src={f.img} alt={f.alt} width={f.w} height={f.h} loading="lazy" />)}</div>
       </section>
 
       <section id="quote" className="mr-panel mr-deep" ref={sheet}>

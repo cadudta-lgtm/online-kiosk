@@ -16,7 +16,7 @@ export function BoatView({ store, sf, care, extra, heading, chat, base, sp, live
   sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[];
 }) {
   const owner = !!live?.owner;
-  const { services, outside, inside, marinas, homes, boatTypes, phone, tel, people } = care;
+  const { services, outside, inside, work, marinas, homes, boatTypes, phone, tel, people } = care;
   const colors = sf.logoColors ? { "--logo": sf.logoColors.main, "--logo2": sf.logoColors.second ?? sf.logoColors.main } : {};
 
   return (
@@ -43,7 +43,7 @@ export function BoatView({ store, sf, care, extra, heading, chat, base, sp, live
         <a href="#quote" className="mr-btn">{sf.cta}</a>
       </header>
 
-      <BoatDesk care={{ services, outside, inside, marinas, homes, boatTypes, phone, tel }} name={store.name} chat={chat} live={!!live}>
+      <BoatDesk care={{ services, outside, inside, work, marinas, homes, boatTypes, phone, tel }} name={store.name} chat={chat} live={!!live}>
         <h1>{heading}</h1>
         <p>{sf.sub}</p>
       </BoatDesk>
