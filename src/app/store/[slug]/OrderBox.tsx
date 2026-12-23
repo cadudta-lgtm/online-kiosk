@@ -71,11 +71,10 @@ export function OrderBox({ shop, name, freeOver, chat, live }: { shop: string; n
     try { await navigator.clipboard.writeText(text); setCopied("yes"); } catch { setCopied("no"); }
   };
   if (count === 0) return null;
-  const free = left <= 0 ? "Free delivery" : `${money(left)} to free delivery`;
   return (
     <>
       <button type="button" className="wd-bar" onClick={() => dialog.current?.showModal()}>
-        <b>{count}</b><span><strong>Your box, {money(total)}</strong><small>{free}</small></span><em>Open</em>
+        <b>{count}</b><span><strong>Your box</strong><small>{count} {count === 1 ? "product" : "products"}, see the total</small></span><em>Open</em>
       </button>
       <dialog ref={dialog} className="wd-box" aria-labelledby="wd-box-title" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}>
         <div>
