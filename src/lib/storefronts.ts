@@ -830,7 +830,7 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     heroSlides: [
       // Campanha da Natura com os produtos ao redor da modelo: aparece inteira, sem cortar as embalagens.
       { img: "https://production.na01.natura.com/dw/image/v2/BFKR_PRD/on/demandware.static/-/Sites-NatBrazil-Library/default/dw8b7013b1/Categorias%20-%202026/Ciclo%2019/Movimento%20Verao/76221-movimento-verao-main-desk.jpg", label: "Natura Tododia", q: "tododia", wide: true },
-      { img: "https://www.purebrazil.co.nz/cdn/shop/files/foto_3x-100_bb5eecb3-e93e-4f7a-a161-1cc6e89906de.jpg?v=1777698776&crop=region&crop_left=1380&crop_top=1190&crop_width=1860&crop_height=1860&width=1400", bg: "#3f5f1c" },
+      { img: "https://www.purebrazil.co.nz/cdn/shop/files/foto_3x-100_bb5eecb3-e93e-4f7a-a161-1cc6e89906de.jpg?v=1777698776&crop=region&crop_left=1370&crop_top=1060&crop_width=1870&crop_height=1870&width=1400", bg: "#3f5f1c" },
     ],
     lookbook: { title: "Brazilian beauty, worn well", text: "The faces and hands behind each product. Tap a photo to see it up close." },
     brandNotes: {

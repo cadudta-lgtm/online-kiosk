@@ -13,11 +13,11 @@ import type { ViewAd } from "./StoreView";
 type Icon = (name: string) => PhIcon;
 type Href = (x: string) => string;
 
-export function Photo({ src, alt = "", lazy = true }: { src: string; alt?: string; lazy?: boolean }) {
+export function Photo({ src, alt = "", lazy = true, square }: { src: string; alt?: string; lazy?: boolean; square?: boolean }) {
   const f = framing(src);
   const style: React.CSSProperties = f.crop
     ? { transform: `scale(${100 / f.crop.w})`, transformOrigin: `${(f.crop.x / (100 - f.crop.w)) * 100}% ${(f.crop.y / (100 - f.crop.w)) * 100}%` }
-    : { objectPosition: f.pos };
+    : { objectPosition: (square && f.sq) || f.pos };
   return <span className="gl-photo"><img src={f.url} alt={alt} loading={lazy ? "lazy" : undefined} style={style} /></span>;
 }
 
@@ -41,7 +41,7 @@ function Card({ ad, href }: { ad: ViewAd; href: string }) {
   return (
     <Link href={href} className="gl-card">
       <span className={`gl-pic${worn(ad) ? " worn" : ""}`}>
-        {ad.images[0] ? <Photo src={ad.images[0]} /> : <span className="gl-nophoto">No photo</span>}
+        {ad.images[0] ? <Photo src={ad.images[0]} square /> : <span className="gl-nophoto">No photo</span>}
         {worn(ad) && <span className="gl-pack"><Photo src={pack(ad)} /></span>}
         {off > 0 && <em className="gl-off">{off}% off</em>}
       </span>
@@ -81,7 +81,7 @@ export function Lookbook({ ads, href, title, text }: { ads: ViewAd[]; href: Href
         {list.map((ad) => (
           <li key={ad.id}>
             <Link href={href(ad.id)}>
-              <Photo src={ad.images[0]} />
+              <span className="gl-look-pic"><Photo src={ad.images[0]} square /></span>
               <span className="gl-tag">
                 <span className="gl-pack"><Photo src={pack(ad)} /></span>
                 <span><b>{ad.title}</b><small>{ad.priceCents > 0 ? formatPrice(ad.priceCents) : "Ask for the price"}</small></span>
@@ -143,7 +143,7 @@ export function GlowItem({ ad, chat, cta, back }: { ad: ViewAd; chat: string; ct
   const l = productLines(ad.description);
   return (
     <section id="item" className="gl-item">
-      <div className={`gl-gallery n${Math.min(ad.images.length, 3)}`}>{ad.images.slice(0, 5).map((src) => <Photo key={src} src={src} lazy={false} />)}</div>
+      <div className={`gl-gallery n${Math.min(ad.images.length, 3)}`}>{ad.images.slice(0, 5).map((src) => <Photo key={src} src={src} lazy={false} square />)}</div>
       <div>
         {l.brand && <small>{l.brand}</small>}
         <h2>{ad.title}</h2>
