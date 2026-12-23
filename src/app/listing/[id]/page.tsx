@@ -197,8 +197,8 @@ export default async function AdPage({ params, searchParams }: { params: Promise
           </div>
           <div className="box">
             <h2>{t("listing.description")}</h2>
-            {/* Lojas de beleza e importadoras: "Brand:", "Was:", "From:" e afins são marcações do cartão, não texto para o cliente ler. */}
-            <p style={{ whiteSpace: "pre-line" }}>{theme === "glow" || theme === "world" ? productLines(ad.description).text : ad.description}</p>
+            {/* Lojas de beleza, importadoras e restaurantes: "Brand:", "Was:", "From:" e afins são marcações do cartão, não texto para o cliente ler. */}
+            <p style={{ whiteSpace: "pre-line" }}>{theme === "glow" || theme === "world" || theme === "brasa" ? productLines(ad.description).text : ad.description}</p>
             <p className="muted">
               {v ? t("cat.vehicles") : ad.kind === "SERVICE" ? t("listing.service") : t("listing.condition", { c: ad.condition === "NEW" ? t("search.new") : t("search.used") })} · {t("listing.listedOn", { date: date(ad.createdAt) })} · {t("listing.ref", { id: ad.id.slice(-6) })}
             </p>

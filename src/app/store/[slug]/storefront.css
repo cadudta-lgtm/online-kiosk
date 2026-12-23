@@ -727,3 +727,18 @@ body:has(.sf-own.sf-theme-market, .sf-own.sf-pt-market) { --pg: #FCFBFA; --pg-ac
   .sf-own.sf-theme-market .sf-features { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) { .sf-theme-academy .sf-chips a { display: inline-flex; align-items: center; min-height: 44px; } }
+
+/* BRASA (restaurante): a página inteira em verde-garrafa. O resto do estilo fica em brasa.css. */
+body:has(.sf-theme-brasa, .sf-pt-brasa) { --pg: #0a2c1f; --pg-ink: #f6ead2; --pg-muted: #c6d0b9; --pg-acc: #ffd21f; --pg-foot: #072117; --pg-line: rgba(246, 234, 210, .13); background: var(--pg); }
+body:has(.sf-theme-brasa) > header, body:has(.sf-theme-brasa) header:not(.sf-nav, .br-nav) { background: color-mix(in srgb, var(--pg) 78%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 1px 0 var(--pg-line); }
+body:has(.sf-theme-brasa) :is(.announce, .mainbar) { background: transparent; border-color: var(--pg-line); color: var(--pg-ink); }
+body:has(.sf-theme-brasa) .announce svg { color: var(--pg-acc); }
+body:has(.sf-theme-brasa) :is(.mainbar .logo, .mainnav > a, .mainnav summary, .mainbar-icons .icon-btn, .mainbar .lang-switch) { color: var(--pg-ink); }
+body:has(.sf-theme-brasa) .mainbar-icons .icon-btn:hover { background: var(--pg-line); color: var(--pg-ink); }
+body:has(.sf-theme-brasa) .mainbar .dropdown-panel { color: #14213D; }
+body:has(.sf-theme-brasa) .footer { background: var(--pg-foot); margin-top: 0; border-top: 1px solid var(--pg-line); }
+body:has(.sf-theme-brasa) .footer::before { display: none; }
+body:has(.sf-theme-brasa, .sf-pt-brasa) :is(.btn-sell, .footer .btn-accent) { background: var(--pg-acc); color: #1b1a08 !important; }
+.sf-pt-brasa { --ink: #f6ead2; --ink-2: #dfd8c2; --muted: #c6d0b9; --line: #23543f; --line-2: #2f6950; --paper: #0a2c1f; --paper-2: #17462f; --surface: #123d2c; --awning: #ffd21f; --awning-2: #ffde55; --awning-soft: #2b4a22; color: var(--ink); padding: 18px 0 40px; font-family: "Work Sans", system-ui, sans-serif; }
+.sf-pt-brasa :is(h1, h2, h3) { font-family: "Alfa Slab One", Rockwell, serif; font-weight: 400; letter-spacing: 0; }
+.sf-pt-brasa .btn-accent { color: #1b1a08 !important; }
