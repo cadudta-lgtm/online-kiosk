@@ -2,7 +2,7 @@ import "./prices.css";
 import Link from "next/link";
 import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Storefront } from "@/lib/storefronts";
-import { discount, productLines } from "@/lib/productLines";
+import { discount, framing, productLines } from "@/lib/productLines";
 import { formatPrice } from "@/lib/format";
 import { BowlCost } from "./BowlCost";
 import { Photo, pack } from "./GlowSections";
@@ -22,6 +22,11 @@ export const PriceLink = ({ href }: { href?: string }) =>
 
 /** Anúncios separados pelos submenus da loja, cada um no primeiro em que se encaixa. */
 function groupAds(ads: ViewAd[], sf: Storefront) {
+  // Cardápio: vale a parte escrita na linha "Course:", na ordem da loja (courseNotes).
+  if (sf.house) {
+    const course = (a: ViewAd) => productLines(a.description).course ?? "More";
+    return [...new Set([...Object.keys(sf.house.courseNotes ?? {}), ...ads.map(course)])].map((title) => ({ title, ads: ads.filter((a) => course(a) === title) })).filter((g) => g.ads.length > 0);
+  }
   let rest = ads;
   const groups: { title: string; ads: ViewAd[] }[] = [];
   for (const it of sf.menus.flatMap((m) => m.items)) {
@@ -68,11 +73,12 @@ export function PricesPage({ ads, sf, shop, price, href, home, chat }: {
               {g.ads.map((a) => {
                 const l = productLines(a.description);
                 const off = discount(a.priceCents, l.wasCents);
-                const from = l.brand ?? l.from;
+                const from = sf.house ? l.text.split("\n")[0] : l.brand ?? l.from; // no cardápio, o que vem no prato e a unidade do preço
+                const pic = a.images.find((src) => !framing(src).hero) ?? a.images[0]; // o prato recortado é só da capa
                 return (
                   <li key={a.id}>
                     <Link href={href(a.id)} className="pr-row">
-                      {a.images[0] && <span className="pr-pic"><Photo src={a.kind === "PRODUCT" && sf.theme === "glow" ? pack(a) : a.images[0]} /></span>}
+                      {pic && <span className="pr-pic"><Photo src={a.kind === "PRODUCT" && sf.theme === "glow" ? pack(a) : pic} /></span>}
                       <span className="pr-name"><b>{a.title}</b>{from && <small>{from}</small>}</span>
                       <span className={a.priceCents > 0 ? "pr-cost" : "pr-cost ask"}>
                         <b>{price(a)}</b>

@@ -11,6 +11,7 @@ import { CustomerReviews } from "@/components/ReviewList";
 import { AddListingCta } from "@/components/AddListingCta";
 import { Comanda } from "./Comanda";
 import { OpenNow } from "./OpenNow";
+import { PricesPage } from "./PricesPage";
 import { PartyBox } from "./PartyBox";
 import { RegionTable } from "./RegionTable";
 import type { Live, ViewAd, ViewStore } from "./StoreView";
@@ -23,13 +24,16 @@ function Shot({ src, alt = "", eager }: { src: string; alt?: string; eager?: boo
 }
 /** Foto comum do prato e foto recortada, vista de cima (#hero=1). */
 const photo = (ad?: ViewAd) => ad?.images.find((src) => !framing(src).hero);
+/** Fotos do destaque: a primeira do prato já aparece no cartão do cardápio, então ele usa as três seguintes, se houver. */
+const shotsOf = (ad: ViewAd) => { const all = ad.images.filter((src) => !framing(src).hero); return all.length > 3 ? all.slice(1, 4) : all.slice(0, 1); };
 const cutout = (ad?: ViewAd) => ad?.images.map(framing).find((f) => f.hero)?.url;
 
-export function ChitaView({ store, sf, house, ads, item, city, heading, chat, base, sp, live, socials }: {
+export function ChitaView({ store, sf, house, ads, item, city, heading, chat, base, sp, live, pricesHref, onPrices, socials }: {
   store: ViewStore; sf: Storefront; house: House; ads: ViewAd[]; item?: ViewAd; city: string | null; heading: string; chat: string; base: string;
-  sp: Record<string, string | string[] | undefined>; live?: Live; socials: readonly (readonly [Social, string])[];
+  sp: Record<string, string | string[] | undefined>; live?: Live; pricesHref?: string; onPrices?: boolean; socials: readonly (readonly [Social, string])[];
 }) {
   const owner = !!live?.owner;
+  const home = onPrices ? base || "/" : ""; // na página de preços, o menu volta para a primeira página
   const href = (id: string) => (live ? `/listing/${id}` : `${base}?item=${id}#item`);
   const price = (ad: ViewAd) => (ad.priceCents === 0 ? "Ask" : formatPrice(ad.priceCents));
   const named = (title: string) => ads.find((a) => a.title === title);
@@ -41,7 +45,8 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
   const pictured = courses.filter((c) => c.list.some((d) => photo(d.ad)));
   const slug = (t: string) => `menu-${t.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   const stops = (house.regions ?? []).flatMap((r) => { const ad = named(r.dish), img = cutout(ad); return ad && img ? [{ ...r, img, href: href(ad.id) }] : []; });
-  const star = house.star && named(house.star.dish), weekly = house.weekly && named(house.weekly.dish);
+  const stars = (house.stars ?? []).flatMap((s) => { const ad = named(s.dish); return ad ? [{ ...s, ad, shots: shotsOf(ad) }] : []; });
+  const weekly = house.weekly && named(house.weekly.dish);
   const main = house.places[0];
   const shown = item && productLines(item.description);
   const itemImg = photo(item) ?? cutout(item);
@@ -59,7 +64,7 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
   );
 
   return (
-    <div className="store sf sf-theme-chita sf-own" id="top">
+    <div className={`store sf sf-theme-chita sf-own${onPrices ? " sf-prices" : ""}`} id="top">
       <link rel="stylesheet" href={THEME_FONT_URL.chita} precedence="default" />
       {owner && (
         <div className="sf-owner">
@@ -75,12 +80,17 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
           <b>{store.name}</b>
         </Link>
         <nav aria-label={`${store.name} menu`}>
-          <a href="#menu">Menu</a>
-          {house.party && <a href="#party">Party box</a>}
+          <Link href={`${home}#menu`}>Menu</Link>
+          {pricesHref && <Link href={pricesHref} aria-current={onPrices ? "page" : undefined}>Prices</Link>}
+          {house.party && <Link href={`${home}#party`}>Party box</Link>}
           <a href="#visit">Visit</a>
         </nav>
       </header>
 
+      {onPrices ? (
+        <div className="ch-menu ch-prices"><div className="ch-sheet"><PricesPage ads={dishes.map((d) => d.ad)} sf={sf} shop={store.slug} price={price} href={href} home={base || "/"} chat={`${home}#table`} /></div></div>
+      ) : (
+      <>
       {stops.length > 0 ? <RegionTable stops={stops}>{intro}</RegionTable> : <section className="ch-hero plain"><div className="ch-text">{intro}</div></section>}
 
       {item && shown && (
@@ -99,19 +109,21 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
         </section>
       )}
 
-      {house.star && star && (
-        <section className="ch-star">
-          {photo(star) && <Shot src={photo(star)!} alt={`${star.title}, served on a plate with sauce`} />}
+      {stars.map((s) => (
+        <section className="ch-star" key={s.dish}>
+          {s.shots.length > 0 && (
+            <Link href={href(s.ad.id)} className={`ch-star-shots n${s.shots.length}`} aria-label={`${s.name}: see the dish`}>
+              {s.shots.map((src) => <Shot key={src} src={src} alt={`${s.name}, served at the table`} />)}
+            </Link>
+          )}
           <div>
-            <h2>{house.star.name}</h2>
-            <em>Say it: {house.star.say}</em>
-            <p>{house.star.text}</p>
-            <div className="ch-star-end">
-              {house.star.link && <a href={house.star.link.href} target="_blank" rel="noopener noreferrer"><Ph.Radio size={22} weight="fill" /> {house.star.link.label}</a>}
-            </div>
+            <h2>{s.name}</h2>
+            <em>Say it: {s.say}</em>
+            <p>{s.text}</p>
+            {s.link && <div className="ch-star-end"><a href={s.link.href} target="_blank" rel="noopener noreferrer"><Ph.Radio size={22} weight="fill" /> {s.link.label}</a></div>}
           </div>
         </section>
-      )}
+      ))}
 
       <section id="menu" className="ch-menu">
         <div className="ch-sheet">
@@ -175,6 +187,9 @@ export function ChitaView({ store, sf, house, ads, item, city, heading, chat, ba
           <Shot src={`${house.story.img}#pos=${(house.story.pos ?? "50% 50%").replace(/%/g, "").replace(" ", ",")}`} />
           <div><h2>{house.story.title}</h2><p>{house.story.text}</p></div>
         </section>
+      )}
+
+      </>
       )}
 
       <section id="visit" className="ch-visit">

@@ -14,7 +14,7 @@ export type House = {
   pause?: Pause;
   // Tema "chita". dish/title: nome exato do prato no cardápio (sem ele, a parte some da página); w: largura do prato na mesa, em %.
   regions?: { uf: string; state: string; dish: string; text: string; w: number }[];
-  star?: { dish: string; name: string; say: string; text: string; link?: { label: string; href: string } };
+  stars?: { dish: string; name: string; say: string; text: string; link?: { label: string; href: string } }[]; // pratos em destaque, em ordem
   weekly?: { dish: string; day: number; title: string; text: string; cta: string };
   party?: { title: string; text: string; leadDays: number; boxes: PartyBoxKind[]; more?: { label: string; href: string } };
   visitImg?: { img: string; alt: string };
@@ -1194,7 +1194,10 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
         { uf: "PA", state: "Pará", dish: "Vatapá do Norte", text: "Creamy prawns with coconut, dendê and Brazil nuts.", w: 86 },
         { uf: "SP", state: "São Paulo", dish: "Pastel", text: "Thin, crisp pastry with beef, cheese or pizza filling.", w: 72 },
       ],
-      star: { dish: "Coxinha", name: "Coxinha", say: "ko-SHEEN-ya", text: "Soft dough, a crisp crust and seasoned shredded chicken inside. It was named among the 100 Iconic Auckland Eats two years running, in 2022 and 2023.", link: { label: "Hear Patricia talk about it on RNZ", href: "https://www.rnz.co.nz/national/programmes/ninetonoon/audio/2018934291/the-brazilian-cafe-a-taste-of-brazil-and-award-winning-coxinha-in-north-auckland" } },
+      stars: [
+        { dish: "Coxinha", name: "Coxinha", say: "ko-SHEEN-ya", text: "Soft dough, a crisp crust and seasoned shredded chicken inside. It was named among the 100 Iconic Auckland Eats two years running, in 2022 and 2023.", link: { label: "Hear Patricia talk about it on RNZ", href: "https://www.rnz.co.nz/national/programmes/ninetonoon/audio/2018934291/the-brazilian-cafe-a-taste-of-brazil-and-award-winning-coxinha-in-north-auckland" } },
+        { dish: "Pastel", name: "Pastel", say: "pas-TEW", text: "Thin pastry, fried until it bubbles and cracks at the first bite. The café fills it with beef mince, cheese or pizza filling, and serves it with chilli salsa." },
+      ],
       courseNotes: {
         "Regional dishes": "Popular dishes from different parts of Brazil.",
         "To start": "Brazilian snacks, each with its own sauce.",
