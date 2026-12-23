@@ -4,6 +4,7 @@ import * as Ph from "@phosphor-icons/react/dist/ssr";
 import type { Storefront } from "@/lib/storefronts";
 import { discount, framing, productLines } from "@/lib/productLines";
 import { formatPrice } from "@/lib/format";
+import { RowArrows } from "./RowArrows";
 import type { ViewAd } from "./StoreView";
 
 // Seções do tipo "cosmetics" (tema glow): beleza e cosméticos, com as modelos das campanhas em destaque.
@@ -23,23 +24,26 @@ export function Photo({ src, alt = "", lazy = true }: { src: string; alt?: strin
 const pack = (ad: ViewAd) => ad.images[ad.images.length - 1];
 const worn = (ad: ViewAd) => ad.images.length > 1;
 
-function Price({ ad, was }: { ad: ViewAd; was?: number }) {
+function Price({ ad, was, badge }: { ad: ViewAd; was?: number; badge?: boolean }) {
   const off = discount(ad.priceCents, was);
   return (
     <span className="gl-price">
-      {off > 0 && <><s><span className="sr-only">Was </span>{formatPrice(was!)}</s><em>{off}% off</em></>}
       <b>{ad.priceCents > 0 ? formatPrice(ad.priceCents) : "Ask for the price"}</b>
+      {off > 0 && <s><span className="sr-only">Was </span>{formatPrice(was!)}</s>}
+      {off > 0 && badge && <em>{off}% off</em>}
     </span>
   );
 }
 
 function Card({ ad, href }: { ad: ViewAd; href: string }) {
   const l = productLines(ad.description);
+  const off = discount(ad.priceCents, l.wasCents);
   return (
     <Link href={href} className="gl-card">
       <span className={`gl-pic${worn(ad) ? " worn" : ""}`}>
         {ad.images[0] ? <Photo src={ad.images[0]} /> : <span className="gl-nophoto">No photo</span>}
         {worn(ad) && <span className="gl-pack"><Photo src={pack(ad)} /></span>}
+        {off > 0 && <em className="gl-off">{off}% off</em>}
       </span>
       {l.brand && <small>{l.brand}</small>}
       <span className="gl-title">{ad.title}</span>
@@ -72,8 +76,8 @@ export function Lookbook({ ads, href, title, text }: { ads: ViewAd[]; href: Href
   if (list.length < 3) return null;
   return (
     <section className="gl-look" aria-labelledby="gl-look">
-      <div className="gl-head"><h2 id="gl-look">{title}</h2><p>{text}</p></div>
-      <ul tabIndex={0} aria-label={title}>
+      <div className="gl-head"><h2 id="gl-look">{title}</h2><p>{text}</p><RowArrows target="gl-look-row" /></div>
+      <ul id="gl-look-row" tabIndex={0} aria-label={title}>
         {list.map((ad) => (
           <li key={ad.id}>
             <Link href={href(ad.id)}>
@@ -98,7 +102,7 @@ export function Offers({ ads, href, all }: { ads: ViewAd[]; href: Href; all: str
     <section className="gl-offers" aria-label="Offers">
       <Link href={all} className="gl-promo">
         <span>On offer now</span>
-        <b>Up to {Math.max(...list.map((x) => x.off))}% off</b>
+        <b>Up to {Math.max(...list.map((x) => x.off))}%&nbsp;off</b>
         <span className="gl-pill">See the offers</span>
       </Link>
       <div className="gl-row" tabIndex={0} role="group" aria-label="Products on offer">
@@ -143,7 +147,7 @@ export function GlowItem({ ad, chat, cta, back }: { ad: ViewAd; chat: string; ct
       <div>
         {l.brand && <small>{l.brand}</small>}
         <h2>{ad.title}</h2>
-        <Price ad={ad} was={l.wasCents} />
+        <Price ad={ad} was={l.wasCents} badge />
         <p>{l.text}</p>
         <div className="sf-hero-btns">
           <Link href={chat} className="sf-btn"><Ph.ChatsCircle size={18} weight="fill" /> {cta}</Link>

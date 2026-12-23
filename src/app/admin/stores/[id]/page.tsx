@@ -54,7 +54,12 @@ export default async function AdminStoreDraft({ params, searchParams }: { params
         <>
           <details className="box" open={!!created || d.status === "DRAFT"}>
             <summary><strong>Preview (only you see this)</strong></summary>
-            <DraftPreview d={d} />
+            {previewLink ? (
+              <>
+                <p className="muted small">This is the page exactly as your client and their customers will see it. <a href={previewLink} target="_blank" rel="noopener noreferrer"><strong>Open it full size</strong></a></p>
+                <iframe className="draft-frame" src={previewLink} title={`Preview of ${d.name}`} loading="lazy" />
+              </>
+            ) : <DraftPreview d={d} />}
           </details>
 
           <div className="box stack">
