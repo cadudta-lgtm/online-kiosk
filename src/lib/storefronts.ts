@@ -1,6 +1,7 @@
 // Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
+import { DIVAS, DIVAS_FAQ, type Troupe } from "./troupes";
 import { BEAUTY_THERAPY, BEAUTY_THERAPY_FAQ, spaPrices, type Spa } from "./spas";
 
 export type SubItem = { label: string; q: string; img?: string };
@@ -88,6 +89,7 @@ export type Storefront = {
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
+  troupe?: Troupe;       // tema "parade": fotos do desfile, shows, elenco e vídeos
   spa?: Spa;             // tema "orchid": carrossel, áreas de serviço, produtos e regras da visita
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
@@ -100,8 +102,9 @@ export type Storefront = {
  *  rodizio = churrascaria de rodízio (paisagem fixa atrás da página, ficha verde e vermelha que passa os cortes, caipirinha montada e pedido de mesa);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
+ *  parade = grupo de dança para eventos (palco com desfile de fotos, montador de show e fantasias por cor);
  *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "rodizio" | "orchid";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "rodizio" | "orchid" | "parade";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1277,6 +1280,20 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "I miss something from home. Can you bring it in?", a: "Tell us what it is. We like hearing what people want to see on the shelf." },
     ],
   },
+  // Brazilian Divas (samba e dança para eventos, Auckland)
+  "brazilian-divas": {
+    wideLogo: true,
+    theme: "parade",
+    ownWords: true,
+    kicker: "Samba and dance for events",
+    headline: "The spectacle of Carnaval at your event",
+    sub: "Samba dancers, drummers and capoeira from Auckland, performing at events across New Zealand.",
+    noun: "shows",
+    cta: "Get a free quote",
+    menus: [],
+    troupe: DIVAS,
+    faq: DIVAS_FAQ,
+  },
   // Brazilian Beauty Therapy (spa e estética, Mount Eden)
   "brazilian-beauty-therapy": {
     theme: "orchid",
@@ -1312,6 +1329,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
   rodizio: "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Zilla+Slab:wght@400;500;600;700&display=swap",
+  parade: "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Urbanist:wght@500;600;700&display=swap",
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   orchid: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap",

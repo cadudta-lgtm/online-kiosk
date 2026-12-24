@@ -67,7 +67,7 @@ export default async function AdPage({ params, searchParams }: { params: Promise
           <a href="#reviews" className="listing-rating" title="Seller rating from verified deals"><Stars avg={m.avg} count={m.reviews} /></a>
         )}
         <div className="price-row">
-          <strong className={deal ? "price deal" : "price"}>{formatPrice(deal ? deal.priceCents : ad.priceCents)}</strong>
+          <strong className={deal ? "price deal" : "price"}>{ad.kind === "SERVICE" && ad.priceCents === 0 ? t("card.quote") : formatPrice(deal ? deal.priceCents : ad.priceCents)}</strong>
           {deal && <s className="muted">{formatPrice(ad.priceCents)}</s>}
         </div>
         {deal && <Countdown until={deal.endsAt.toISOString()} />}

@@ -101,6 +101,7 @@ export const en = {
   "card.featured": "★ Featured",
   "card.new": "New",
   "card.service": "Service",
+  "card.quote": "Ask for a quote",
   "card.save": "Save",
   "card.saved": "Saved",
   "card.saveListing": "Save listing",

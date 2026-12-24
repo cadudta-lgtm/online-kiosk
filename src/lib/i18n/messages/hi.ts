@@ -97,6 +97,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "card.featured": "★ फ़ीचर्ड",
   "card.new": "नया",
   "card.service": "सेवा",
+  "card.quote": "कोटेशन माँगें",
   "card.save": "सहेजें",
   "card.saved": "सहेजा गया",
   "card.saveListing": "विज्ञापन सहेजें",
