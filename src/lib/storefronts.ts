@@ -2,6 +2,7 @@
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
 import { ACAI_BACKDROP, ACAI_DO_BRASIL, ACAI_FAQ, type AcaiRange } from "./acaiRange";
+import { DIVAS, DIVAS_FAQ, type Troupe } from "./troupes";
 import { BEAUTY_THERAPY, BEAUTY_THERAPY_FAQ, spaPrices, type Spa } from "./spas";
 
 export type SubItem = { label: string; q: string; img?: string };
@@ -71,6 +72,7 @@ export type Storefront = {
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
   acai?: AcaiRange;      // tema "cacho": marca de açaí em embalagem (números do rótulo, linha, receitas e matriz)
+  troupe?: Troupe;       // tema "parade": fotos do desfile, shows, elenco e vídeos
   spa?: Spa;             // tema "orchid": carrossel, áreas de serviço, produtos e regras da visita
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
@@ -83,8 +85,9 @@ export type Storefront = {
  *  cacho = marca de açaí em embalagem (açaizal ao fundo da página inteira, o número do rótulo na capa, pedido por caixa);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
+ *  parade = grupo de dança para eventos (palco com desfile de fotos, montador de show e fantasias por cor);
  *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "cacho";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "parade" | "cacho";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1182,6 +1185,20 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     acai: ACAI_DO_BRASIL,
     faq: ACAI_FAQ,
   },
+  // Brazilian Divas (samba e dança para eventos, Auckland)
+  "brazilian-divas": {
+    wideLogo: true,
+    theme: "parade",
+    ownWords: true,
+    kicker: "Samba and dance for events",
+    headline: "The spectacle of Carnaval at your event",
+    sub: "Samba dancers, drummers and capoeira from Auckland, performing at events across New Zealand.",
+    noun: "shows",
+    cta: "Get a free quote",
+    menus: [],
+    troupe: DIVAS,
+    faq: DIVAS_FAQ,
+  },
   // Brazilian Beauty Therapy (spa e estética, Mount Eden)
   "brazilian-beauty-therapy": {
     theme: "orchid",
@@ -1216,6 +1233,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
+  parade: "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Urbanist:wght@500;600;700&display=swap",
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   cacho: "https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Lato:wght@400;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
