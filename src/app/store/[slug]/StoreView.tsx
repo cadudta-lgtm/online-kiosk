@@ -17,6 +17,7 @@ import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
 import { PriceLink, PricesPage } from "./PricesPage";
+import { BoatView } from "./BoatView";
 import { SpaView } from "./SpaView";
 import { HeroSlides, type Slide } from "./HeroSlides";
 import type { sellerMetrics } from "@/lib/ranking";
@@ -167,6 +168,8 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
           </nav>
   );
 
+  // Tema "marina": página própria. Os serviços da foto já dizem o que os anúncios da casa dizem; só os outros anúncios aparecem à parte.
+  if (sf.boats && !onPrices) return <BoatView store={store} sf={sf} care={sf.boats} extra={ads.filter((a) => !/\b(marine|boat|residential) .*clean/i.test(a.title))} heading={sf.headline} chat={live && firstAd ? `/listing/${firstAd.id}` : "#contact"} base={base} sp={sp} live={live} socials={SOCIALS} />;
   // Tema "orchid": página própria, com uma vista por área (?page=). A de preços é a compartilhada, com a lista do salão; o preço do anúncio manda.
   const spa = sf.spa && withAdPrices(sf.spa, ads);
   const listed = new Set(spa && spaItems(spa).map((x) => x.ad));

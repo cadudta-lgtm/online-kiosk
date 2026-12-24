@@ -1,6 +1,7 @@
 // Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
+import { BRAZILIAN_BOATS, type BoatCare } from "./boats";
 import { BEAUTY_THERAPY, BEAUTY_THERAPY_FAQ, spaPrices, type Spa } from "./spas";
 
 export type SubItem = { label: string; q: string; img?: string };
@@ -62,13 +63,14 @@ export type Storefront = {
   stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
-  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market, world e orchid)
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market, world, orchid e marina)
   logoFrame?: { src: string; size: number; x: number; y: number; w: number; h: number }; // arquivo quadrado do logo com margem branca: moldura (em px do arquivo) que mostra a arte inteira, sem cortar nem mudar nada
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
+  boats?: BoatCare;      // tema "marina": serviços na foto do barco, marinas na carta e pedido de orçamento
   spa?: Spa;             // tema "orchid": carrossel, áreas de serviço, produtos e regras da visita
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
@@ -80,8 +82,9 @@ export type Storefront = {
  *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
- *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid";
+ *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente);
+ *  marina = limpeza de barcos (a foto do convés é o menu, carta náutica com as marinas, pedido de orçamento). */
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "marina";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1164,6 +1167,20 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "I miss something from home. Can you bring it in?", a: "Tell us what it is. We like hearing what people want to see on the shelf." },
     ],
   },
+  // Brazilian Boat Cleaners (limpeza de barcos, Auckland)
+  "brazilian-boat-cleaners": {
+    theme: "marina",
+    ownWords: true,
+    wideLogo: true,
+    kicker: "Boat cleaning",
+    headline: "Boat cleaning at Auckland’s marinas",
+    sub: "Tap what needs doing on yours, inside and out. We’ll come back with a free quote.",
+    noun: "services",
+    cta: "Get a quote",
+    logoColors: { main: "#a78041", second: "#e3d385" }, // os dois dourados medidos no arquivo do logo
+    menus: [],
+    boats: BRAZILIAN_BOATS,
+  },
   // Brazilian Beauty Therapy (spa e estética, Mount Eden)
   "brazilian-beauty-therapy": {
     theme: "orchid",
@@ -1198,6 +1215,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   salon: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap",
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
+  marina: "https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..700;1,100..125,400..700&display=swap",
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   orchid: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap",
