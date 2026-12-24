@@ -16,6 +16,7 @@ import { Delivery, Dishes, Trade, WorldCatalogue, WorldItem } from "./WorldSecti
 import { CountryStage } from "./CountryStage";
 import { OrderBox } from "./OrderBox";
 import { PlacesMap } from "./PlacesMap";
+import { VelvetView } from "./VelvetView";
 import { PriceLink, PricesPage } from "./PricesPage";
 import { SpaView } from "./SpaView";
 import { HeroSlides, type Slide } from "./HeroSlides";
@@ -129,6 +130,7 @@ export function StoreView({ store, city, ads, sp, base, live, view }: {
   const wideLogo = !!sf.wideLogo && !!store.logoUrl;
   const logo = store.logoUrl ? <img src={store.logoUrl} alt={wideLogo ? store.name : ""} /> : <span>{store.name.slice(0, 2).toUpperCase()}</span>;
 
+  if (sf.theme === "velvet" && sf.salon) return <VelvetView store={store} sf={sf} salon={sf.salon} ads={ads} heading={heading} chat={chatHref} base={base} sp={sp} view={view} live={live} socials={SOCIALS} />;
   if (sf.theme === "brasa" && sf.house) return <BrasaView store={store} sf={sf} house={sf.house} ads={ads} item={item} city={city} heading={heading} chat={chatHref} base={base} sp={sp} live={live} socials={SOCIALS} prices={pricesHref} onPrices={onPrices} />;
 
   const proof = (
