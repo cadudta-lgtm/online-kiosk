@@ -2,10 +2,25 @@
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
 import { BRAZILIAN_BOATS, type BoatCare } from "./boats";
+import { BEAUTY_THERAPY, BEAUTY_THERAPY_FAQ, spaPrices, type Spa } from "./spas";
 
 export type SubItem = { label: string; q: string; img?: string };
 export type MenuItem = { label: string; items: SubItem[] };
 export type Feature = { icon: string; label: string };
+/** Turnos de um dia em minutos desde a meia-noite, por dia da semana (0 = domingo). Dia sem turno = fechado. */
+export type Shifts = Record<number, [number, number][]>;
+export type House = {
+  hero: { img: string; pos?: string; mpos?: string };
+  shifts: Shifts;
+  hours: { days: string; times: string }[]; // os mesmos horários, escritos para ler
+  bookUrl?: string;      // reserva on-line que o restaurante já usa
+  places: { name: string; address: string; map: string; phone: string; tel: string; note?: string }[]; // a primeira é a casa dos horários e das reservas
+  board?: { sizes: { people: number; price: number }[]; pick: number; meats: { name: string; text: string }[]; sauces: string[]; sides: string[]; pickSauces: number; pickSides: number };
+  courseNotes?: Record<string, string>;  // frase por parte do cardápio (as partes vêm da linha "Course:" dos pratos)
+  cut?: { title: string; say: string; text: string; img: string; pos?: string; q: string };
+  story?: { title: string; text: string; img: string; pos?: string };
+  menuNote?: string;
+};
 /** Um grupo de fotos com legenda (ver Photos em TradeSections). */
 export type PhotoSet = { title: string; text: string; shots: { img: string; alt: string; title: string; pos?: string }[] };
 
@@ -37,6 +52,7 @@ export type Storefront = {
   brandNotes?: Record<string, string>; // uma frase por marca (as marcas vêm da linha "Brand:" dos produtos)
   faq?: { q: string; a: string }[];
   visit?: { address: string; hours: string; phone?: string };
+  house?: House;         // restaurante (tema "brasa"): mesa, tábua, casa e horários
   backdrop?: { img: string; sm: string; color: string; credit?: string }; // uma imagem que corre por trás da página inteira (repete na vertical); sm: celular; credit: crédito das fotos, no fim da página
   font?: string;         // fonte própria da loja (da lista do Design Studio), no lugar da fonte do tema
   bowlCost?: { title: string; text: string; serves: string; tubs: { label: string; kg: number; price: number; units: number; note: string }[] }; // calculadora de custo por porção
@@ -47,7 +63,7 @@ export type Storefront = {
   stockists?: { title: string; text: string; groups: { area: string; places: { name: string; address: string }[] }[] }; // onde provar
   // Tema "world": loja que vende produtos de vários países. O país vem da linha "From:" de cada produto.
   countries?: { name: string; flag: string; stage?: { color: string; img: string; sm: string; line: string } }[]; // stage: aparece no topo da página; sm: paisagem em pé, para o celular
-  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market, world e marina)
+  logoColors?: { main: string; second?: string; sun?: string }; // cores exatas do logo do cliente, usadas nos detalhes (temas glow, market, world, orchid e marina)
   logoFrame?: { src: string; size: number; x: number; y: number; w: number; h: number }; // arquivo quadrado do logo com margem branca: moldura (em px do arquivo) que mostra a arte inteira, sem cortar nem mudar nada
   pattern?: string;      // estampa da marca, bem clara ao fundo
   dishes?: { name: string; country: string; text: string; img: string; pos?: string; needs: string[] }[]; // needs: começo do nome de cada produto da receita
@@ -55,6 +71,7 @@ export type Storefront = {
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
   boats?: BoatCare;      // tema "marina": serviços na foto do barco, marinas na carta e pedido de orçamento
+  spa?: Spa;             // tema "orchid": carrossel, áreas de serviço, produtos e regras da visita
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
   priceGroups?: PriceGroup[]; // preços que não são anúncios (menu de serviços, caixas de festa): entram só na página de preços
   heroSlides?: { img: string; label?: string; href?: string; q?: string; pos?: string; sm?: string; bg?: string; wide?: boolean }[]; // wide: campanha horizontal que aparece inteira, com espaço livre à esquerda para o texto; q: busca aberta pela legenda; pos: enquadramento; sm: foto do celular (5:4); bg: foto quadrada à direita, sobre esta cor; fotos extras do banner carrossel (antes das fotos dos anúncios)
@@ -62,10 +79,12 @@ export type Storefront = {
 
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
+ *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
+ *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente);
  *  marina = limpeza de barcos (a foto do convés é o menu, carta náutica com as marinas, pedido de orçamento). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "marina";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "marina";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -763,6 +782,8 @@ Object.assign(STOREFRONTS, {
 
 // Textos próprios de uma loja específica (por slug), por cima dos do segmento.
 // The Cookie Lab é uma empresa real (thecookielab.nz): textos tirados do site dela, sem ofertas inventadas.
+const h = (hour: number, min = 0) => hour * 60 + min;
+const LUNCH_WEEK: [number, number] = [h(11, 30), h(14, 30)], LUNCH_WEEKEND: [number, number] = [h(11, 30), h(15)], DINNER: [number, number] = [h(17), h(21)];
 const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
   "demo-the-cookie-lab": {
     kicker: "Bakery · Handmade in Wellington",
@@ -887,6 +908,58 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "Are the products original?", a: "Yes. We sell 100% original products from Brazilian brands." },
     ],
     visit: { address: "6A Lloyd Ave, Mount Albert, Auckland", hours: "Monday to Saturday, 9am to 6pm", phone: "+64 210 870 5674" },
+  },
+  // Kika's Kitchen é uma empresa real (kikaskitchen.co.nz): cardápio, preços, história e reserva conferidos no site dela em 23/dez/2026; horários, na First Table.
+  // Fotos: Unsplash (Emerson Vieira na capa reserva, Felippe Lopes na picanha). A fachada vem do site dela; as outras fotos da casa ficam só no rascunho.
+  "kikas-kitchen": {
+    theme: "brasa",
+    // Carvão em brasa: Adobe Stock 475689820, do acervo gratuito.
+    backdrop: { img: "/demo/kikas-kitchen/brasa.webp", sm: "/demo/kikas-kitchen/brasa-sm.webp", color: "#170d08" },
+    ownWords: true,
+    kicker: "Brazilian churrasco",
+    headline: "Brazil, cooked over charcoal",
+    sub: "Picanha, sharing boards and Brazilian snacks from a family kitchen on the North Shore.",
+    noun: "dishes",
+    cta: "Book a table",
+    menus: [],
+    house: {
+      hero: { img: unsplash("1558030006-450675393462", 2000), pos: "50% 60%", mpos: "46% 60%" },
+      shifts: { 0: [LUNCH_WEEKEND, [h(17), h(20, 30)]], 2: [LUNCH_WEEK, DINNER], 3: [LUNCH_WEEK, DINNER], 4: [LUNCH_WEEK, DINNER], 5: [LUNCH_WEEK, DINNER], 6: [LUNCH_WEEKEND, DINNER] },
+      hours: [
+        { days: "Monday", times: "Closed" },
+        { days: "Tuesday to Friday", times: "11:30am to 2:30pm, 5pm to 9pm" },
+        { days: "Saturday", times: "11:30am to 3pm, 5pm to 9pm" },
+        { days: "Sunday", times: "11:30am to 3pm, 5pm to 8:30pm" },
+      ],
+      bookUrl: "https://booking.resdiary.com/widget/Standard/KikasKitchenRosedale/10372",
+      places: [
+        { name: "Rosedale", address: "1/32 Constellation Drive, Rosedale, Auckland 0632", map: "https://maps.app.goo.gl/AgPKXyyjmhw3sLou9", phone: "09 558 4532", tel: "+6495584532" },
+        { name: "Mission Bay", address: "55 Tamaki Drive, Mission Bay, Auckland 1071", map: "https://www.google.com/maps/search/?api=1&query=Kika%27s+Mission+Bay+55+Tamaki+Drive+Auckland", phone: "09 521 0760", tel: "+6495210760", note: "Call first to check today's hours." },
+      ],
+      board: {
+        sizes: [{ people: 2, price: 80 }, { people: 4, price: 115 }], pick: 4, pickSauces: 2, pickSides: 2,
+        meats: [
+          { name: "Alcatra", text: "Beef rump, flame-grilled" },
+          { name: "Alcatra ao alho", text: "Beef rump with garlic butter" },
+          { name: "Frango", text: "Chicken breast, garlic and herbs" },
+          { name: "Panceta", text: "Pork belly, cumin and rosemary" },
+          { name: "Carneiro", text: "Lamb in red wine, garlic and mint" },
+          { name: "Linguiça toscana", text: "Brazilian pork sausage" },
+          { name: "Halloumi", text: "Grilled cheese" },
+        ],
+        sauces: ["Kika's sauce", "Chimichurri", "Garlic sauce", "Blue cheese", "Creamy mushroom"],
+        sides: ["Fried cassava", "Fries", "Mashed potato", "Potato salad", "White rice", "Rice with veggies", "Beans", "Green salad"],
+      },
+      courseNotes: {
+        Churrasco: "Each comes with two sides and one sauce. Extra side $7, extra sauce $3.50.",
+        "To share": "Four meats, two sauces and two sides of your choice.",
+        "To start": "Small plates and Brazilian snacks for the table.",
+        Lunch: "Tuesday to Friday.",
+      },
+      cut: { title: "Picanha", say: "pee-KAHN-ya", text: "The most prized cut of beef in Brazil. The fat stays on while it cooks over charcoal, so the meat keeps its juice and flavour. Kika's serves 100-day grain-fed Wagyu, marble score 3 to 4.", img: unsplash("1702288824191-3003d32484b1", 1600), pos: "50% 80%", q: "picanha" },
+      story: { title: "It started with a trailer", text: "In 2020 a Brazilian family began cooking churrasco from a trailer in Auckland. The trailer became a restaurant, and it is still family-run, with the meat still cooked over charcoal the way it is done at home in Brazil.", img: "https://kikaskitchen.co.nz/wp-content/uploads/2024/04/Kikas-Kitchen-Shore.png", pos: "50% 40%" },
+      menuNote: "Allergies or special diets? Tell the team when you book.",
+    },
   },
   // Branz Market Group é uma empresa real (branzmarketgroup.com e savoramazon.co.nz, mesmo endereço): preços, medidas das máquinas,
   // endereços e pedidos conferidos nos sites dela em 23/dez/2026.
@@ -1108,6 +1181,23 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
     menus: [],
     boats: BRAZILIAN_BOATS,
   },
+  // Brazilian Beauty Therapy (spa e estética, Mount Eden)
+  "brazilian-beauty-therapy": {
+    theme: "orchid",
+    ownWords: true,
+    wideLogo: true,
+    kicker: "Beauty therapy",
+    headline: "You'll fall in love with the treatments",
+    sub: "Brazilian facials, massage and waxing in Mount Eden.",
+    noun: "treatments",
+    cta: "Plan your visit",
+    logoColors: { main: "#EB12A4" }, // medida no arquivo do logo
+    menus: [],
+    spa: BEAUTY_THERAPY,
+    faq: BEAUTY_THERAPY_FAQ,
+    priceGroups: spaPrices(BEAUTY_THERAPY),
+    priceNote: "All prices are in New Zealand dollars, from the salon's own site. The salon confirms the total when you book.",
+  },
 };
 
 export function storefrontFor(segment: string | null | undefined, slug?: string): Storefront {
@@ -1126,7 +1216,9 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   motor: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap",
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
   marina: "https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..700;1,100..125,400..700&display=swap",
+  brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
+  orchid: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
   market: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
 };
