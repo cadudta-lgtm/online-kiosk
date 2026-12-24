@@ -1,6 +1,7 @@
 // Estrutura da página profissional de cada loja Business, por segmento (Store.segment = slug da categoria).
 // Menus e submenus filtram o catálogo da loja por palavras-chave (?q=), sem mudar o banco.
 
+import { ACAI_BACKDROP, ACAI_DO_BRASIL, ACAI_FAQ, type AcaiRange } from "./acaiRange";
 import { DIVAS, DIVAS_FAQ, type Troupe } from "./troupes";
 import { BEAUTY_THERAPY, BEAUTY_THERAPY_FAQ, spaPrices, type Spa } from "./spas";
 
@@ -70,6 +71,7 @@ export type Storefront = {
   delivery?: { title: string; img: string; alt: string; items: { title: string; text: string }[] };
   places?: { title: string; text: string; map: string; cities: { name: string; x: number; y: number; shops: { name: string; address: string }[] }[] }; // x, y: ponto no mapa, em %
   box?: { freeOver: number }; // caixa de pedido no navegador do cliente; freeOver: valor (NZ$) da entrega grátis
+  acai?: AcaiRange;      // tema "cacho": marca de açaí em embalagem (números do rótulo, linha, receitas e matriz)
   troupe?: Troupe;       // tema "parade": fotos do desfile, shows, elenco e vídeos
   spa?: Spa;             // tema "orchid": carrossel, áreas de serviço, produtos e regras da visita
   priceNote?: string;    // frase no alto da página de preços (ex.: "Prices before GST"), no lugar da padrão
@@ -80,11 +82,12 @@ export type Storefront = {
 /** classic = claro padrão; luxe = restaurante de luxo (escuro/dourado); salon = salão elegante (claro, serifa); motor = marketplace de carros (escuro/vermelho);
  *  market = mercearia e importadora (claro, verde e amarelo); academy = academia e aulas (preto, título cortado, mosaico na cor da própria academia e grade de horários);
  *  brasa = churrascaria e restaurante (carvão com uma foto fixa atrás da página inteira, `backdrop`, e capa de fotos que deslizam; pedido de mesa e tábua montada numa comanda);
+ *  cacho = marca de açaí em embalagem (açaizal ao fundo da página inteira, o número do rótulo na capa, pedido por caixa);
  *  glow = cosméticos (claro, fotos grandes das modelos, cantos em folha, inspirado nas lojas de beleza brasileiras);
  *  world = importadora de vários países (claro, paisagem de cada país no topo, receitas, caixa de pedido e mapa de onde comprar);
  *  parade = grupo de dança para eventos (palco com desfile de fotos, montador de show e fantasias por cor);
  *  orchid = spa e estética (orquídeas ao fundo da página inteira, carrossel, uma página por área de serviço, produtos e visita montada pelo cliente). */
-export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "parade";
+export type Theme = "classic" | "luxe" | "salon" | "motor" | "market" | "academy" | "glow" | "world" | "brasa" | "orchid" | "parade" | "cacho";
 const THEME_BY_SEGMENT: Record<string, Theme> = { food: "luxe", beauty: "salon", health: "salon", autoservice: "motor", vehicles: "motor", market: "market", academy: "academy", cosmetics: "glow" };
 
 const s = (label: string, q?: string): SubItem => ({ label, q: q ?? label.toLowerCase() });
@@ -1167,6 +1170,21 @@ const STORE_OVERRIDES: Record<string, Partial<Storefront>> = {
       { q: "I miss something from home. Can you bring it in?", a: "Tell us what it is. We like hearing what people want to see on the shelf." },
     ],
   },
+  // Açaí do Brasil, marca da Unimport Tropical Fruit (Almería, Espanha). Textos do site e dos rótulos; fundo e receitas: Unsplash (grátis).
+  "acai-do-brasil": {
+    theme: "cacho",
+    ownWords: true,
+    kicker: "Açaí from the Amazon",
+    headline: "How much açaí do you want?",
+    sub: "The number on every pack shows how much açaí is inside. Smoothies, juices, bars and cookies, made with fruit from the Amazon.",
+    noun: "products",
+    cta: "Ask for a quote",
+    logoColors: { main: "#70954f", sun: "#f5d03b" }, // verde da folha e dourado do nome, medidos no arquivo do logo
+    backdrop: { ...ACAI_BACKDROP, color: "#2b0f3a" },
+    menus: [],
+    acai: ACAI_DO_BRASIL,
+    faq: ACAI_FAQ,
+  },
   // Brazilian Divas (samba e dança para eventos, Auckland)
   "brazilian-divas": {
     wideLogo: true,
@@ -1217,6 +1235,7 @@ export const THEME_FONT_URL: Partial<Record<Theme, string>> = {
   academy: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap",
   parade: "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Urbanist:wght@500;600;700&display=swap",
   brasa: "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap",
+  cacho: "https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Lato:wght@400;700&display=swap",
   world: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
   orchid: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap",
   glow: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
